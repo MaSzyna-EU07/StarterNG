@@ -6,12 +6,25 @@ namespace StarterNG.Tests;
 public class WindowSurfacesTests
 {
     [Fact]
-    public void Windows_draws_into_the_window_surface_and_never_through_winui_composition()
+    public void Windows_draws_into_a_directcomposition_surface_and_never_through_winui_composition()
     {
         var options = WindowSurfaces.Win32Options;
 
-        Assert.Equal(new[] { Win32CompositionMode.RedirectionSurface }, options.CompositionMode);
+        Assert.Equal(Win32CompositionMode.DirectComposition, options.CompositionMode.First());
         Assert.DoesNotContain(Win32CompositionMode.WinUIComposition, options.CompositionMode);
+    }
+
+    [Fact]
+    public void The_window_surface_is_only_the_fallback()
+    {
+        // There ANGLE presents through a swap chain, and the Steam overlay draws over it.
+        Assert.Equal(Win32CompositionMode.RedirectionSurface, WindowSurfaces.Win32Options.CompositionMode.Last());
+    }
+
+    [Fact]
+    public void No_swap_chain_of_its_own_is_asked_for()
+    {
+        Assert.DoesNotContain(Win32CompositionMode.LowLatencyDxgiSwapChain, WindowSurfaces.Win32Options.CompositionMode);
     }
 
     [Fact]
