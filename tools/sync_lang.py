@@ -3,7 +3,7 @@
 
 For every language file in StarterNG/startercfg/lang (or the codes given):
   - a key en.xml has and the language lacks is added with the English text, right after the
-    key it follows in en.xml, and marked <!-- TODO: translate -->;
+    key it follows in en.xml, and marked <!-- untranslated -->;
   - a key en.xml no longer has is removed.
 Keys the starter falls back to English for by itself (ending in "Desc", starting with "Cmd.")
 are only added with --all. Everything else in the file - comments, order, line endings - stays
@@ -22,7 +22,7 @@ from pathlib import Path
 LANG_DIR = Path(__file__).resolve().parent.parent / "StarterNG" / "startercfg" / "lang"
 STRING = re.compile(r'<String key="(?P<key>[^"]+)">.*?</String>', re.DOTALL)
 LANGUAGE_TAG = re.compile(r"<Language\b[^>]*>")
-TODO = "<!-- TODO: translate -->"
+UNTRANSLATED = "<!-- untranslated -->"
 
 
 def is_optional(key):
@@ -76,59 +76,72 @@ def english_line(en_text, match, newline):
     if indent.strip():
         indent = "    "
     element = match.group(0).replace("\r\n", "\n").replace("\n", newline)
-    return f"{indent}{element} {TODO}{newline}"
+    return f"{indent}{element} {UNTRANSLATED}{newline}"
 
 
-def sync(path, en_text, en_strings, add_optional, check):
-    text, bom, newline = read(path)
-    own = strings(text)
+def insert_position(text, own, en_keys, key, after_tag):
+    """Just after the nearest key before this one in en.xml that the file has and keeps."""
+    for previous in reversed(en_keys[:en_keys.index(key)]):
+        if previous in own:
+            return line_end(text, own[previous].end())
+    return after_tag
 
-    obsolete = [key for key in own if key not in en_strings]
-    missing = [key for key in en_strings
-               if key not in own and (add_optional or not is_optional(key))]
 
-    name = path.name
-    if not obsolete and not missing:
-        print(f"{name}: in line with en.xml")
-        return False
-    print(f"{name}: {len(missing)} to add in English, {len(obsolete)} no longer in en.xml")
-    if check:
-        for key in missing:
-            print(f"  missing  {key}")
-        for key in obsolete:
-            print(f"  obsolete {key}")
-        return True
+def apply_edits(text, edits):
+    """edits: (start, end, replacement) on the original text.
 
-    edits = []  # (start, end, replacement), all on the original text
-    for key in obsolete:
-        start, end = removal_span(text, own[key])
-        edits.append((start, end, ""))
-
-    tag = LANGUAGE_TAG.search(text)
-    if tag is None:
-        sys.exit(f"{name}: no <Language> element")
-    after_tag = line_end(text, tag.end())
-
-    en_keys = list(en_strings)
-    for key in missing:
-        # after the nearest key before it in en.xml that the file has and keeps
-        anchor = after_tag
-        for previous in reversed(en_keys[:en_keys.index(key)]):
-            if previous in own and previous in en_strings:
-                anchor = line_end(text, own[previous].end())
-                break
-        edits.append((anchor, anchor, english_line(en_text, en_strings[key], newline)))
-
-    # Applied from the end so the offsets stay valid. Where a removal starts at the place of an
-    # insert, the removal goes first, or it would take away the inserted line instead of its own.
-    # Inserts at one place keep the order of en.xml.
+    Applied from the end so the offsets stay valid. Where a removal starts at the place of an
+    insert, the removal goes first, or it would take away the inserted line instead of its own.
+    Inserts at one place keep the order of en.xml.
+    """
     def order(edit):
         index, (start, end, _) = edit
         return start, 1 if end > start else 0, index
 
     for _, (start, end, replacement) in sorted(enumerate(edits), key=order, reverse=True):
         text = text[:start] + replacement + text[end:]
-    write(path, text, bom)
+    return text
+
+
+def synced_text(path, text, newline, own, missing, obsolete, en_text, en_strings):
+    edits = [(*removal_span(text, own[key]), "") for key in obsolete]
+
+    tag = LANGUAGE_TAG.search(text)
+    if tag is None:
+        sys.exit(f"{path.name}: no <Language> element")
+    after_tag = line_end(text, tag.end())
+
+    en_keys = list(en_strings)
+    for key in missing:
+        anchor = insert_position(text, own, en_keys, key, after_tag)
+        edits.append((anchor, anchor, english_line(en_text, en_strings[key], newline)))
+    return apply_edits(text, edits)
+
+
+def report(name, missing, obsolete, detailed):
+    print(f"{name}: {len(missing)} to add in English, {len(obsolete)} no longer in en.xml")
+    if detailed:
+        for key in missing:
+            print(f"  missing  {key}")
+        for key in obsolete:
+            print(f"  obsolete {key}")
+
+
+def sync(path, en_text, en_strings, add_optional, check):
+    """True when the file was out of line with en.xml (and, without check, is now brought in line)."""
+    text, bom, newline = read(path)
+    own = strings(text)
+
+    obsolete = [key for key in own if key not in en_strings]
+    missing = [key for key in en_strings
+               if key not in own and (add_optional or not is_optional(key))]
+    if not obsolete and not missing:
+        print(f"{path.name}: in line with en.xml")
+        return False
+
+    report(path.name, missing, obsolete, check)
+    if not check:
+        write(path, synced_text(path, text, newline, own, missing, obsolete, en_text, en_strings), bom)
     return True
 
 

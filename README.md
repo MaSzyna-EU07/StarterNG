@@ -59,4 +59,4 @@ python tools/sync_lang.py --check   # lists what is missing or no longer used
 python tools/sync_lang.py           # adds missing keys in English, removes the unused ones
 ```
 
-Added keys are marked `<!-- TODO: translate -->` for the translator.
+Added keys are marked `<!-- untranslated -->` for the translator.
