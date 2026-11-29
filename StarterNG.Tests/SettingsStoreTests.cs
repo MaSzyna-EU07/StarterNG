@@ -951,13 +951,12 @@ public class SettingsStoreTests
         Assert.Equal(floor, SimulatorSettings.ShadowRangeFloor(mapSize));
 
     [Theory]
-    [InlineData(150, 1024, false, 150)]
-    [InlineData(150, 4096, false, 300)]
-    [InlineData(150, 4096, true, 150)]
-    [InlineData(100, 8192, false, 1200)]
-    [InlineData(400, 8192, false, 1600)]
-    public void Shadows_reach_as_far_as_the_renderer_stretches_them(int range, int mapSize, bool legacy, int reach) =>
-        Assert.Equal(reach, SimulatorSettings.ShadowReach(range, mapSize, legacy));
+    [InlineData(150, 1024, 150)]
+    [InlineData(150, 4096, 300)]
+    [InlineData(100, 8192, 1200)]
+    [InlineData(400, 8192, 1600)]
+    public void Shadows_reach_as_far_as_the_renderer_stretches_them(int range, int mapSize, int reach) =>
+        Assert.Equal(reach, SimulatorSettings.ShadowReach(range, mapSize));
 
     [Theory]
     [InlineData("anisotropicfiltering 12")]
@@ -975,10 +974,15 @@ public class SettingsStoreTests
 
     [Theory]
     [InlineData("default")]
+    [InlineData("full")]
+    [InlineData("opengl")]
+    [InlineData("gl46")]
+    [InlineData("vulkan14")]
     [InlineData("simpleshader")]
     [InlineData("off")]
     [InlineData("legacy")]
     [InlineData("simple")]
+    [InlineData("experimental")]
     public void A_renderer_word_the_simulator_reads_as_another_stays_until_changed(string word)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, $"gfxrenderer {word}\n"));
@@ -989,16 +993,11 @@ public class SettingsStoreTests
         Assert.Contains($"gfxrenderer {word}\n", SavedLines(installation));
     }
 
-    // A word the starter does not know is written in by hand for a build that has it, such as one with Vulkan:
-    // shown, and left as it is until another renderer is chosen.
+    // A word the starter does not know is written in by hand: "null" of the test runs, or one of a newer simulator.
+    // Shown, and left as it is until another renderer is chosen.
     [Theory]
-    [InlineData("full")]
-    [InlineData("opengl")]
-    [InlineData("gl46")]
-    [InlineData("vulkan")]
-    [InlineData("vulkan14")]
-    [InlineData("experimental")]
     [InlineData("null")]
+    [InlineData("whatever")]
     public void A_renderer_word_the_starter_does_not_know_stays_until_another_is_chosen(string word)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, $"gfxrenderer {word}\nfieldofview 45\n"));
@@ -1011,60 +1010,61 @@ public class SettingsStoreTests
         store.Save();
         Assert.Contains($"gfxrenderer {word}\n", SavedLines(installation));
 
-        // Picking one from the list, even the full renderer it runs as, is a choice.
+        // Picking one from the list, even the renderer it runs as, is a choice.
         store.Settings.RendererWord = null;
-        store.Settings.RenderEngine = 0;
+        store.Settings.Backend = GraphicsBackend.Vulkan;
         store.Save();
-        Assert.Contains("gfxrenderer default\n", SavedLines(installation));
+        Assert.Contains("gfxrenderer vulkan\n", SavedLines(installation));
         Assert.False(store.UnreadableValues().ContainsKey("gfxrenderer"));
     }
 
     [Theory]
-    [InlineData(0, "default")]
-    [InlineData(1, "legacy")]
-    [InlineData(2, "simple")]
-    public void A_chosen_renderer_is_saved_as_the_simulator_reads_it(int engine, string saved)
+    [InlineData(GraphicsBackend.Vulkan, "vulkan")]
+    [InlineData(GraphicsBackend.OpenGL, "default")]
+    public void A_chosen_renderer_is_saved_as_the_simulator_reads_it(GraphicsBackend backend, string saved)
     {
-        // application.cpp on master knows default, legacy and simple; "simpleshader" and "off"
-        // from older starters are legacy, and any other word gets the full renderer.
+        // utilities/Globals.cpp knows default (OpenGL 4.6) and vulkan; the words of the renderers it no longer has
+        // it reads as default.
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "gfxrenderer simpleshader\n"));
         installation.SettingsStore.Load();
-        installation.SettingsStore.Settings.RenderEngine = engine == 1 ? 0 : engine;
+        installation.SettingsStore.Settings.Backend = backend == GraphicsBackend.Vulkan ? GraphicsBackend.OpenGL : GraphicsBackend.Vulkan;
         installation.SettingsStore.Save();
 
-        installation.SettingsStore.Settings.RenderEngine = engine;
+        installation.SettingsStore.Settings.Backend = backend;
         installation.SettingsStore.Save();
 
         Assert.Contains($"gfxrenderer {saved}\n", SavedLines(installation));
     }
 
     [Theory]
-    [InlineData("full", 0)]
-    [InlineData("gl46", 0)]
-    [InlineData("opengl", 0)]
-    [InlineData("vulkan", 0)]
-    [InlineData("VULKAN14", 0)]
-    [InlineData("whatever", 0)]
-    [InlineData("experimental", 0)]
-    [InlineData("simpleshader", 1)]
-    public void A_renderer_word_stands_where_the_simulator_reads_it(string word, int engine)
+    [InlineData("full", GraphicsBackend.OpenGL)]
+    [InlineData("gl46", GraphicsBackend.OpenGL)]
+    [InlineData("opengl", GraphicsBackend.OpenGL)]
+    [InlineData("default", GraphicsBackend.OpenGL)]
+    [InlineData("vulkan", GraphicsBackend.Vulkan)]
+    [InlineData("VULKAN14", GraphicsBackend.Vulkan)]
+    [InlineData("whatever", GraphicsBackend.OpenGL)]
+    [InlineData("experimental", GraphicsBackend.OpenGL)]
+    [InlineData("simpleshader", GraphicsBackend.OpenGL)]
+    public void A_renderer_word_stands_where_the_simulator_reads_it(string word, GraphicsBackend backend)
     {
-        Assert.Equal(engine, SimulatorSettings.RenderEngineOf(word));
+        Assert.Equal(backend, SimulatorSettings.BackendOf(word));
     }
 
     [Fact]
-    public void The_buffer_is_written_as_the_framebuffer_master_reads()
+    public void The_buffer_is_written_as_the_simulator_reads_it()
     {
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "width 1000\nheight 500\n"));
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni,
+            "width 1000\nheight 500\ngfx.framebuffer.width 1000\ngfx.framebuffer.height 500\n"));
         installation.SettingsStore.Load();
         installation.SettingsStore.Settings.BufferScalePercent = 50;
 
         installation.SettingsStore.Save();
 
         string saved = SavedLines(installation);
-        Assert.DoesNotContain("gfx.buffer.percent", saved);
-        Assert.Contains("gfx.framebuffer.width 500\n", saved);
-        Assert.Contains("gfx.framebuffer.height 250\n", saved);
+        Assert.Contains("gfx.buffer.percent 0.5\n", saved);
+        Assert.DoesNotContain("\ngfx.framebuffer.width", saved);
+        Assert.DoesNotContain("\ngfx.framebuffer.height", saved);
     }
 
     [Theory]
@@ -1074,8 +1074,9 @@ public class SettingsStoreTests
     [InlineData("gfx.framebuffer.width 500\n", 100)]
     [InlineData("starter.bufferscale 60\n", 60)]
     [InlineData("starter.bufferscale 60\nwidth 1000\ngfx.framebuffer.width 800\n", 60)]
-    [InlineData("gfx.buffer.percent 0.5\n", 100)]
-    public void The_buffer_is_read_from_the_starters_key_or_the_framebuffer(string ini, int percent)
+    [InlineData("gfx.buffer.percent 0.5\n", 50)]
+    [InlineData("gfx.buffer.percent 0.6\nstarter.bufferscale 80\n", 60)]
+    public void The_buffer_is_read_from_the_simulators_key_or_what_an_older_starter_left(string ini, int percent)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, ini));
 
@@ -1285,26 +1286,23 @@ public class SettingsStoreTests
         Assert.Equal(60, store.Settings.FieldOfView);
     }
 
-    // The move to the standard mode puts back the keys of the rows it hides: the row of the
-    // render scale has the frame buffer's two, and the percent it is worked out from is the starter's own.
+    // The render scale put back is the whole window, whichever way the file had it.
     [Theory]
-    [InlineData("width 1920\nheight 1080\nstarter.bufferscale 50\ngfx.framebuffer.width 960\ngfx.framebuffer.height 540\n")]
+    [InlineData("width 1920\nheight 1080\ngfx.buffer.percent 0.5\n")]
+    [InlineData("width 1920\nheight 1080\nstarter.bufferscale 50\n")]
     [InlineData("width 1920\nheight 1080\ngfx.framebuffer.width 960\ngfx.framebuffer.height 540\n")]
-    public void The_frame_buffer_put_back_takes_the_render_scale_with_it(string ini)
+    public void The_render_scale_put_back_is_the_whole_window(string ini)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, ini));
         var store = installation.SettingsStore;
         store.Load();
         Assert.Equal(50, store.Settings.BufferScalePercent);
 
-        var reset = store.WithDefaults(store.Settings, new[] { "gfx.framebuffer.width", "gfx.framebuffer.height" });
+        var reset = store.WithDefaults(store.Settings, new[] { "gfx.buffer.percent" });
 
         Assert.Equal(100, reset.BufferScalePercent);
         Assert.Equal(1920, reset.Width);
-        var written = store.Render(reset);
-        Assert.Equal("100", written["starter.bufferscale"]);
-        Assert.Equal("1920", written["gfx.framebuffer.width"]);
-        Assert.Equal("1080", written["gfx.framebuffer.height"]);
+        Assert.Equal("1", store.Render(reset)["gfx.buffer.percent"]);
     }
 
     // ── What the screen shows otherwise ──────────────────────────────────────
@@ -1610,7 +1608,6 @@ public class SettingsStoreTests
 
     [Theory]
     [InlineData("starter.gpu")]
-    [InlineData("gfx.usegles")]
     public void The_move_to_the_standard_mode_keeps_what_lets_a_machine_run_the_simulator(string key) =>
         Assert.Contains(key, StarterNG.Application.SettingsStore.KeptOnMoveToStandard);
 

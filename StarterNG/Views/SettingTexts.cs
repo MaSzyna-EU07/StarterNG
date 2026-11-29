@@ -23,14 +23,6 @@ internal static class SettingTexts
 
     public static string Anisotropy(double value) => "x" + value.ToString("0.#", CultureInfo.CurrentCulture);
 
-    public static string AntiAliasing(AntiAliasingMode mode) => mode switch
-    {
-        AntiAliasingMode.Msaa2 => "MSAA x2",
-        AntiAliasingMode.Msaa4 => "MSAA x4",
-        AntiAliasingMode.Msaa8 => "MSAA x8",
-        _ => App.Loc["MsaaNone"]
-    };
-
     public static string TwoDecimals(double value) => value.ToString("0.00", CultureInfo.CurrentCulture);
 
     /// <summary>A rate below one a second reads better as the time between updates.</summary>

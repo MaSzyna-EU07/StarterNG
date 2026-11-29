@@ -10,10 +10,10 @@ public class SliderStepsTests
     public void The_old_starters_steps_are_offered_and_a_value_outside_them_stays()
     {
         var slider = new Avalonia.Controls.Slider();
-        var steps = new SliderSteps(slider, SliderRanges.ReflectionUpdates) { Value = 1 / 300.0 };
+        var steps = new SliderSteps(slider, SliderRanges.ReflectionUpdates) { Value = 0.5 };
 
-        // The simulator's own once in five minutes, shown before the old starter's 1 to 60.
-        Assert.Equal(1 / 300.0, steps.Value);
+        // Twice a second is none of the steps: shown among them, between once in five seconds and once a second.
+        Assert.Equal(0.5, steps.Value);
         Assert.Equal(SliderRanges.ReflectionUpdates.Length, slider.Maximum);
 
         slider.Value = slider.Maximum;
@@ -44,11 +44,11 @@ public class SliderStepsTests
     public void Clamping_leaves_a_value_between_two_steps_where_it_is()
     {
         var slider = new Avalonia.Controls.Slider();
-        var steps = new SliderSteps(slider, SliderRanges.CabShadowRanges) { Clamps = true, Value = 15 };
+        var steps = new SliderSteps(slider, SliderRanges.DrawRangeFactors) { Clamps = true, Value = 1.5 };
 
-        Assert.Equal(15, steps.Value);
+        Assert.Equal(1.5, steps.Value);
 
         steps.Value = -5;
-        Assert.Equal(0, steps.Value);
+        Assert.Equal(1, steps.Value);
     }
 }

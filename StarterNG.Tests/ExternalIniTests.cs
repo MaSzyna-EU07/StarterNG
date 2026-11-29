@@ -71,17 +71,17 @@ public class ExternalIniTests
     [Fact]
     public void A_renderer_written_in_by_hand_while_the_starter_runs_survives_its_save()
     {
-        // Notepad: "gfxrenderer vulkan", a word the starter does not offer.
+        // Notepad: "gfxrenderer null", a word the starter does not offer.
         var installation = WithIni("gfxrenderer default\nfieldofview 45\n");
-        Edited(installation, "gfxrenderer vulkan\nfieldofview 45\n");
+        Edited(installation, "gfxrenderer null\nfieldofview 45\n");
 
         installation.SettingsStore.Settings.FieldOfView = 60;
         installation.SettingsStore.Save();
 
         string saved = installation.Files.ReadAllText(UserIni);
-        Assert.Contains("gfxrenderer vulkan", saved);
+        Assert.Contains("gfxrenderer null", saved);
         Assert.Contains("fieldofview 60", saved);
-        Assert.Equal("vulkan", installation.SettingsStore.Settings.RendererWord);
+        Assert.Equal("null", installation.SettingsStore.Settings.RendererWord);
     }
 
     [Fact]
@@ -188,8 +188,9 @@ public class ExternalIniTests
         string saved = installation.Files.ReadAllText(UserIni);
         Assert.Contains("maxcabtexturesize 4096", saved);
         Assert.Contains("shadowtune 4096 250 400 300", saved);
-        Assert.Contains("gfx.framebuffer.width 1920", saved);
-        Assert.Contains("gfx.framebuffer.height 1080", saved);
+        // The render scale is the simulator's own key now, at the whole window.
+        Assert.Contains("gfx.buffer.percent 1", saved);
+        Assert.DoesNotContain("\ngfx.framebuffer.width", "\n" + saved);
         Assert.Contains("fieldofview 50", saved);
     }
 

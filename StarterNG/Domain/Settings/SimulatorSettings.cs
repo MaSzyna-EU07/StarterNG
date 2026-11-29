@@ -8,8 +8,13 @@ public enum ConsistReadyOverride { Scenery = 0, AlwaysCold = 1, AlwaysReady = 2 
 
 public enum ExeProblem { None, NotFound, NotExecutable, WrongPlatform, NotAProgram }
 
-// multisampling: 0 off, then 2, 4 and 8 samples.
-public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8 }
+// gfx.antialiasing (and the older multisampling, 0 off, then 2, 4 and 8 samples). Dlss and Dlaa are the Vulkan
+// renderer's only, on an NVIDIA RTX card with a build that has DLSS; the simulator falls back to TAA elsewhere.
+public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Msaa16, Taa, Dlss, Dlaa }
+
+// gfxrenderer: the Vulkan 1.4 renderer, which the simulator leaves for the OpenGL one where it cannot run, or the
+// OpenGL 4.6 one ("default").
+public enum GraphicsBackend { Vulkan, OpenGL }
 
 public sealed class SimulatorSettings
 {
@@ -52,16 +57,19 @@ public sealed class SimulatorSettings
     public bool VirtualShunting = true;
     public bool LogMissingVehicleFiles;
 
-    public int RenderEngine;
+    /// <summary>The renderer: Vulkan unless the advanced mode chose OpenGL.</summary>
+    public GraphicsBackend Backend = GraphicsBackend.Vulkan;
 
     /// <summary>
-    /// The file's gfxrenderer word where it is none the starter knows - vulkan, written in by
-    /// hand for a build that has it: written back as it is until another renderer is chosen.
+    /// The file's gfxrenderer word where it is none the starter knows - "null" of the test runs, or one of a
+    /// newer simulator: written back as it is until another renderer is chosen.
     /// </summary>
     public string? RendererWord;
 
     public int Width = 1280;
     public int Height = 720;
+
+    /// <summary>gfx.buffer.percent, in percent: the part of the window the picture is drawn at, then stretched to it.</summary>
     public int BufferScalePercent = 100;
     public int MaxTextureSize = 4096;
     public int MaxCabTextureSize = 4096;
@@ -78,19 +86,13 @@ public sealed class SimulatorSettings
     public bool EnvMap = true;
     public bool RenderShadows = true;
 
-    // Only the legacy renderer, or only Windows builds, read these.
-    public bool UseVbo = true;
-    public bool RenderAngleVulkan;
-    public bool UseGLES;
-    public int CabShadowsRange;
-
     /// <summary>Updates of the reflections a second; the simulator's own is one in five minutes.</summary>
     public double ReflectionsFramerate = 1 / 300.0;
     public int ShadowMapResolution = 2048;
     /// <summary>The third number of shadowtune; the second and fourth go unread.</summary>
     public int ShadowProjectionRange = 250;
     public int ShadowRankCutoff = 3;
-    public int ReflectionsFidelity;
+    public int ReflectionsFidelity = 2;
     public int FieldOfView = 45;
     public bool PythonScreens = true;
     public bool PythonThreadedUpload = true;
@@ -165,6 +167,16 @@ public sealed class SimulatorSettings
     /// </summary>
     public bool MovedToStandard;
 
+    /// <summary>
+    /// starter.settings.revision: the layout of the settings this file was last brought to. Below
+    /// <see cref="CurrentRevision"/>, a player in the standard mode is moved to it once: the renderer and what
+    /// only the developer tab shows at the starter's own values, the fast ones.
+    /// </summary>
+    public int Revision;
+
+    /// <summary>The layout of this starter: the standard mode on Vulkan, the rest in the developer tab.</summary>
+    public const int CurrentRevision = 2;
+
     /// <summary>Warn at start when the processor cannot run the official simulator builds.</summary>
     public bool CpuNotice = true;
 
@@ -197,26 +209,20 @@ public sealed class SimulatorSettings
     }
 
     /// <summary>
-    /// The gfxrenderer words the starter offers. "default" is the full renderer, the one to use
-    /// wherever it runs; the other two draw with the legacy one. The experimental renderer is
-    /// not offered: the simulator a player has is built without it.
-    /// </summary>
-    public static readonly string[] RenderEngines = { "default", "legacy", "simple" };
-
-    /// <summary>
-    /// The words the starter places among <see cref="RenderEngines"/>: those application.cpp on
-    /// master knows, but "experimental". Any other word is kept as <see cref="RendererWord"/>.
+    /// The gfxrenderer words the simulator knows (utilities/Globals.cpp): the Vulkan ones, the OpenGL ones and
+    /// those of the renderers it no longer has, which it reads as OpenGL. Any other word is kept as
+    /// <see cref="RendererWord"/>.
     /// </summary>
     public static bool KnownRendererWord(string? word) =>
-        word?.Trim().ToLowerInvariant() is "default" or "legacy" or "simple" or "simpleshader" or "off";
+        word?.Trim().ToLowerInvariant() is "vulkan" or "vulkan14" or "default" or "full" or "opengl" or "gl46"
+            or "legacy" or "simple" or "simpleshader" or "off" or "experimental";
 
-    /// <summary>Where <paramref name="word"/> stands among <see cref="RenderEngines"/>, as the simulator reads it.</summary>
-    public static int RenderEngineOf(string word) => word.Trim().ToLowerInvariant() switch
-    {
-        "legacy" or "simpleshader" or "off" => 1,
-        "simple" => 2,
-        _ => 0
-    };
+    /// <summary>The renderer <paramref name="word"/> picks, as the simulator reads it.</summary>
+    public static GraphicsBackend BackendOf(string word) =>
+        word.Trim().ToLowerInvariant() is "vulkan" or "vulkan14" ? GraphicsBackend.Vulkan : GraphicsBackend.OpenGL;
+
+    /// <summary>The gfxrenderer word of <paramref name="backend"/>.</summary>
+    public static string WordOf(GraphicsBackend backend) => backend == GraphicsBackend.Vulkan ? "vulkan" : "default";
 
     /// <summary>
     /// The least shadow range the simulator keeps for a map size: a map above
@@ -225,14 +231,13 @@ public sealed class SimulatorSettings
     public static int ShadowRangeFloor(int mapSize) => mapSize <= 2048 ? 75 : 75 * mapSize / 2048;
 
     /// <summary>
-    /// How far shadows actually reach. The full renderer's cascades stretch with a
-    /// map above 2048 px (opengl33renderer.cpp), on top of the floor; the legacy
-    /// one draws a single map out to the range itself.
+    /// How far shadows actually reach: the cascades stretch with a map above 2048 px
+    /// (rendering/common/shadowfit.cpp), on top of the floor.
     /// </summary>
-    public static int ShadowReach(int range, int mapSize, bool legacyRenderer)
+    public static int ShadowReach(int range, int mapSize)
     {
         int reach = Math.Max(range, ShadowRangeFloor(mapSize));
-        return legacyRenderer || mapSize <= 2048 ? reach : reach * (mapSize / 2048);
+        return mapSize <= 2048 ? reach : reach * (mapSize / 2048);
     }
 
     /// <summary>

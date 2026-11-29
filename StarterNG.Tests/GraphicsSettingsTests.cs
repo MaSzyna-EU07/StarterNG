@@ -37,88 +37,95 @@ public class GraphicsSettingsTests
     private static string? Line(string text, string key) =>
         Lines(text).FirstOrDefault(l => l == key || l.StartsWith(key + " ", StringComparison.Ordinal));
 
-    // As application.cpp on master has them; a word the starter does not know is the file's own, written back as it is.
+    // As utilities/Globals.cpp has them; a word the simulator does not know is the file's own, written back as it is.
     [Theory]
-    [InlineData("default", "default")]
-    [InlineData("full", "full")]
-    [InlineData("gl46", "gl46")]
     [InlineData("vulkan", "vulkan")]
-    [InlineData("vulkan14", "vulkan14")]
-    [InlineData("legacy", "legacy")]
-    [InlineData("simpleshader", "legacy")]
-    [InlineData("off", "legacy")]
-    [InlineData("simple", "simple")]
-    [InlineData("experimental", "experimental")]
-    public void A_renderer_is_written_by_the_name_master_knows(string read, string written)
+    [InlineData("VULKAN14", "vulkan")]
+    [InlineData("default", "default")]
+    [InlineData("full", "default")]
+    [InlineData("gl46", "default")]
+    [InlineData("opengl", "default")]
+    [InlineData("legacy", "default")]
+    [InlineData("simple", "default")]
+    [InlineData("experimental", "default")]
+    [InlineData("null", "null")]
+    public void A_renderer_is_written_by_the_name_the_simulator_reads_it_as(string read, string written)
     {
         Assert.Equal($"gfxrenderer {written}", Line(Write(Read($"gfxrenderer {read}\n")), "gfxrenderer"));
     }
 
     [Fact]
-    public void Without_a_renderer_in_the_file_the_full_one_is_chosen()
+    public void Without_a_renderer_in_the_file_vulkan_is_chosen_and_written()
     {
-        Assert.Equal(0, Read("").RenderEngine);
-        Assert.Equal("gfxrenderer default", Line(Write(Read("")), "gfxrenderer"));
+        // The simulator's own is OpenGL: the starter writes Vulkan whatever the file had.
+        Assert.Equal(GraphicsBackend.Vulkan, Read("").Backend);
+        Assert.Equal("gfxrenderer vulkan", Line(Write(Read("")), "gfxrenderer"));
     }
 
     [Fact]
-    public void An_older_renderer_stays_chosen_and_can_be_chosen_again()
+    public void Opengl_stays_chosen_and_vulkan_can_be_chosen_again()
     {
-        var installation = WithIni("gfxrenderer legacy\n");
+        var installation = WithIni("gfxrenderer default\n");
         var store = installation.SettingsStore;
+        Assert.Equal(GraphicsBackend.OpenGL, store.Settings.Backend);
 
         store.Settings.FieldOfView = 50;
         store.Save();
-        Assert.Contains("gfxrenderer legacy", installation.Files.ReadAllText(UserIni));
+        Assert.Contains("gfxrenderer default", installation.Files.ReadAllText(UserIni));
 
-        store.Settings.RenderEngine = SimulatorSettings.RenderEngineOf("simple");
+        store.Settings.Backend = GraphicsBackend.Vulkan;
         store.Save();
-        Assert.Contains("gfxrenderer simple", installation.Files.ReadAllText(UserIni));
+        Assert.Equal("gfxrenderer vulkan", Line(installation.Files.ReadAllText(UserIni), "gfxrenderer"));
     }
 
     [Fact]
-    public void Keys_only_the_legacy_renderer_or_windows_read_stay_in_the_file()
+    public void Keys_the_simulator_no_longer_goes_by_are_taken_out_on_a_save()
     {
         string[] old =
         {
-            "usevbo no", "gfx.angleplatform vulkan", "gfx.usegles yes", "gfx.shadows.cab.range 20"
+            "usevbo no", "gfx.angleplatform vulkan", "gfx.usegles yes", "gfx.shadows.cab.range 20", "shadows yes",
+            "skyenabled yes", "smoothtraction yes", "gfx.framebuffer.width 1280", "gfx.framebuffer.height 720",
+            "starter.bufferscale 100"
         };
         var installation = WithIni(string.Join("\n", old) + "\n");
-        installation.SettingsStore.Settings.FieldOfView = 50;
 
         installation.SettingsStore.Save();
 
         string saved = installation.Files.ReadAllText(UserIni);
-        Assert.All(old, line => Assert.Contains(line, saved));
+        Assert.All(old, line => Assert.Null(Line(saved, line.Split(' ')[0])));
     }
 
     [Fact]
-    public void Keys_of_the_vulkan_renderer_master_does_not_have_stay_on_a_save()
+    public void Keys_of_the_new_renderers_are_kept_as_the_file_has_them()
     {
         string[] vulkan =
         {
             "gfx.antialiasing dlss", "gfx.dlss.preset k", "gfx.framegeneration x2", "gfx.reflex on",
             "gfx.raytracing yes", "gfx.ssr high", "gfx.postfx.ao gtao", "gfx.clouds ultra", "gfx.grass yes",
-            "gfx.buffer.percent 0.67", "gfx.vulkan.device RTX", "gfx.fog yes", "gfx.cabprobe medium"
+            "gfx.buffer.percent 0.67", "gfx.vulkan.device RTX", "gfx.fog yes", "gfx.cabprobe medium", "gfx.gpucull no"
         };
-        var installation = WithIni("calibratein 0 0 0 0\n" + string.Join("\n", vulkan) + "\n");
+        var installation = WithIni("calibratein 0 0 0 0\nmultisampling 0\n" + string.Join("\n", vulkan) + "\n");
 
         installation.SettingsStore.Save();
 
         string saved = installation.Files.ReadAllText(UserIni);
         Assert.Contains("calibratein 0 0 0 0", saved);
-        // Written in by hand for a build that has that renderer: the starter does not know them, and leaves them.
         Assert.All(vulkan, line => Assert.Equal(line, Line(saved, line.Split(' ')[0])));
+        Assert.Equal(AntiAliasingMode.Dlss, installation.SettingsStore.Settings.AntiAliasing);
+        Assert.Equal(67, installation.SettingsStore.Settings.BufferScalePercent);
     }
 
     [Fact]
-    public void Levels_leave_the_switches_only_an_older_simulator_reads()
+    public void The_faster_choices_the_simulator_does_not_make_itself_are_written()
     {
-        var s = new SimulatorSettings { UseVbo = false, UseGLES = true, RenderAngleVulkan = true };
+        var installation = WithIni("width 1280\n");
 
-        GraphicsPreset.Ultra.ApplyTo(s);
+        installation.SettingsStore.Save();
 
-        Assert.Equal((false, true, true), (s.UseVbo, s.UseGLES, s.RenderAngleVulkan));
+        string saved = installation.Files.ReadAllText(UserIni);
+        foreach (var key in SimulatorKeys.All.Where(key => key.Writes))
+            Assert.Equal($"{key.Key} {key.Default}", Line(saved, key.Key));
+        Assert.Equal("gfx.gpucull yes", Line(saved, "gfx.gpucull"));
     }
 
     [Theory]
@@ -127,20 +134,40 @@ public class GraphicsSettingsTests
     [InlineData("multisampling 2\n", AntiAliasingMode.Msaa4)]
     [InlineData("multisampling 3\n", AntiAliasingMode.Msaa8)]
     [InlineData("", AntiAliasingMode.Msaa4)]
-    public void Multisampling_is_read_as_master_reads_it(string text, AntiAliasingMode expected)
+    [InlineData("gfx.antialiasing taa\n", AntiAliasingMode.Taa)]
+    [InlineData("multisampling 3\ngfx.antialiasing taa\n", AntiAliasingMode.Taa)]
+    [InlineData("gfx.antialiasing taa\nmultisampling 3\n", AntiAliasingMode.Msaa8)]
+    [InlineData("multisampling 2\ngfx.antialiasing dlaa\n", AntiAliasingMode.Dlaa)]
+    [InlineData("multisampling 1\ngfx.antialiasing off\n", AntiAliasingMode.Off)]
+    public void The_anti_aliasing_is_read_from_the_key_further_down(string text, AntiAliasingMode expected)
     {
         Assert.Equal(expected, Read(text).AntiAliasing);
     }
 
-    [Fact]
-    public void Multisampling_is_written_to_its_own_key_only()
+    [Theory]
+    [InlineData(AntiAliasingMode.Msaa2, "1", "msaax2")]
+    [InlineData(AntiAliasingMode.Taa, "0", "taa")]
+    [InlineData(AntiAliasingMode.Dlss, "0", "dlss")]
+    [InlineData(AntiAliasingMode.Off, "0", "off")]
+    public void The_anti_aliasing_is_written_to_both_keys(AntiAliasingMode mode, string multisampling, string word)
     {
-        var s = Read("multisampling 1\n");
+        string text = Write(new SimulatorSettings { AntiAliasing = mode });
 
-        string text = Write(s);
+        Assert.Equal($"multisampling {multisampling}", Line(text, "multisampling"));
+        Assert.Equal($"gfx.antialiasing {word}", Line(text, "gfx.antialiasing"));
+    }
 
-        Assert.Equal("multisampling 1", Line(text, "multisampling"));
-        Assert.Null(Line(text, "gfx.antialiasing"));
+    [Fact]
+    public void A_save_puts_the_newer_anti_aliasing_key_below_the_older()
+    {
+        var installation = WithIni("gfx.antialiasing msaax4\nwidth 1280\nmultisampling 2\n");
+        installation.SettingsStore.Settings.AntiAliasing = AntiAliasingMode.Taa;
+
+        installation.SettingsStore.Save();
+
+        var lines = Lines(installation.Files.ReadAllText(UserIni)).ToList();
+        Assert.True(lines.IndexOf("gfx.antialiasing taa") > lines.IndexOf("multisampling 0"));
+        Assert.Equal(AntiAliasingMode.Taa, Read(installation.Files.ReadAllText(UserIni)).AntiAliasing);
     }
 
     [Fact]
@@ -154,113 +181,37 @@ public class GraphicsSettingsTests
     }
 
     [Fact]
-    public void The_render_scale_is_the_starters_own_key_or_the_framebuffer_against_the_window()
+    public void The_render_scale_is_the_buffer_percent_or_what_an_older_starter_left()
     {
+        Assert.Equal(50, Read("gfx.buffer.percent 0.5\n").BufferScalePercent);
+        Assert.Equal(75, Read("gfx.buffer.percent 75\n").BufferScalePercent);
         Assert.Equal(75, Read("starter.bufferscale 75\n").BufferScalePercent);
         Assert.Equal(50, Read("width 1920\ngfx.framebuffer.width 960\n").BufferScalePercent);
         Assert.Equal(100, Read("").BufferScalePercent);
     }
 
     [Fact]
-    public void The_render_scale_is_written_as_the_framebuffer_master_reads()
+    public void The_render_scale_is_written_as_the_buffer_percent()
     {
         var s = Read("width 1920\nheight 1080\nstarter.bufferscale 50\n");
 
         string text = Write(s);
 
-        Assert.Equal("gfx.framebuffer.width 960", Line(text, "gfx.framebuffer.width"));
-        Assert.Equal("gfx.framebuffer.height 540", Line(text, "gfx.framebuffer.height"));
-        Assert.Null(Line(text, "gfx.buffer.percent"));
-    }
-
-    // Borderless, the simulator takes the window's size from the monitor (application.cpp) and
-    // leaves width and height unread; -1 is its own word for a buffer of the window's size
-    // (opengl33renderer.cpp).
-    [Fact]
-    public void A_borderless_screen_draws_into_a_buffer_of_the_windows_own_size()
-    {
-        var s = Read("fullscreenwindowed yes\nwidth 1280\nheight 720\n");
-
-        string text = Write(s);
-
-        Assert.Equal("gfx.framebuffer.width -1", Line(text, "gfx.framebuffer.width"));
-        Assert.Equal("gfx.framebuffer.height -1", Line(text, "gfx.framebuffer.height"));
-        Assert.Equal("width 1280", Line(text, "width"));
-        Assert.Equal(100, Read(text).BufferScalePercent);
-    }
-
-    [Fact]
-    public void A_borderless_screen_with_a_smaller_buffer_takes_its_part_of_the_monitor()
-    {
-        var s = Read("fullscreenwindowed yes\nfullscreenmonitor HDMI-1:1920,0\nwidth 1280\nheight 720\nstarter.bufferscale 50\n");
-        var asked = new List<string>();
-        var serializer = new SettingsSerializer(id =>
-        {
-            asked.Add(id);
-            return (2560, 1440);
-        });
-        var c = new ConfigFile();
-
-        serializer.Write(s, c);
-
-        Assert.Equal("1280", c.GetRaw("gfx.framebuffer.width"));
-        Assert.Equal("720", c.GetRaw("gfx.framebuffer.height"));
-        Assert.Equal("50", c.GetRaw("starter.bufferscale"));
-        Assert.Equal(new[] { "HDMI-1:1920,0" }, asked.Distinct());
-        var read = new SimulatorSettings();
-        serializer.Read(read, c);
-        Assert.Equal(50, read.BufferScalePercent);
-    }
-
-    [Fact]
-    public void A_borderless_screen_on_a_monitor_of_unknown_size_keeps_the_windows_own_buffer()
-    {
-        var s = Read("fullscreenwindowed yes\nwidth 1280\nheight 720\nstarter.bufferscale 50\n");
-        var c = new ConfigFile();
-
-        new SettingsSerializer(_ => null).Write(s, c);
-
-        Assert.Equal("-1", c.GetRaw("gfx.framebuffer.width"));
-        Assert.Equal("-1", c.GetRaw("gfx.framebuffer.height"));
-    }
-
-    [Fact]
-    public void A_buffer_of_the_window_left_in_a_borderless_file_goes_on_a_save()
-    {
-        // As this starter wrote it before: the size of the resolution row, which borderless does not use.
-        var installation = WithIni("fullscreenwindowed yes\nwidth 1280\nheight 720\nstarter.bufferscale 100\n" +
-                                   "gfx.framebuffer.width 1280\ngfx.framebuffer.height 720\n");
-
-        installation.SettingsStore.Save();
-
-        string saved = installation.Files.ReadAllText(UserIni);
-        Assert.Equal("gfx.framebuffer.width -1", Line(saved, "gfx.framebuffer.width"));
-        Assert.Equal("gfx.framebuffer.height -1", Line(saved, "gfx.framebuffer.height"));
-    }
-
-    [Fact]
-    public void A_buffer_the_file_has_for_a_window_or_a_full_screen_stays_until_changed()
-    {
-        var installation = WithIni("fullscreenwindowed no\nwidth 1280\nheight 720\nstarter.bufferscale 100\n" +
-                                   "gfx.framebuffer.width 1280\ngfx.framebuffer.height 720\n");
-
-        installation.SettingsStore.Save();
-
-        string saved = installation.Files.ReadAllText(UserIni);
-        Assert.Equal("gfx.framebuffer.width 1280", Line(saved, "gfx.framebuffer.width"));
-        Assert.Equal("gfx.framebuffer.height 720", Line(saved, "gfx.framebuffer.height"));
+        Assert.Equal("gfx.buffer.percent 0.5", Line(text, "gfx.buffer.percent"));
+        Assert.Null(Line(text, "gfx.framebuffer.width"));
+        Assert.Null(Line(text, "starter.bufferscale"));
     }
 
     [Fact]
     public void A_level_is_recognised_after_it_is_applied_and_survives_a_save()
     {
-        for (int engine = 0; engine < SimulatorSettings.RenderEngines.Length; engine++)
+        foreach (var backend in new[] { GraphicsBackend.Vulkan, GraphicsBackend.OpenGL })
         {
             foreach (var level in GraphicsPreset.All)
             {
                 var installation = WithIni("");
                 var store = installation.SettingsStore;
-                store.Settings.RenderEngine = engine;
+                store.Settings.Backend = backend;
                 level.ApplyTo(store.Settings);
                 Assert.Same(level, GraphicsPreset.Matching(store.Settings));
 
@@ -270,6 +221,7 @@ public class GraphicsSettingsTests
                 again.Environment.With("HOME", "/home/kolejarz");
                 again.SettingsStore.Load();
                 Assert.Same(level, GraphicsPreset.Matching(again.SettingsStore.Settings));
+                Assert.Equal(backend, again.SettingsStore.Settings.Backend);
             }
         }
     }
@@ -279,7 +231,7 @@ public class GraphicsSettingsTests
     {
         var s = new SimulatorSettings();
         GraphicsPreset.High.ApplyTo(s);
-        s.DynamicLights = 2;
+        s.ShadowRankCutoff = 1;
 
         Assert.Null(GraphicsPreset.Matching(s));
     }
@@ -318,7 +270,7 @@ public class GraphicsSettingsTests
         Assert.True(installation.SettingsStore.ImportFrom("/backup/eu07.ini"));
         var s = installation.SettingsStore.Settings;
         Assert.Equal(60, s.FieldOfView);
-        Assert.Equal(SimulatorSettings.RenderEngineOf("legacy"), s.RenderEngine);
+        Assert.Equal(GraphicsBackend.OpenGL, s.Backend);
         Assert.Equal("eu07_local.exe", s.ExecutablePath);
 
         // Nothing is written until saved, and the save keeps the user's own lines.

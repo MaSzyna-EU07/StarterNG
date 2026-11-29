@@ -413,7 +413,7 @@
     <String key="LogMissingVehicleFiles">Записывать в журнал отсутствующие файлы состава при экспорте</String>
 
     <String key="Graphic">Графика</String>
-    <String key="RenderEngine">Движок отрисовки</String>
+    <String key="RenderEngine">Графический API</String>
     <String key="ConfirmRenderingChange">Изменение «{0}» может помешать запуску симулятора или испортить изображение. Изменить?</String>
     <String key="RenderEngineDesc">Полный — рекомендуемый рендерер симулятора. Старый и Упрощённый рисуют классическим рендерером и не рекомендуются, если Полный работает, — они для видеокарт, с которыми у Полного проблемы.</String>
     <String key="GpuChoice">Видеокарта (Linux)</String>
@@ -428,7 +428,7 @@
 
     <String key="Resolution">Разрешение</String>
     <String key="ResolutionOnMonitor">{0} (монитор)</String>
-    <String key="BufforResolution">Разрешение буфера</String>
+    <String key="BufforResolution">Масштаб рендеринга</String>
     <String key="MaxTexResolution">Максимальное разрешение текстур</String>
     <String key="MaxTexCabResolution">Максимальное разрешение текстур кабины</String>
     <String key="TexFilteringQuality">Качество фильтрации текстур</String>
@@ -530,9 +530,9 @@
     <String key="AdvancedMode">Расширенный режим</String>
     <String key="AdvancedModeMenu">Расширенный режим…</String>
     <String key="AdvancedModeOff">Выключить расширенный режим</String>
-    <String key="AdvancedModeOffConfirm">Выключение расширенного режима вернёт значения по умолчанию для всех настроек, доступных только в нём, и сохранит настройки этой страницы. Выключить?</String>
+    <String key="AdvancedModeOffConfirm">Выключение расширенного режима вернёт всё на вкладке «Разработчик» к значениям лаунчера — Vulkan и все оптимизации включены — и сохранит настройки этой страницы. Качество графики останется таким, как показывает вкладка «Графика». Выключить?</String>
     <String key="AdvancedModeOn">Включить</String>
-    <String key="AdvancedModeWarning">Расширенный режим показывает все настройки симулятора и стартера, в том числе те, после изменения которых симулятор может не запуститься, работать нестабильно или показывать плохую картинку. Он также позволяет менять экипажи составов, составы ИИ и декорации, поэтому сценарий может работать не так, как задумал автор.&#10;&#10;Меняйте эти настройки, только если знаете, что они делают. Проблемы из-за них — не ошибки симулятора: прежде чем сообщить об ошибке, выключите расширенный режим и восстановите настройки по умолчанию.&#10;&#10;Прочитайте внимательно. Кнопка включения заработает через 20 секунд.</String>
+    <String key="AdvancedModeWarning">Расширенный режим предназначен для разработчиков и тестировщиков. Он открывает вкладку «Разработчик» со всеми настройками симулятора: рендерером (OpenGL вместо Vulkan), деталями изображения, переключателями оптимизаций, журналами и диагностикой. После изменения многих из них симулятор может не запуститься, работать медленнее или нестабильно либо выглядеть плохо. Он также позволяет менять экипажи составов, составы ИИ и декорации, поэтому сценарий может работать не так, как задумал автор.&#10;&#10;Проблемы, вызванные этими настройками, не являются ошибками симулятора: прежде чем сообщить об ошибке, выключите расширенный режим — это вернёт всё на вкладке «Разработчик» к значениям лаунчера.&#10;&#10;Прочитайте это внимательно. Кнопка включения заработает через 20 секунд.</String>
     <String key="CompressTextures">Сжимать текстуры TGA</String>
     <String key="ScaleSpeculars">Масштабировать блики (совместимость со старыми моделями)</String>
     <String key="ScaleSpecularsDesc">Ослабляет блеск моделей, сделанных для старых рендереров.</String>
@@ -755,7 +755,7 @@
     <String key="ShortcutCardMenu">Открыть меню вагона</String>
 
     <!-- Package author's tab - awaiting translation -->
-    <String key="AdvancedResources">Ресурсы и совместимость</String>
+    <String key="AdvancedResources">Производительность</String>
     <String key="AdvancedLogTools">Журнал и инструменты</String>
     <String key="LogAndTools">Журнал событий и инструменты</String>
     <String key="OpenLogTools">Открыть журнал и инструменты…</String>
@@ -833,13 +833,11 @@
     <String key="Ini.gfx.reflections.range_vehicles">Дальность отражений подвижного состава</String>
     <String key="Ini.gfx.textures.streaming">Загружать текстуры в фоне</String>
     <String key="Ini.gfx.textures.releasedistance">Выгружать текстуры удалённых составов</String>
-    <String key="Ini.skyenabled">Отображать небо</String>
     <String key="Ini.rendercab">Отображать кабину</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Выдержка размытия движения</String>
     <String key="Ini.python.vsync">Вертикальная синхронизация окон экранов</String>
     <String key="Ini.python.displaywindows">Экраны кабины в отдельных окнах</String>
     <String key="Ini.newaircouplers">Отображать воздушные рукава по сцепке</String>
-    <String key="Ini.smoothtraction">Сглаживание контактной сети (классический рендерер)</String>
     <String key="Ini.sound.maxsources">Максимум источников звука</String>
     <String key="Ini.sound.asyncload">Декодировать звуки в фоне</String>
     <String key="Ini.loadtraction">Загружать контактную сеть</String>
@@ -857,7 +855,6 @@
     <String key="IniChangesNone">Сохранение ничего не изменит в eu07.ini.</String>
     <String key="IniChangesKeyboard">Изменённые клавиши будут записаны в eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Качество графики</String>
-    <String key="PresetMinimal">Минимальное</String>
     <String key="PresetLow">Низкое</String>
     <String key="PresetMedium">Среднее</String>
     <String key="PresetHigh">Высокое</String>
@@ -865,7 +862,7 @@
     <String key="MonitorRate">Монитор: {0} Гц</String>
     <String key="MonitorRateUse">Задать {0} FPS</String>
     <String key="FpsVSyncNote">С VSync кадров не будет больше, чем Гц монитора, поэтому ограничение на этом уровне или выше ничего не меняет.</String>
-    <String key="GfxPresetDesc">Наведите на уровень, чтобы увидеть значения.</String>
+    <String key="GfxPresetDesc">Уровень задаёт все части ниже сразу; затем каждую можно изменить отдельно.</String>
     <String key="TextureBaseDateHint">ГГГГ-ММ-ДД</String>
     <String key="LanguageStarterMissing">Нет перевода стартера: останется английский. Симулятор получит этот язык.</String>
     <String key="ProfileNone">Нет профилей</String>
@@ -899,8 +896,6 @@
     <String key="Ini.heightbase">Множитель дальности</String>
     <String key="Ini.heightbase.Desc">Сокращает или удлиняет дальность отрисовки сценария. Целевой FPS её перекрывает.</String>
     <String key="PresetVeryHigh">Очень высокое</String>
-    <String key="PresetUltra">Ультра</String>
-    <String key="PresetUltraNote">Всё на максимуме. Может быть слишком тяжело даже для мощной карты.</String>
     <String key="Ini.python.fpslimit">Ограничение кадров окон экранов</String>
     <String key="Ini.python.fpslimit.Desc">Работает только с экранами в отдельных окнах; без них ничего не меняет.</String>
     <String key="ShadowLimitNone">Самые длинные</String>
@@ -926,7 +921,7 @@
     <String key="GfxColImage">Разрешение и сглаживание</String>
     <String key="GfxColLights">Освещение</String>
     <String key="GfxColPostFx">Постобработка</String>
-    <String key="GfxColNature">Дым</String>
+    <String key="GfxColNature">Дым и осадки</String>
     <String key="AntiAliasing">Сглаживание</String>
     <String key="SettingsFile">Файл eu07.ini</String>
     <String key="ImportIni">Импорт…</String>
@@ -939,14 +934,24 @@
     <String key="ExportIniFailed">Не удалось записать файл:
 {0}</String>
     <String key="ExportIniDone">Экспортировано в {0}</String>
-    <String key="REFull">Полный</String>
-    <String key="REOld">Старый (не рекомендуется, если Полный работает)</String>
-    <String key="RESimp">Упрощённый (не рекомендуется, если Полный работает)</String>
-    <String key="RenderAngleVulkan">Использовать рендерер ANGLE Vulkan</String>
-    <String key="RenderVBO">Отрисовка VBO</String>
-    <String key="CabShadowsRange">Дальность источников теней в кабине</String>
-    <String key="UseGLES">Использовать OpenGL ES</String>
-    <String key="UseGLESDesc">OpenGL ES вместо OpenGL. Не работает с рендерером legacy.</String>
     <String key="GpuCard">{0}, {1} ГБ</String>
     <String key="GpuCardShared">{0}, общая память</String>
+    <String key="DeveloperTab">Разработчик</String>
+    <String key="DeveloperTabNote">Настройки для разработчиков и тестировщиков. У игрока здесь всё на значениях лаунчера, при которых симулятор работает быстрее всего; выключение расширенного режима возвращает их.</String>
+    <String key="MouseSection">Мышь</String>
+    <String key="RecordingSection">Запись поездки</String>
+    <String key="DevSimulation">Симуляция</String>
+    <String key="GfxColQuality">Детали качества</String>
+    <String key="GroupTextures">Текстуры</String>
+    <String key="GroupShadows">Тени</String>
+    <String key="GroupReflections">Отражения</String>
+    <String key="GroupLighting">Освещение и небо</String>
+    <String key="GroupDrawRange">Дальность прорисовки и трава</String>
+    <String key="GroupParticles">Дым, дождь и снег</String>
+    <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
+    <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="REVulkan">Vulkan (рекомендуется)</String>
+    <String key="REOpenGL">OpenGL 4.6</String>
+    <String key="IniSectionRenderer">Рендерер</String>
+    <String key="IniSectionPerformance">Производительность</String>
 </Language>

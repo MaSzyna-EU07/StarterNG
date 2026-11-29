@@ -77,6 +77,7 @@ internal sealed class SimulatorKeyRows
                 TickFrequency = key.Step,
                 IsSnapToTickEnabled = true
             },
+            SimulatorKeyKind.Choice => ChoiceList(key),
             _ => new TextBox { MinWidth = 200 }
         };
 
@@ -102,10 +103,32 @@ internal sealed class SimulatorKeyRows
             case TextBox text:
                 text.TextChanged += (_, _) => OnEdited(row);
                 break;
+            case ComboBox list:
+                list.SelectionChanged += (_, _) => OnEdited(row);
+                break;
         }
 
         return setting;
     }
+
+    /// <summary>The list of the words of a <see cref="SimulatorKeyKind.Choice"/>, each item tagged with its word.</summary>
+    private static ComboBox ChoiceList(SimulatorKey key)
+    {
+        var list = new ComboBox { MinWidth = 160 };
+        foreach (string choice in key.Choices ?? Array.Empty<string>())
+            list.Items.Add(new ComboBoxItem { Tag = choice, Content = ChoiceText(choice) });
+        return list;
+    }
+
+    /// <summary>
+    /// A word of a list as the player reads it: translated where the language has it (no, low, high...), else in
+    /// English, else as the simulator writes it (DLSS's preset letters).
+    /// </summary>
+    private static string ChoiceText(string choice) =>
+        App.Loc.OptOrEnglish(SimulatorKey.ChoiceLabelKey(choice)) is { Length: > 0 } text ? text : choice;
+
+    /// <summary>The developer tab's rows are named in the language where it has them, else in English.</summary>
+    private static string Text(string key) => App.Loc.OptOrEnglish(key);
 
     /// <summary>
     /// Only a value other than the one shown counts: a text box reports the text it
@@ -147,8 +170,8 @@ internal sealed class SimulatorKeyRows
 
         foreach (var row in _rows)
         {
-            string label = App.Loc[row.Key.LabelKey];
-            row.Setting.Description = App.Loc[row.Key.DescriptionKey];
+            string label = Text(row.Key.LabelKey) is { Length: > 0 } named ? named : row.Key.Key;
+            row.Setting.Description = Text(row.Key.DescriptionKey);
 
             switch (row.Input)
             {
@@ -158,6 +181,11 @@ internal sealed class SimulatorKeyRows
                 case TextBox text:
                     row.Setting.Label = label;
                     text.PlaceholderText = App.Loc["IniDefault"];
+                    break;
+                case ComboBox list:
+                    row.Setting.Label = label;
+                    foreach (var item in list.Items.OfType<ComboBoxItem>())
+                        item.Content = ChoiceText(item.Tag as string ?? string.Empty);
                     break;
                 default:
                     row.Setting.Label = label;
@@ -224,6 +252,10 @@ internal sealed class SimulatorKeyRows
             case TextBox text:
                 text.Text = raw.Trim();
                 break;
+            case ComboBox list:
+                int at = row.Key.ChoiceIndex(raw);
+                list.SelectedIndex = at >= 0 ? at : row.Key.ChoiceIndex(row.Key.Default);
+                break;
         }
     }
 
@@ -232,6 +264,7 @@ internal sealed class SimulatorKeyRows
         CheckBox box => SimulatorKey.FormatToggle(box.IsChecked == true),
         Slider slider => row.Key.FormatNumber(slider.Value),
         TextBox text => (text.Text ?? string.Empty).Trim(),
+        ComboBox { SelectedItem: ComboBoxItem { Tag: string word } } => word,
         _ => string.Empty
     };
 

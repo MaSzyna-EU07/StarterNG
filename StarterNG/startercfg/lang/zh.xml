@@ -412,7 +412,7 @@
     <String key="LogMissingVehicleFilesDesc">将启动器找不到的车辆写入日志。</String>
 
     <String key="Graphic">图形</String>
-    <String key="RenderEngine">渲染引擎</String>
+    <String key="RenderEngine">图形 API</String>
     <String key="RenderEngineDesc">完整引擎适用于所有 exe。旧版、简化版和实验版仅适用于旧版 exe；新版 exe 会改用完整引擎启动。</String>
     <String key="REExperimentalWarning">注意：实验性渲染器可能不稳定、缺少部分场景，或在某些显卡上无法启动。如果模拟器无法启动或画面异常，请回到「完整」渲染器。</String>
     <String key="GpuChoice">显卡（Linux）</String>
@@ -434,7 +434,7 @@
     <String key="Resolution">分辨率</String>
     <String key="ResolutionOnMonitor">{0}（显示器）</String>
     <String key="IdleMonitorMode">使用自动分辨率时无效。</String>
-    <String key="BufforResolution">缓冲分辨率</String>
+    <String key="BufforResolution">渲染比例</String>
     <String key="BufforResolutionDesc">相对于窗口分辨率缩放内部渲染缓冲。</String>
     <String key="MaxTexResolution">最大纹理分辨率</String>
     <String key="MaxTexCabResolution">最大驾驶室纹理分辨率</String>
@@ -717,7 +717,7 @@
     <String key="ShortcutCardMenu">打开车辆菜单</String>
 
     <!-- 车辆包作者选项卡 -->
-    <String key="AdvancedResources">资源与兼容性</String>
+    <String key="AdvancedResources">性能</String>
     <String key="AdvancedLogTools">日志与工具</String>
     <String key="LogAndTools">事件日志与工具</String>
     <String key="OpenLogTools">打开日志与工具…</String>
@@ -796,13 +796,11 @@
     <String key="Ini.gfx.reflections.range_vehicles">车辆反射范围</String>
     <String key="Ini.gfx.textures.streaming">在后台流式加载纹理</String>
     <String key="Ini.gfx.textures.releasedistance">释放远处车辆的纹理</String>
-    <String key="Ini.skyenabled">绘制天空</String>
     <String key="Ini.rendercab">绘制驾驶室</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">动态模糊快门时间</String>
     <String key="Ini.python.vsync">屏幕窗口的垂直同步</String>
     <String key="Ini.python.displaywindows">驾驶室屏幕放在独立窗口</String>
     <String key="Ini.newaircouplers">按车辆连挂方式绘制风管</String>
-    <String key="Ini.smoothtraction">平滑接触网（经典渲染器）</String>
     <String key="Ini.sound.maxsources">最大声源数</String>
     <String key="Ini.sound.asyncload">在后台解码声音</String>
     <String key="Ini.loadtraction">加载接触网</String>
@@ -1022,7 +1020,6 @@
     <String key="IniChangesNone">保存不会对 eu07.ini 做任何更改。</String>
     <String key="IniChangesKeyboard">更改过的按键绑定会写入 eu07_input-keyboard.ini。</String>
     <String key="GfxColPresets">图形质量</String>
-    <String key="PresetMinimal">最低</String>
     <String key="PresetLow">低</String>
     <String key="PresetMedium">中</String>
     <String key="PresetHigh">高</String>
@@ -1030,7 +1027,7 @@
     <String key="MonitorRate">屏幕：{0} Hz</String>
     <String key="MonitorRateNamed">屏幕 {0}：最高 {1} Hz</String>
     <String key="MonitorRateUse">设为 {0} FPS</String>
-    <String key="GfxPresetDesc">将鼠标悬停在某一档上可查看其数值。</String>
+    <String key="GfxPresetDesc">预设会一次设置下面的所有项目，之后可以单独调整每一项。</String>
     <String key="TextureBaseDateHint">YYYY-MM-DD</String>
     <String key="LanguageStarterMissing">启动器没有该语言的翻译：启动器保持英文，模拟器会使用该语言。</String>
     <String key="ProfileNone">没有配置文件</String>
@@ -1064,8 +1061,6 @@
     <String key="Ini.heightbase">距离系数</String>
     <String key="Ini.heightbase.Desc">缩短或加长线路的绘制距离。目标帧率会覆盖它。</String>
     <String key="PresetVeryHigh">非常高</String>
-    <String key="PresetUltra">极致</String>
-    <String key="PresetUltraNote">全部设为最高。即使是性能强劲的显卡也可能承受不住。</String>
     <String key="Ini.python.fpslimit">屏幕窗口帧率限制</String>
     <String key="Ini.python.fpslimit.Desc">仅在驾驶室屏幕位于独立窗口时生效；否则不起作用。</String>
     <String key="ShadowLimitNone">最长</String>
@@ -1087,7 +1082,7 @@
     <String key="WarehouseSaved">在仓库中：{0}</String>
     <String key="WarehouseNothingToAdd">请选择含有车辆的编组</String>
     <String key="GfxGroupLevelTip">仅针对该图形部分的级别</String>
-    <String key="REVulkan">Vulkan 1.4</String>
+    <String key="REVulkan">Vulkan（推荐）</String>
     <String key="IdleVulkanOnly">仅在 Vulkan 下有效。</String>
     <String key="DlssPreset">DLSS 预设</String>
     <String key="DlssPresetDesc">DLSS 重建图像所用的模型。DLSS 模式跟随缓冲缩放：约 67% 为质量，50% 为性能，33% 为超级性能。</String>
@@ -1141,8 +1136,8 @@
     <String key="ReflexOn">开启</String>
     <String key="ReflexBoost">开启 + 加速</String>
     <String key="AaTaa">TAA</String>
-    <String key="AaDlss">DLSS（超分辨率）</String>
-    <String key="AaDlaa">DLAA（原生分辨率）</String>
+    <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
+    <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
     <String key="DlssPresetDefault">自动</String>
     <String key="DlssPresetK">K：最佳质量</String>
     <String key="DlssPresetJ">J：拖影更少</String>
@@ -1152,7 +1147,7 @@
     <String key="GfxColImage">分辨率与抗锯齿</String>
     <String key="GfxColLights">光照</String>
     <String key="GfxColPostFx">后处理</String>
-    <String key="GfxColNature">烟雾</String>
+    <String key="GfxColNature">烟雾与降水</String>
     <String key="AntiAliasing">抗锯齿</String>
     <String key="AntiAliasingDesc">MSAA 平滑物体边缘，TAA 平滑整个画面但略有模糊。DLSS 和 DLAA 需要 Vulkan 和 NVIDIA RTX 显卡，否则模拟器使用 TAA。</String>
     <String key="VolumetricFog">体积雾</String>
@@ -1185,21 +1180,27 @@
     <String key="ExportIniFailed">无法写入文件：
 {0}</String>
     <String key="ExportIniDone">已导出到 {0}</String>
-    <String key="REFull">完整</String>
-    <String key="REOld">旧版</String>
-    <String key="RESimp">简化</String>
     <String key="REExperimental">实验性</String>
-    <String key="RenderAngleVulkan">使用 ANGLE Vulkan 渲染器</String>
-    <String key="RenderAngleVulkanDesc">在 Vulkan 而非默认后端上运行 ANGLE 渲染器。适用于 OpenGL 表现异常的情况。</String>
-    <String key="RenderVBO">渲染 VBO</String>
-    <String key="RenderVBODesc">将几何数据保留在 GPU 缓冲中（更快）。仅在旧显卡出现问题时才禁用。</String>
-    <String key="CabShadowsRange">驾驶室阴影源范围</String>
-    <String key="CabShadowsRangeDesc">光源在驾驶室内仍能投射阴影的距离。0 表示关闭驾驶室阴影。</String>
-    <String key="UseGLES">使用 OpenGL ES</String>
-    <String key="UseGLESDesc">使用 OpenGL ES 而非 OpenGL。与旧版渲染器不兼容。</String>
     <String key="GpuCard">{0}，{1} GB</String>
     <String key="GpuCardShared">{0}，共享内存</String>
     <String key="GfxColNewRenderer">OpenGL 4.6 / Vulkan 新增</String>
     <String key="GfxNewRendererNote">这些仅在新版 exe 中有效。旧版 exe 会跳过它们。</String>
 
+    <String key="DeveloperTab">开发者</String>
+    <String key="DeveloperTabNote">供开发者和测试人员使用的设置。玩家在此处的所有选项都使用启动器自带的值，使模拟器尽可能快；关闭高级模式会恢复这些值。</String>
+    <String key="MouseSection">鼠标</String>
+    <String key="RecordingSection">行车记录</String>
+    <String key="DevSimulation">模拟</String>
+    <String key="GfxColQuality">画质细节</String>
+    <String key="GroupTextures">纹理</String>
+    <String key="GroupShadows">阴影</String>
+    <String key="GroupReflections">反射</String>
+    <String key="GroupLighting">光照与天空</String>
+    <String key="GroupDrawRange">视距与草地</String>
+    <String key="GroupParticles">烟雾、雨和雪</String>
+    <String key="REOpenGL">OpenGL 4.6</String>
+    <String key="IniSectionRenderer">渲染器</String>
+    <String key="IniSectionPerformance">性能</String>
+    <String key="AdvancedModeWarning">高级模式面向开发者和测试人员。它会打开“开发者”选项卡，其中包含模拟器的全部设置：渲染器（用 OpenGL 代替 Vulkan）、画面细节、各项优化开关、日志和诊断。修改其中许多设置后，模拟器可能无法启动、变慢或不稳定，或者画面变差。它还允许更改编组的乘务人员、AI 编组和装饰物，因此场景可能无法按作者的设计运行。&#10;&#10;这些设置引起的问题不是模拟器的错误：报告错误之前，请关闭高级模式，这会把“开发者”选项卡中的所有内容恢复为启动器自带的值。&#10;&#10;请仔细阅读。开启按钮将在 20 秒后可用。</String>
+    <String key="AdvancedModeOffConfirm">关闭高级模式会把“开发者”选项卡中的所有内容恢复为启动器自带的值（Vulkan，所有优化开启），并保存本页的设置。画质保持“图形”选项卡中显示的样子。要关闭吗？</String>
 </Language>

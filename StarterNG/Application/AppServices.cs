@@ -65,10 +65,7 @@ public sealed class AppServices
         SceneryFiles = new SceneryFileWatch(files, Sceneries, Library, State);
 
         Executables = new ExecutableLocator(files, paths, environment, log);
-        // Read when a borderless screen with a smaller buffer is first written, and once.
-        var monitors = new Lazy<IReadOnlyList<DisplayMonitor>>(() => Monitors.List(environment));
-        SettingsStore = new SettingsStore(files, clock, log, settingsPaths,
-                                          new SettingsSerializer(id => Monitors.SizeOf(monitors.Value, id)), Executables);
+        SettingsStore = new SettingsStore(files, clock, log, settingsPaths, new SettingsSerializer(), Executables);
         MissingVehicleLog = new MissingVehicleLog(SettingsStore.Settings, missingAssets, Library, log);
         Favorites = new FavoriteSceneries(files, log, settingsPaths.FavoritesPath());
         Tapes = new HaslerTapes(files, paths, log, clock, Timetables, () => State.SimulatorRunning);

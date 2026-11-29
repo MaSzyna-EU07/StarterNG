@@ -54,24 +54,24 @@ public class SettingsUnknownValueTests
     [Fact]
     public void A_renderer_word_is_on_the_list_chosen_and_saved_as_it_is()
     {
-        WithPage(Standard + "gfxrenderer vulkan\nfieldofview 45\n", (page, _, saved) =>
+        WithPage(Standard + "gfxrenderer null\nfieldofview 45\n", (page, _, saved) =>
         {
-            Assert.Equal("vulkan", Shown(List(page, "RenderEngineCb")));
-            Assert.Contains("vulkan", Note(page, "gfxrenderer"));
+            Assert.Equal("null", Shown(List(page, "RenderEngineCb")));
+            Assert.Contains("null", Note(page, "gfxrenderer"));
             Assert.False(page.HasUnsavedChanges);
 
             page.Save();
 
-            Assert.Contains("gfxrenderer vulkan\n", saved());
+            Assert.Contains("gfxrenderer null\n", saved());
         });
     }
 
     [Fact]
     public void Another_renderer_picked_from_the_list_replaces_it()
     {
-        WithPage(Standard + "gfxrenderer vulkan\n", (page, services, saved) =>
+        WithPage(Standard + "gfxrenderer null\n", (page, services, saved) =>
         {
-            List(page, "RenderEngineCb").SelectedIndex = 0;
+            List(page, "RenderEngineCb").SelectedIndex = 1;
 
             page.Save();
 
@@ -165,18 +165,67 @@ public class SettingsUnknownValueTests
     [Fact]
     public void The_move_to_the_standard_mode_puts_values_of_the_file_right()
     {
-        WithPage("gfxrenderer vulkan\nstarter.batterydefault 7\nvsync moze\ngfx.usegles yes\n", (page, _, saved) =>
+        WithPage("gfxrenderer null\nstarter.batterydefault 7\nvsync moze\nstarter.gpu system\n", (page, _, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            string text = saved();
+            Assert.Contains("gfxrenderer vulkan\n", text);
+            Assert.Contains("starter.batterydefault 0\n", text);
+            Assert.Contains("vsync no\n", text);
+            // What lets some machines run the simulator at all stays.
+            Assert.Contains("starter.gpu system\n", text);
+            Assert.Null(Note(page, "gfxrenderer"));
+            Assert.NotEqual("7", Shown(List(page, "ReadyOverrideCb")));
+        });
+    }
+
+    // A player of the standard mode of an older starter: Vulkan, every optimisation on and the developer's settings
+    // at the starter's own values, the picture's level and what the player chose in the standard mode as it was.
+    [Fact]
+    public void The_standard_mode_of_an_older_layout_moves_to_vulkan_and_the_fast_choices()
+    {
+        WithPage(Standard + "gfxrenderer default\ngfx.gpucull no\nphysicslog yes\nfriction 2\nmaxtexturesize 1024\n" +
+                 "fieldofview 60\ngfx.ssr low\nblackbox yes\n", (page, services, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            string text = saved();
+            Assert.Contains("gfxrenderer vulkan\n", text);
+            Assert.Contains("gfx.gpucull yes\n", text);
+            Assert.Contains("physicslog no\n", text);
+            Assert.Contains("friction 1\n", text);
+            Assert.Contains("maxtexturesize 1024\n", text);
+            Assert.Contains("gfx.ssr low\n", text);
+            Assert.Contains("fieldofview 60\n", text);
+            Assert.Contains("blackbox yes\n", text);
+            Assert.Contains($"starter.settings.revision {StarterNG.Domain.Settings.SimulatorSettings.CurrentRevision}\n", text);
+        });
+    }
+
+    [Fact]
+    public void The_advanced_mode_of_an_older_layout_keeps_what_its_developer_chose()
+    {
+        WithPage(Standard + "starter.settings.advanced yes\ngfxrenderer default\ngfx.gpucull no\n", (page, services, saved) =>
         {
             page.MoveToStandardOnce();
 
             string text = saved();
             Assert.Contains("gfxrenderer default\n", text);
-            Assert.Contains("starter.batterydefault 0\n", text);
-            Assert.Contains("vsync no\n", text);
-            // What lets some machines run the simulator at all stays.
-            Assert.Contains("gfx.usegles yes\n", text);
-            Assert.Null(Note(page, "gfxrenderer"));
-            Assert.NotEqual("7", Shown(List(page, "ReadyOverrideCb")));
+            Assert.Contains("gfx.gpucull no\n", text);
+            Assert.True(services.Settings.AdvancedSettings);
+            Assert.Equal(StarterNG.Domain.Settings.SimulatorSettings.CurrentRevision, services.Settings.Revision);
+        });
+    }
+
+    [Fact]
+    public void The_layout_of_this_starter_is_moved_to_once_only()
+    {
+        WithPage(Standard + "starter.settings.revision 2\ngfxrenderer default\n", (page, _, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            Assert.Contains("gfxrenderer default\n", saved());
         });
     }
 }

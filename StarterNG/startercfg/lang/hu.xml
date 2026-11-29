@@ -413,7 +413,7 @@
     <String key="LogMissingVehicleFiles">Hiányzó járműfájlok naplózása exportáláskor</String>
 
     <String key="Graphic">Grafika</String>
-    <String key="RenderEngine">Megjelenítő motor</String>
+    <String key="RenderEngine">Grafikus API</String>
     <String key="ConfirmRenderingChange">A(z) „{0}” módosítása miatt a szimulátor nem indulhat el, vagy rossz lehet a kép. Módosítja?</String>
     <String key="RenderEngineDesc">A Teljes a szimulátor ajánlott renderelője. A Régi és az Egyszerűsített a klasszikus renderelővel rajzol, és nem ajánlott, ha a Teljes működik – azokhoz a videokártyákhoz valók, amelyekkel a Teljesnek gondja van.</String>
     <String key="GpuChoice">Videokártya (Linux)</String>
@@ -428,7 +428,7 @@
 
     <String key="Resolution">Felbontás</String>
     <String key="ResolutionOnMonitor">{0} (monitor)</String>
-    <String key="BufforResolution">Puffer felbontása</String>
+    <String key="BufforResolution">Renderelési lépték</String>
     <String key="MaxTexResolution">Textúrák legnagyobb felbontása</String>
     <String key="MaxTexCabResolution">Vezetőállás-textúrák legnagyobb felbontása</String>
     <String key="TexFilteringQuality">Textúraszűrés minősége</String>
@@ -530,9 +530,9 @@
     <String key="AdvancedMode">Haladó mód</String>
     <String key="AdvancedModeMenu">Haladó mód…</String>
     <String key="AdvancedModeOff">Haladó mód kikapcsolása</String>
-    <String key="AdvancedModeOffConfirm">A haladó mód kikapcsolása visszaállítja az alapértéket minden csak benne elérhető beállításnál, és menti az oldal beállításait. Kikapcsolja?</String>
+    <String key="AdvancedModeOffConfirm">A haladó mód kikapcsolása a Fejlesztő lap mindenét visszaállítja az indító saját értékeire – Vulkan és minden optimalizálás bekapcsolva –, és menti ennek az oldalnak a beállításait. A grafika minősége olyan marad, ahogy a Grafika lap mutatja. Kikapcsolod?</String>
     <String key="AdvancedModeOn">Bekapcsolom</String>
-    <String key="AdvancedModeWarning">A haladó mód a szimulátor és az indító minden beállítását megmutatja, azokat is, amelyek módosítása után a szimulátor nem indulhat el, instabil lehet, vagy rossz lehet a kép. A szerelvények személyzetét, az AI-szerelvényeket és a díszleteket is módosíthatja, így a forgatókönyv nem úgy működhet, ahogy a szerzője tervezte.&#10;&#10;Csak akkor módosítsa ezeket, ha tudja, mit csinálnak. Az ebből eredő gondok nem a szimulátor hibái: hibabejelentés előtt kapcsolja ki a haladó módot, és állítsa vissza az alapbeállításokat.&#10;&#10;Olvassa el figyelmesen. A bekapcsoló gomb 20 másodperc múlva működik.</String>
+    <String key="AdvancedModeWarning">A haladó mód fejlesztőknek és tesztelőknek készült. Megnyitja a Fejlesztő lapot a szimulátor összes beállításával: a renderelővel (OpenGL a Vulkan helyett), a kép részleteivel, az optimalizálások kapcsolóival, a naplókkal és a diagnosztikával. Sokuk módosítása után a szimulátor nem indulhat el, lassabb vagy instabil lehet, vagy rosszul nézhet ki. Lehetővé teszi a szerelvények személyzetének, az AI-szerelvényeknek és a díszleteknek a módosítását is, így a forgatókönyv nem úgy működhet, ahogy a szerzője tervezte.&#10;&#10;Az ezekből a beállításokból eredő gondok nem a szimulátor hibái: hibabejelentés előtt kapcsold ki a haladó módot, ami a Fejlesztő lap mindenét visszaállítja az indító saját értékeire.&#10;&#10;Olvasd el figyelmesen. A bekapcsoló gomb 20 másodperc múlva működik.</String>
     <String key="CompressTextures">TGA textúrák tömörítése</String>
     <String key="ScaleSpeculars">Csillanások skálázása (régi modellek kompatibilitása)</String>
     <String key="ScaleSpecularsDesc">Csökkenti a régebbi megjelenítőkhöz készült modellek csillogását.</String>
@@ -755,7 +755,7 @@
     <String key="ShortcutCardMenu">Jármű menüjének megnyitása</String>
 
     <!-- Package author's tab - awaiting translation -->
-    <String key="AdvancedResources">Erőforrások és kompatibilitás</String>
+    <String key="AdvancedResources">Teljesítmény</String>
     <String key="AdvancedLogTools">Napló és eszközök</String>
     <String key="LogAndTools">Eseménynapló és eszközök</String>
     <String key="OpenLogTools">Napló és eszközök megnyitása…</String>
@@ -833,13 +833,11 @@
     <String key="Ini.gfx.reflections.range_vehicles">Járművek tükröződési távolsága</String>
     <String key="Ini.gfx.textures.streaming">Textúrák betöltése a háttérben</String>
     <String key="Ini.gfx.textures.releasedistance">Távoli járművek textúráinak felszabadítása</String>
-    <String key="Ini.skyenabled">Égbolt megjelenítése</String>
     <String key="Ini.rendercab">Vezetőfülke megjelenítése</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Mozgási elmosódás záridő</String>
     <String key="Ini.python.vsync">Kijelzőablakok függőleges szinkronizálása</String>
     <String key="Ini.python.displaywindows">Vezetőfülke-kijelzők külön ablakokban</String>
     <String key="Ini.newaircouplers">Légvezetékek megjelenítése a kapcsolás szerint</String>
-    <String key="Ini.smoothtraction">Felsővezeték simítása (klasszikus megjelenítő)</String>
     <String key="Ini.sound.maxsources">Hangforrások maximális száma</String>
     <String key="Ini.sound.asyncload">Hangok dekódolása a háttérben</String>
     <String key="Ini.loadtraction">Felsővezeték betöltése</String>
@@ -857,7 +855,6 @@
     <String key="IniChangesNone">A mentés semmit sem változtat az eu07.ini-ben.</String>
     <String key="IniChangesKeyboard">A módosított billentyűk az eu07_input-keyboard.ini-be kerülnek.</String>
     <String key="GfxColPresets">Grafikai minőség</String>
-    <String key="PresetMinimal">Minimális</String>
     <String key="PresetLow">Alacsony</String>
     <String key="PresetMedium">Közepes</String>
     <String key="PresetHigh">Magas</String>
@@ -865,7 +862,7 @@
     <String key="MonitorRate">Monitor: {0} Hz</String>
     <String key="MonitorRateUse">{0} FPS beállítása</String>
     <String key="FpsVSyncNote">VSync mellett nem lesz több képkocka, mint a monitor Hz-e, így ennyi vagy nagyobb korlát semmit sem változtat.</String>
-    <String key="GfxPresetDesc">Vidd az egeret a szintre az értékekhez.</String>
+    <String key="GfxPresetDesc">A szint egyszerre állítja be az alábbi részeket; utána mindegyik külön is módosítható.</String>
     <String key="TextureBaseDateHint">ÉÉÉÉ-HH-NN</String>
     <String key="LanguageStarterMissing">Nincs fordítás az indítóhoz: angol marad. A szimulátor ezt a nyelvet kapja.</String>
     <String key="ProfileNone">Nincs profil</String>
@@ -899,8 +896,6 @@
     <String key="Ini.heightbase">Távolságszorzó</String>
     <String key="Ini.heightbase.Desc">Rövidíti vagy nyújtja a színtér rajzolási távolságát. A cél FPS felülírja.</String>
     <String key="PresetVeryHigh">Nagyon magas</String>
-    <String key="PresetUltra">Ultra</String>
-    <String key="PresetUltraNote">Minden a maximumon. Erős kártyának is sok lehet.</String>
     <String key="Ini.python.fpslimit">Kijelzőablakok képkockakorlátja</String>
     <String key="Ini.python.fpslimit.Desc">Csak a külön ablakban lévő kijelzőknél működik; nélkülük nem változtat semmit.</String>
     <String key="ShadowLimitNone">Leghosszabb</String>
@@ -926,7 +921,7 @@
     <String key="GfxColImage">Felbontás és élsimítás</String>
     <String key="GfxColLights">Világítás</String>
     <String key="GfxColPostFx">Utófeldolgozás</String>
-    <String key="GfxColNature">Füst</String>
+    <String key="GfxColNature">Füst és csapadék</String>
     <String key="AntiAliasing">Élsimítás</String>
     <String key="SettingsFile">eu07.ini fájl</String>
     <String key="ImportIni">Importálás…</String>
@@ -939,14 +934,24 @@
     <String key="ExportIniFailed">A fájl nem írható:
 {0}</String>
     <String key="ExportIniDone">Exportálva ide: {0}</String>
-    <String key="REFull">Teljes</String>
-    <String key="REOld">Régi (nem ajánlott, ha a Teljes működik)</String>
-    <String key="RESimp">Egyszerűsített (nem ajánlott, ha a Teljes működik)</String>
-    <String key="RenderAngleVulkan">ANGLE Vulkan megjelenítő használata</String>
-    <String key="RenderVBO">VBO megjelenítés</String>
-    <String key="CabShadowsRange">Vezetőállás árnyékforrásainak hatótávolsága</String>
-    <String key="UseGLES">OpenGL ES használata</String>
-    <String key="UseGLESDesc">OpenGL ES az OpenGL helyett. A legacy megjelenítővel nem működik.</String>
     <String key="GpuCard">{0}, {1} GB</String>
     <String key="GpuCardShared">{0}, megosztott memória</String>
+    <String key="DeveloperTab">Fejlesztő</String>
+    <String key="DeveloperTabNote">Beállítások fejlesztőknek és tesztelőknek. A játékosnál itt minden az indító saját értékén áll, amellyel a szimulátor a leggyorsabb; a haladó mód kikapcsolása visszaállítja őket.</String>
+    <String key="MouseSection">Egér</String>
+    <String key="RecordingSection">Menetrögzítés</String>
+    <String key="DevSimulation">Szimuláció</String>
+    <String key="GfxColQuality">Minőség részletei</String>
+    <String key="GroupTextures">Textúrák</String>
+    <String key="GroupShadows">Árnyékok</String>
+    <String key="GroupReflections">Tükröződések</String>
+    <String key="GroupLighting">Megvilágítás és égbolt</String>
+    <String key="GroupDrawRange">Látótávolság és fű</String>
+    <String key="GroupParticles">Füst, eső és hó</String>
+    <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
+    <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="REVulkan">Vulkan (ajánlott)</String>
+    <String key="REOpenGL">OpenGL 4.6</String>
+    <String key="IniSectionRenderer">Renderelő</String>
+    <String key="IniSectionPerformance">Teljesítmény</String>
 </Language>

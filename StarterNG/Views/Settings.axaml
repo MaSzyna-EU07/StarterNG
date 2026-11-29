@@ -80,12 +80,11 @@
                              SelectionChanged="CategoryList_OnSelectionChanged">
                         <ListBoxItem Tag="general" Content="{Binding [General], Source={x:Static starterNg:App.Loc}}" />
                         <ListBoxItem Tag="graphics" Content="{Binding [Graphic], Source={x:Static starterNg:App.Loc}}" />
-                        <ListBoxItem Tag="effects" Content="{Binding [Effects], Source={x:Static starterNg:App.Loc}}" />
                         <ListBoxItem Tag="sound" Content="{Binding [Sounds], Source={x:Static starterNg:App.Loc}}" />
                         <ListBoxItem Tag="physics" Content="{Binding [Physics], Source={x:Static starterNg:App.Loc}}" />
                         <ListBoxItem Tag="devices" Content="{Binding [Communication], Source={x:Static starterNg:App.Loc}}" />
                         <ListBoxItem Tag="controls" Content="{Binding [Controls], Source={x:Static starterNg:App.Loc}}" />
-                        <ListBoxItem Tag="advanced" Content="{Binding [Advanced], Source={x:Static starterNg:App.Loc}}" />
+                        <ListBoxItem Tag="advanced" Content="{Binding [DeveloperTab], Source={x:Static starterNg:App.Loc}}" />
                     </ListBox>
                 </DockPanel>
             </Border>
@@ -119,30 +118,34 @@
                               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="SettingsStack" Margin="20,18,20,18" MaxWidth="880">
 
+                        <!-- The standard mode: the categories a player sees, every row one they understand. What only
+                             a developer needs is in the last category, which only the advanced mode shows. -->
+
                         <!-- ============================ GENERAL ============================ -->
                         <StackPanel Tag="general">
                             <TextBlock Classes="CategoryCaption" IsVisible="False"
                                        Text="{Binding [General], Source={x:Static starterNg:App.Loc}}" />
                             <ctl:SettingsSection Header="{Binding [General], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
-                                    <ctl:SettingRow ConfigKey="starter.exe.path" Label="{Binding [SelectEXE], Source={x:Static starterNg:App.Loc}}">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                            <ComboBox x:Name="SelectExeCb" Classes="Localized" SelectedIndex="0" HorizontalAlignment="Stretch" />
-                                            <Button x:Name="BrowseExeButton" Grid.Column="1" Classes="Flat" Cursor="Hand"
-                                                    Click="BrowseExeButton_OnClick"
-                                                    Content="{Binding [SelectEXEBrowse], Source={x:Static starterNg:App.Loc}}" />
-                                        </Grid>
-                                    </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="lang" x:Name="LanguageRow" Label="{Binding [Language], Source={x:Static starterNg:App.Loc}}">
                                         <ComboBox x:Name="ChangeLanguageCb"
                                                   SelectionChanged="LanguageComboBox_OnSelectionChanged" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="ui.scale" />
                                     <ctl:SettingRow ConfigKey="inactivepause">
                                         <CheckBox x:Name="PauseInactiveCb" Content="{Binding [PauseSimInactive], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="pause">
                                         <CheckBox x:Name="PauseStartCb" Content="{Binding [PauseSimStart], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="ai.trainman" Description="{Binding [VirtualShuntingDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="VirtualShuntingCb" Content="{Binding [VirtualShunting], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Header="{Binding [MouseSection], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
                                     <ctl:SettingRow ConfigKey="mousescale" x:Name="CursorSensitivityRow"
                                                     Label="{Binding [CursorSensitivity], Source={x:Static starterNg:App.Loc}}">
                                         <ctl:ReadableSlider x:Name="CursorSensitivitySlider" Minimum="1" Maximum="4" TickFrequency="1"
@@ -180,68 +183,12 @@
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
-
-                            <ctl:SettingsSection Header="{Binding [Others], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow Description="{Binding [DebugModeDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="debugmode">
-                                        <CheckBox x:Name="DebugModeCb" Content="{Binding [DebugMode], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="ai.trainman" Description="{Binding [VirtualShuntingDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="VirtualShuntingCb" Content="{Binding [VirtualShunting], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="starter.logmissingvehicles" Description="{Binding [LogMissingVehicleFilesDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="LogMissingVehicleFilesCb" Content="{Binding [LogMissingVehicleFiles], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                </StackPanel>
-                            </ctl:SettingsSection>
                         </StackPanel>
 
                         <!-- ============================ GRAPHICS =========================== -->
                         <StackPanel Tag="graphics" IsVisible="False">
                             <TextBlock Classes="CategoryCaption" IsVisible="False"
                                        Text="{Binding [Graphic], Source={x:Static starterNg:App.Loc}}" />
-                            <!-- Which renderer comes first: it decides which of the rows below the simulator reads. -->
-                            <ctl:SettingsSection Header="{Binding [GfxColRendering], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow ConfigKey="gfxrenderer" Label="{Binding [RenderEngine], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [RenderEngineDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <StackPanel Spacing="6">
-                                            <ComboBox x:Name="RenderEngineCb" Classes="Localized" SelectedIndex="0"
-                                                      SelectionChanged="RenderEngineCb_OnSelectionChanged">
-                                                <ComboBoxItem Content="{Binding [REFull], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Content="{Binding [REOld], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Content="{Binding [RESimp], Source={x:Static starterNg:App.Loc}}" />
-                                            </ComboBox>
-                                        </StackPanel>
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Advanced="True" x:Name="GpuRow" ConfigKey="starter.gpu" Label="{Binding [GpuChoice], Source={x:Static starterNg:App.Loc}}">
-                                        <ComboBox x:Name="GpuCb" Classes="Localized" SelectedIndex="0"
-                                                  SelectionChanged="GpuCb_OnSelectionChanged">
-                                            <ComboBoxItem Content="{Binding [GpuDiscrete], Source={x:Static starterNg:App.Loc}}" />
-                                            <ComboBoxItem Content="{Binding [GpuSystem], Source={x:Static starterNg:App.Loc}}" />
-                                        </ComboBox>
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.angleplatform" Description="{Binding [RenderAngleVulkanDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="RenderAngleVulkanCb" Content="{Binding [RenderAngleVulkan], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.extraeffects">
-                                        <CheckBox x:Name="AdditionalShadersCb" Content="{Binding [AdditionalShadersEffects], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.skippipeline" Advanced="True" Description="{Binding [SkipPipelineDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <StackPanel Spacing="6">
-                                            <CheckBox x:Name="SkipPipelineCb" Content="{Binding [SkipPipeline], Source={x:Static starterNg:App.Loc}}" />
-                                        </StackPanel>
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="usevbo" Description="{Binding [RenderVBODesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="RenderVBOCb" Content="{Binding [RenderVBO], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:KeySlot Key="skyenabled" />
-                                    <ctl:KeySlot Key="rendercab" />
-                                    <ctl:KeySlot Key="newaircouplers" />
-                                    <ctl:KeySlot Key="smoothtraction" />
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
                             <ctl:SettingsSection Header="{Binding [GfxColImage], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
                                     <!-- fullscreen and fullscreenwindowed as the simulator reads them together; see DisplayModeOf. -->
@@ -260,30 +207,12 @@
                                     <ctl:SettingRow x:Name="ResolutionRow" ConfigKey="width, height" Label="{Binding [Resolution], Source={x:Static starterNg:App.Loc}}">
                                         <ComboBox x:Name="ResolutionCb" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow x:Name="BufferScaleRow" Advanced="True" ConfigKey="gfx.framebuffer.width, gfx.framebuffer.height"
+                                    <ctl:SettingRow x:Name="BufferScaleRow" ConfigKey="gfx.buffer.percent"
                                                     Label="{Binding [BufforResolution], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [BufforResolutionDesc], Source={x:Static starterNg:App.Loc}}"
                                                     ValueText="{Binding #bufferScale.Value, StringFormat='{}{0:0}%'}">
-                                        <ctl:ReadableSlider Name="bufferScale" Minimum="25" Maximum="100" TickFrequency="1"
+                                        <ctl:ReadableSlider Name="bufferScale" Minimum="50" Maximum="100" TickFrequency="5"
                                                 IsSnapToTickEnabled="True" Value="100" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="fieldofview" Label="{Binding [FieldOfView], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [FieldOfViewDesc], Source={x:Static starterNg:App.Loc}}"
-                                                    ValueText="{Binding #fovSlider.Value, StringFormat='{}{0:0}°'}">
-                                        <ctl:ReadableSlider Name="fovSlider" Minimum="10" Maximum="75" TickFrequency="5"
-                                                IsSnapToTickEnabled="True" Value="45" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="multisampling"
-                                                    Label="{Binding [AntiAliasing], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [AntiAliasingDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <StackPanel Spacing="6">
-                                            <ComboBox x:Name="AntiAliasingCb" Classes="Localized" SelectedIndex="0">
-                                                <ComboBoxItem Tag="off" Content="{Binding [MsaaNone], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Tag="msaax2" Content="MSAA x2" />
-                                                <ComboBoxItem Tag="msaax4" Content="MSAA x4" />
-                                                <ComboBoxItem Tag="msaax8" Content="MSAA x8" />
-                                            </ComboBox>
-                                        </StackPanel>
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="vsync" Description="{Binding [VSyncDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="VSyncCb" Content="{Binding [VSync], Source={x:Static starterNg:App.Loc}}" />
@@ -301,199 +230,79 @@
                                                        Text="{Binding [FpsVSyncNote], Source={x:Static starterNg:App.Loc}}" />
                                         </StackPanel>
                                     </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="fieldofview" Label="{Binding [FieldOfView], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [FieldOfViewDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ValueText="{Binding #fovSlider.Value, StringFormat='{}{0:0}°'}">
+                                        <ctl:ReadableSlider Name="fovSlider" Minimum="10" Maximum="75" TickFrequency="5"
+                                                IsSnapToTickEnabled="True" Value="45" />
+                                    </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
 
-                            <ctl:SettingsSection x:Name="DrawRangeSection" Header="{Binding [GfxColDrawRange], Source={x:Static starterNg:App.Loc}}">
+                            <!-- The parts of the picture a level sets in one go, each to take further on its own. -->
+                            <ctl:SettingsSection x:Name="QualitySection" Header="{Binding [GfxColQuality], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
-                                    <ctl:KeySlot Key="basedrawrange" />
-                                    <ctl:KeySlot Key="targetfps" />
-                                    <ctl:SettingRow ConfigKey="gfx.drawrange.factor.max" x:Name="RenderRangeRow"
-                                                    Label="{Binding [RenderRange], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [RenderRangeDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <!-- Moves through Steps.DrawRangeFactors; see SliderSteps. -->
-                                        <ctl:ReadableSlider x:Name="RenderRangeSlider"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
-                                    </ctl:SettingRow>
-                                    <ctl:KeySlot Key="sleeperdistance" />
-                                    <ctl:SettingRow ConfigKey="splinefidelity" x:Name="TrackCurvesRow"
-                                                    Label="{Binding [TrackCurvesQuality], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [TrackCurvesQualityDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <ctl:ReadableSlider x:Name="TrackCurvesSlider" Minimum="1" Maximum="4" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="4"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
-                                    </ctl:SettingRow>
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
-                            <ctl:SettingsSection x:Name="TexturesSection" Header="{Binding [GfxColTextures], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow ConfigKey="maxtexturesize" x:Name="TexResolutionRow"
-                                                    Label="{Binding [MaxTexResolution], Source={x:Static starterNg:App.Loc}}">
-                                        <ctl:ReadableSlider Name="textureResolutionSlider" Minimum="9" Maximum="13" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="12"
-                                                ValueChanged="TextureResolutionSlider_OnValueChanged" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="maxcabtexturesize" x:Name="CabTexResolutionRow"
-                                                    Label="{Binding [MaxTexCabResolution], Source={x:Static starterNg:App.Loc}}">
-                                        <ctl:ReadableSlider Name="cabTextureResolutionSlider" Minimum="9" Maximum="12" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="12"
-                                                ValueChanged="CabTextureResolutionSlider_OnValueChanged" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="anisotropicfiltering" x:Name="TexFilteringRow"
-                                                    Label="{Binding [TexFilteringQuality], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [TexFilteringQualityDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <!-- Moves through Steps.Anisotropy; see SliderSteps. -->
-                                        <ctl:ReadableSlider x:Name="TexFilteringSlider"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
-                                    </ctl:SettingRow>
-                                    <ctl:KeySlot Key="gfx.textures.streaming" />
-                                    <ctl:KeySlot Key="gfx.textures.releasedistance" />
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
-                            <ctl:SettingsSection Header="{Binding [GfxColScripts], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <StackPanel IsEnabled="{Binding #RenderScreensCb.IsChecked}">
-                                        <ctl:SettingRow ConfigKey="python.threadedupload">
-                                            <CheckBox x:Name="RenderScreensThreadCb" Content="{Binding [RenderScreensThread], Source={x:Static starterNg:App.Loc}}" />
-                                        </ctl:SettingRow>
-                                        <ctl:SettingRow ConfigKey="python.updatetime" Label="{Binding [PyScreenPriority], Source={x:Static starterNg:App.Loc}}"
-                                                        Description="{Binding [PyScreenPriorityDesc], Source={x:Static starterNg:App.Loc}}">
-                                            <ComboBox x:Name="PyScreenPriorityCb" Classes="Localized">
-                                                <ComboBoxItem Tag="200" Content="{Binding [PyPriorityNormal], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Tag="400" Content="{Binding [PyPriorityLower], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Tag="800" Content="{Binding [PyPriorityLowest], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Tag="1600" Content="{Binding [PyPriorityIdle], Source={x:Static starterNg:App.Loc}}" />
-                                            </ComboBox>
-                                        </ctl:SettingRow>
-                                        <ctl:KeySlot Key="python.fpslimit" />
-                                        <ctl:KeySlot Key="python.vsync" />
-                                        <ctl:KeySlot Key="python.displaywindows" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctl:SettingsSection>
-                        </StackPanel>
-
-                        <!-- ============================ EFFECTS ============================ -->
-                        <StackPanel Tag="effects" IsVisible="False">
-                            <TextBlock Classes="CategoryCaption" IsVisible="False"
-                                       Text="{Binding [Effects], Source={x:Static starterNg:App.Loc}}" />
-                            <ctl:SettingsSection ToggleKey="shadows" x:Name="ShadowsSection" Header="{Binding [GfxColShadows], Source={x:Static starterNg:App.Loc}}">
-                                <ctl:SettingsSection.Toggle>
-                                    <CheckBox x:Name="RenderShadowsCb" FontSize="12" MinHeight="0"
-                                              Content="{Binding [RenderShadows], Source={x:Static starterNg:App.Loc}}" />
-                                </ctl:SettingsSection.Toggle>
-                                <StackPanel IsEnabled="{Binding #RenderShadowsCb.IsChecked}">
-                                    <ctl:SettingRow Description="{Binding [ShadowDisplayDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="gfx.shadow.rank.cutoff" Label="{Binding [ShadowDisplay], Source={x:Static starterNg:App.Loc}}">
-                                        <ComboBox x:Name="ShadowDisplayCb" Classes="Localized" SelectedIndex="0">
-                                            <ComboBoxItem Content="{Binding [CSROnlyImportant], Source={x:Static starterNg:App.Loc}}" />
-                                            <ComboBoxItem Content="{Binding [CSRLimited], Source={x:Static starterNg:App.Loc}}" />
-                                            <ComboBoxItem Content="{Binding [CSRAll], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:SettingRow ConfigKey="gfx.antialiasing, multisampling"
+                                                    Label="{Binding [AntiAliasing], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [AntiAliasingDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="AntiAliasingCb" Classes="Localized" SelectedIndex="0">
+                                            <ComboBoxItem Tag="off" Content="{Binding [MsaaNone], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="taa" Content="TAA" />
+                                            <ComboBoxItem Tag="msaax2" Content="MSAA x2" />
+                                            <ComboBoxItem Tag="msaax4" Content="MSAA x4" />
+                                            <ComboBoxItem Tag="msaax8" Content="MSAA x8" />
+                                            <ComboBoxItem Tag="msaax16" Content="MSAA x16" />
+                                            <ComboBoxItem Tag="dlss" Content="{Binding [AaDlss], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="dlaa" Content="{Binding [AaDlaa], Source={x:Static starterNg:App.Loc}}" />
                                         </ComboBox>
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="shadowtune" x:Name="ShadowResolutionRow"
-                                                    Label="{Binding [ShadowsResolution], Source={x:Static starterNg:App.Loc}}">
-                                        <ctl:ReadableSlider Name="shaderResolutionSlider" Minimum="10" Maximum="13" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="12"
-                                                ValueChanged="shaderResolutionSlider_OnValueChanged" />
+                                    <ctl:SettingRow x:Name="GroupTexturesRow" Label="{Binding [GroupTextures], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupTexturesDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="maxtexturesize, maxcabtexturesize, anisotropicfiltering, gfx.extraeffects">
+                                        <ComboBox x:Name="GroupTexturesCb" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="shadowtune" x:Name="ShadowRangeRow"
-                                                    Label="{Binding [ShaderRange], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [ShaderRangeDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <!-- The simulator's floor follows the map size: see shaderResolutionSlider_OnValueChanged. -->
-                                        <ctl:ReadableSlider Name="shaderRange" Minimum="75" Maximum="400" TickFrequency="5"
-                                                IsSnapToTickEnabled="True" Value="150"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    <ctl:SettingRow x:Name="GroupShadowsRow" Label="{Binding [GroupShadows], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupShadowsDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="gfx.shadowmap.enabled, shadowtune, gfx.shadow.rank.cutoff, gfx.lights.shadows, gfx.contactshadows">
+                                        <ComboBox x:Name="GroupShadowsCb" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.shadows.cab.range" x:Name="CabShadowRangeRow"
-                                                    Label="{Binding [CabShadowsRange], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [CabShadowsRangeDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <!-- Moves through SliderRanges.CabShadowRanges; see SliderSteps. -->
-                                        <ctl:ReadableSlider Name="cabShaderSourceRange"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    <ctl:SettingRow x:Name="GroupReflectionsRow" Label="{Binding [GroupReflections], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupReflectionsDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="gfx.envmap.enabled, gfx.reflections.fidelity, gfx.reflections.framerate, gfx.ssr, gfx.cabprobe">
+                                        <ComboBox x:Name="GroupReflectionsCb" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.shadow.angle.min" x:Name="ShadowAngleLimitRow"
-                                                    Label="{Binding [ShadowAngleLimit], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [ShadowAngleLimitDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <StackPanel>
-                                            <ctl:ReadableSlider x:Name="ShadowAngleLimitSlider" Minimum="0.2" Maximum="1.0"
-                                                    TickFrequency="0.1" IsSnapToTickEnabled="True" Value="0.2" HorizontalAlignment="Stretch"
-                                                    ValueChanged="QualitySlider_OnValueChanged" />
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Classes="FieldHint"
-                                                           Text="{Binding [ShadowLimitShort], Source={x:Static starterNg:App.Loc}}" />
-                                                <TextBlock Classes="FieldHint"
-                                                           Text="{Binding [ShadowLimitNone], Source={x:Static starterNg:App.Loc}}" />
-                                            </DockPanel>
-                                        </StackPanel>
+                                    <ctl:SettingRow x:Name="GroupLightingRow" Label="{Binding [GroupLighting], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupLightingDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="gfx.postfx.ao, gfx.fog.quality, gfx.clouds">
+                                        <ComboBox x:Name="GroupLightingCb" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow x:Name="GroupDrawRangeRow" Label="{Binding [GroupDrawRange], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupDrawRangeDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="splinefidelity, gfx.drawrange.factor.max, gfx.grass, gfx.grass.distance, gfx.grass.fadedistance, gfx.grass.density">
+                                        <ComboBox x:Name="GroupDrawRangeCb" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow x:Name="GroupParticlesRow" Label="{Binding [GroupParticles], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [GroupParticlesDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="gfx.smoke.fidelity, gfx.precipitation.particles">
+                                        <ComboBox x:Name="GroupParticlesCb" />
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
 
-                            <ctl:SettingsSection Header="{Binding [GfxColLights], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow x:Name="DynamicLightsRow" Description="{Binding [DynamicLightsDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="dynamiclights" Label="{Binding [DynamicLights], Source={x:Static starterNg:App.Loc}}"
-                                                    ValueText="{Binding #DynamicLightsSlider.Value, StringFormat='{}{0:0}'}">
-                                        <ctl:ReadableSlider x:Name="DynamicLightsSlider" Minimum="1" Maximum="7" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="7" />
-                                    </ctl:SettingRow>
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
-                            <ctl:SettingsSection x:Name="ReflectionsSection" Header="{Binding [GfxColReflections], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow ConfigKey="gfx.envmap.enabled" Description="{Binding [ReflectionsCubeMapDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="ReflectionsCubeMapCb" Content="{Binding [ReflectionsCubeMap], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <StackPanel x:Name="ReflectionRows">
-                                        <ctl:SettingRow ConfigKey="gfx.reflections.fidelity" Label="{Binding [ReflectionsDetails], Source={x:Static starterNg:App.Loc}}"
-                                                        Description="{Binding [ReflectionsDetailsDesc], Source={x:Static starterNg:App.Loc}}">
-                                            <ComboBox x:Name="ReflectionsDetailsCb" Classes="Localized" SelectedIndex="0">
-                                                <ComboBoxItem Content="{Binding [RDTerrain], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Content="{Binding [RDTerrainModels], Source={x:Static starterNg:App.Loc}}" />
-                                                <ComboBoxItem Content="{Binding [RDTerrainModelsVehicles], Source={x:Static starterNg:App.Loc}}" />
-                                            </ComboBox>
-                                        </ctl:SettingRow>
-                                        <ctl:SettingRow ConfigKey="gfx.reflections.framerate" x:Name="ReflectionsFramerateRow"
-                                                        Label="{Binding [ReflectionsFramerate], Source={x:Static starterNg:App.Loc}}"
-                                                        Description="{Binding [ReflectionsFramerateDesc], Source={x:Static starterNg:App.Loc}}">
-                                            <!-- Moves through Steps.ReflectionUpdates; see SliderSteps. -->
-                                            <ctl:ReadableSlider Name="reflectionsFramerate"
-                                                    ValueChanged="QualitySlider_OnValueChanged" />
-                                        </ctl:SettingRow>
-                                        <ctl:KeySlot Key="gfx.reflections.range_instances" />
-                                        <ctl:KeySlot Key="gfx.reflections.range_vehicles" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
-                            <ctl:SettingsSection x:Name="PostFxSection" Header="{Binding [GfxColPostFx], Source={x:Static starterNg:App.Loc}}">
+                            <!-- What is a matter of taste rather than of the card: no level touches these. -->
+                            <ctl:SettingsSection Header="{Binding [Effects], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
                                     <ctl:SettingRow ConfigKey="gfx.postfx.motionblur.enabled">
                                         <CheckBox x:Name="MotionBlurCb" Content="{Binding [MotionBlur], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                    <ctl:KeySlot Key="gfx.postfx.motionblur.shutter" />
                                     <ctl:SettingRow ConfigKey="gfx.postfx.chromaticaberration.enabled">
                                         <CheckBox x:Name="ChromaticAberrationCb" Content="{Binding [ChromaticAberration], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                </StackPanel>
-                            </ctl:SettingsSection>
-
-                            <ctl:SettingsSection Header="{Binding [GfxColNature], Source={x:Static starterNg:App.Loc}}">
-                                <StackPanel>
-                                    <ctl:SettingRow ConfigKey="gfx.smoke" Margin="0,0,0,4">
+                                    <ctl:SettingRow ConfigKey="gfx.smoke">
                                         <CheckBox x:Name="SmokeDisplayCb" Content="{Binding [SmokeDisplay], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.smoke.fidelity" x:Name="SmokeParticlesRow"
-                                                    Label="{Binding [SmokeParticlesMultiplier], Source={x:Static starterNg:App.Loc}}"
-                                                    IsEnabled="{Binding #SmokeDisplayCb.IsChecked}">
-                                        <ctl:ReadableSlider x:Name="SmokeParticlesSlider" Minimum="1" Maximum="4" TickFrequency="1"
-                                                IsSnapToTickEnabled="True" Value="2"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
@@ -544,44 +353,14 @@
                                        Text="{Binding [Physics], Source={x:Static starterNg:App.Loc}}" />
                             <ctl:SettingsSection Header="{Binding [Physics], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
-                                    <ctl:SettingRow ConfigKey="fullphysics" Description="{Binding [PhysicsAccuracyIncreasedDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="PhysicsAccuracyCb" Content="{Binding [PhysicsAccuracyIncreased], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:SettingRow Description="{Binding [CrashDamageDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="crashdamage">
+                                        <CheckBox x:Name="CrashDamageCb" Content="{Binding [CrashDamage], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="enabletraction" Description="{Binding [BreakingPantographPossibilityDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="PantographBreakCb" Content="{Binding [BreakingPantographPossibility], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="livetraction" Description="{Binding [PowerOverheadLineOnlyDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="OverheadOnlyCb" Content="{Binding [PowerOverheadLineOnly], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [SaveBlackBoxDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="blackbox">
-                                        <CheckBox x:Name="BlackBoxCb" Content="{Binding [SaveBlackBox], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [SaveTrainTapesDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="physicslog.trains">
-                                        <CheckBox x:Name="TrainTapesCb" Content="{Binding [SaveTrainTapes], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [SaveSpeedometerTapesDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="physicslog">
-                                        <CheckBox x:Name="SpeedometerTapesCb" Content="{Binding [SaveSpeedometerTapes], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="debuglog">
-                                        <CheckBox x:Name="SimLogsCb" Content="{Binding [SaveSimLogs], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [KeepPrevLogsDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="multiplelogs">
-                                        <CheckBox x:Name="KeepLogsCb" Content="{Binding [KeepPrevLogs], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [DisplaySimulationDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="gfx.skiprendering">
-                                        <CheckBox x:Name="DisplaySimulationCb" Content="{Binding [DisplaySimulation], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="debuglog">
-                                        <CheckBox x:Name="DebugLogVisibleCb" Content="{Binding [DebugLogVisible], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow Description="{Binding [CrashDamageDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="crashdamage">
-                                        <CheckBox x:Name="CrashDamageCb" Content="{Binding [CrashDamage], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-
-                                    <ctl:SettingRow ConfigKey="friction" x:Name="FrictionRow" Label="{Binding [Friction], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [FrictionDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <ctl:ReadableSlider x:Name="FrictionSlider" Minimum="0.1" Maximum="3.0" TickFrequency="0.1" Value="1.0"
-                                                ValueChanged="QualitySlider_OnValueChanged" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="brakestep" x:Name="BrakeStepRow" Label="{Binding [BrakeStep], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [BrakeStepDesc], Source={x:Static starterNg:App.Loc}}">
@@ -592,6 +371,17 @@
                                                     Description="{Binding [BrakeSpeedDesc], Source={x:Static starterNg:App.Loc}}">
                                         <ctl:ReadableSlider x:Name="BrakeSpeedSlider" Minimum="0.4" Maximum="3.0" TickFrequency="0.1" Value="1.0"
                                                 ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Header="{Binding [RecordingSection], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow Description="{Binding [SaveBlackBoxDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="blackbox">
+                                        <CheckBox x:Name="BlackBoxCb" Content="{Binding [SaveBlackBox], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [SaveTrainTapesDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="physicslog.trains">
+                                        <CheckBox x:Name="TrainTapesCb" Content="{Binding [SaveTrainTapes], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
@@ -672,29 +462,243 @@
                             </ctl:SettingsSection>
                         </StackPanel>
 
-                        <!-- ============================ ADVANCED ============================ -->
+                        <!-- =========================== DEVELOPER =========================== -->
+                        <!-- Only the advanced mode shows this category, and leaving it puts all of it back at the
+                             starter's own values: the fast ones, and the details of the picture as its level has them. -->
                         <StackPanel Tag="advanced" IsVisible="False">
                             <TextBlock Classes="CategoryCaption" IsVisible="False"
-                                       Text="{Binding [Advanced], Source={x:Static starterNg:App.Loc}}" />
-                            <ctl:SettingsSection Advanced="True" Header="{Binding [AdvancedResources], Source={x:Static starterNg:App.Loc}}">
+                                       Text="{Binding [DeveloperTab], Source={x:Static starterNg:App.Loc}}" />
+                            <!-- In a border: the bare captions of a category are the search's, which hides them otherwise. -->
+                            <Border Margin="0,0,0,12">
+                                <TextBlock Classes="FieldHint" TextWrapping="Wrap"
+                                           Text="{Binding [DeveloperTabNote], Source={x:Static starterNg:App.Loc}}" />
+                            </Border>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColRendering], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
-                                    <ctl:SettingRow ConfigKey="compresstex" Description="{Binding [CompressTexturesDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="CompressTexCb" Content="{Binding [CompressTextures], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:SettingRow ConfigKey="gfxrenderer" Label="{Binding [RenderEngine], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [RenderEngineDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="RenderEngineCb" Classes="Localized" SelectedIndex="0"
+                                                  SelectionChanged="RenderEngineCb_OnSelectionChanged">
+                                            <ComboBoxItem Tag="vulkan" Content="{Binding [REVulkan], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="default" Content="{Binding [REOpenGL], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="scalespeculars" Description="{Binding [ScaleSpecularsDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="ScaleSpecularsCb" Content="{Binding [ScaleSpeculars], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:SettingRow x:Name="GpuRow" ConfigKey="starter.gpu" Label="{Binding [GpuChoice], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="GpuCb" Classes="Localized" SelectedIndex="0"
+                                                  SelectionChanged="GpuCb_OnSelectionChanged">
+                                            <ComboBoxItem Content="{Binding [GpuDiscrete], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [GpuSystem], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="python.mipmaps" Description="{Binding [ScreenMipmapsDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="ScreenMipmapsCb" Content="{Binding [ScreenMipmaps], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:KeySlot Key="gfx.vulkan.device" />
+                                    <ctl:KeySlot Key="gfx.dlss.preset" />
+                                    <ctl:KeySlot Key="gfx.framegeneration" />
+                                    <ctl:KeySlot Key="gfx.reflex" />
+                                    <ctl:SettingRow ConfigKey="gfx.skippipeline" Description="{Binding [SkipPipelineDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="SkipPipelineCb" Content="{Binding [SkipPipeline], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="gfx.shadergamma" Description="{Binding [ShaderGammaDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="ShaderGammaCb" Content="{Binding [ShaderGamma], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="gfx.usegles" Description="{Binding [UseGLESDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="UseGlesCb" Content="{Binding [UseGLES], Source={x:Static starterNg:App.Loc}}" />
+                                    <ctl:SettingRow ConfigKey="scalespeculars" Description="{Binding [ScaleSpecularsDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="ScaleSpecularsCb" Content="{Binding [ScaleSpeculars], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="convertmodels" Description="{Binding [ExtendedModelConversionDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <CheckBox x:Name="ConvertModelsCb" Content="{Binding [ExtendedModelConversion], Source={x:Static starterNg:App.Loc}}" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColTextures], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow ConfigKey="maxtexturesize" x:Name="TexResolutionRow"
+                                                    Label="{Binding [MaxTexResolution], Source={x:Static starterNg:App.Loc}}">
+                                        <ctl:ReadableSlider Name="textureResolutionSlider" Minimum="9" Maximum="13" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="12"
+                                                ValueChanged="TextureResolutionSlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="maxcabtexturesize" x:Name="CabTexResolutionRow"
+                                                    Label="{Binding [MaxTexCabResolution], Source={x:Static starterNg:App.Loc}}">
+                                        <ctl:ReadableSlider Name="cabTextureResolutionSlider" Minimum="9" Maximum="12" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="12"
+                                                ValueChanged="CabTextureResolutionSlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="anisotropicfiltering" x:Name="TexFilteringRow"
+                                                    Label="{Binding [TexFilteringQuality], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [TexFilteringQualityDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <!-- Moves through Steps.Anisotropy; see SliderSteps. -->
+                                        <ctl:ReadableSlider x:Name="TexFilteringSlider"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="gfx.extraeffects">
+                                        <CheckBox x:Name="AdditionalShadersCb" Content="{Binding [AdditionalShadersEffects], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" ToggleKey="gfx.shadowmap.enabled" x:Name="ShadowsSection" Header="{Binding [GfxColShadows], Source={x:Static starterNg:App.Loc}}">
+                                <ctl:SettingsSection.Toggle>
+                                    <CheckBox x:Name="RenderShadowsCb" FontSize="12" MinHeight="0"
+                                              Content="{Binding [RenderShadows], Source={x:Static starterNg:App.Loc}}" />
+                                </ctl:SettingsSection.Toggle>
+                                <StackPanel IsEnabled="{Binding #RenderShadowsCb.IsChecked}">
+                                    <ctl:SettingRow Description="{Binding [ShadowDisplayDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="gfx.shadow.rank.cutoff" Label="{Binding [ShadowDisplay], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="ShadowDisplayCb" Classes="Localized" SelectedIndex="0">
+                                            <ComboBoxItem Content="{Binding [CSROnlyImportant], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [CSRLimited], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [CSRAll], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="shadowtune" x:Name="ShadowResolutionRow"
+                                                    Label="{Binding [ShadowsResolution], Source={x:Static starterNg:App.Loc}}">
+                                        <ctl:ReadableSlider Name="shaderResolutionSlider" Minimum="10" Maximum="13" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="12"
+                                                ValueChanged="shaderResolutionSlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="shadowtune" x:Name="ShadowRangeRow"
+                                                    Label="{Binding [ShaderRange], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [ShaderRangeDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <!-- The simulator's floor follows the map size: see shaderResolutionSlider_OnValueChanged. -->
+                                        <ctl:ReadableSlider Name="shaderRange" Minimum="75" Maximum="400" TickFrequency="5"
+                                                IsSnapToTickEnabled="True" Value="150"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="gfx.shadow.angle.min" x:Name="ShadowAngleLimitRow"
+                                                    Label="{Binding [ShadowAngleLimit], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [ShadowAngleLimitDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <StackPanel>
+                                            <ctl:ReadableSlider x:Name="ShadowAngleLimitSlider" Minimum="0.2" Maximum="1.0"
+                                                    TickFrequency="0.1" IsSnapToTickEnabled="True" Value="0.2" HorizontalAlignment="Stretch"
+                                                    ValueChanged="QualitySlider_OnValueChanged" />
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Classes="FieldHint"
+                                                           Text="{Binding [ShadowLimitShort], Source={x:Static starterNg:App.Loc}}" />
+                                                <TextBlock Classes="FieldHint"
+                                                           Text="{Binding [ShadowLimitNone], Source={x:Static starterNg:App.Loc}}" />
+                                            </DockPanel>
+                                        </StackPanel>
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.lights.shadows" />
+                                    <ctl:KeySlot Key="gfx.contactshadows" />
+                                    <ctl:KeySlot Key="gfx.shadow.sdsm" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" x:Name="ReflectionsSection" Header="{Binding [GfxColReflections], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow ConfigKey="gfx.envmap.enabled" Description="{Binding [ReflectionsCubeMapDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="ReflectionsCubeMapCb" Content="{Binding [ReflectionsCubeMap], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <StackPanel x:Name="ReflectionRows">
+                                        <ctl:SettingRow ConfigKey="gfx.reflections.fidelity" Label="{Binding [ReflectionsDetails], Source={x:Static starterNg:App.Loc}}"
+                                                        Description="{Binding [ReflectionsDetailsDesc], Source={x:Static starterNg:App.Loc}}">
+                                            <ComboBox x:Name="ReflectionsDetailsCb" Classes="Localized" SelectedIndex="0">
+                                                <ComboBoxItem Content="{Binding [RDTerrain], Source={x:Static starterNg:App.Loc}}" />
+                                                <ComboBoxItem Content="{Binding [RDTerrainModels], Source={x:Static starterNg:App.Loc}}" />
+                                                <ComboBoxItem Content="{Binding [RDTerrainModelsVehicles], Source={x:Static starterNg:App.Loc}}" />
+                                            </ComboBox>
+                                        </ctl:SettingRow>
+                                        <ctl:SettingRow ConfigKey="gfx.reflections.framerate" x:Name="ReflectionsFramerateRow"
+                                                        Label="{Binding [ReflectionsFramerate], Source={x:Static starterNg:App.Loc}}"
+                                                        Description="{Binding [ReflectionsFramerateDesc], Source={x:Static starterNg:App.Loc}}">
+                                            <!-- Moves through Steps.ReflectionUpdates; see SliderSteps. -->
+                                            <ctl:ReadableSlider Name="reflectionsFramerate"
+                                                    ValueChanged="QualitySlider_OnValueChanged" />
+                                        </ctl:SettingRow>
+                                        <ctl:KeySlot Key="gfx.reflections.range_instances" />
+                                        <ctl:KeySlot Key="gfx.reflections.range_vehicles" />
+                                    </StackPanel>
+                                    <ctl:KeySlot Key="gfx.ssr" />
+                                    <ctl:KeySlot Key="gfx.raytracing" />
+                                    <ctl:KeySlot Key="gfx.cabprobe" />
+                                    <ctl:KeySlot Key="gfx.water.realistic" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColLights], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:KeySlot Key="gfx.postfx.ao" />
+                                    <ctl:KeySlot Key="gfx.fog.quality" />
+                                    <ctl:KeySlot Key="gfx.clouds" />
+                                    <ctl:KeySlot Key="gfx.postfx.bloom" />
+                                    <ctl:SettingRow x:Name="DynamicLightsRow" Description="{Binding [DynamicLightsDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="dynamiclights" Label="{Binding [DynamicLights], Source={x:Static starterNg:App.Loc}}"
+                                                    ValueText="{Binding #DynamicLightsSlider.Value, StringFormat='{}{0:0}'}">
+                                        <ctl:ReadableSlider x:Name="DynamicLightsSlider" Minimum="1" Maximum="7" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="7" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.postfx.motionblur.shutter" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColDrawRange], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:KeySlot Key="basedrawrange" />
+                                    <ctl:KeySlot Key="targetfps" />
+                                    <ctl:SettingRow ConfigKey="gfx.drawrange.factor.max" x:Name="RenderRangeRow"
+                                                    Label="{Binding [RenderRange], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [RenderRangeDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <!-- Moves through Steps.DrawRangeFactors; see SliderSteps. -->
+                                        <ctl:ReadableSlider x:Name="RenderRangeSlider"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="sleeperdistance" />
+                                    <ctl:SettingRow ConfigKey="splinefidelity" x:Name="TrackCurvesRow"
+                                                    Label="{Binding [TrackCurvesQuality], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [TrackCurvesQualityDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ctl:ReadableSlider x:Name="TrackCurvesSlider" Minimum="1" Maximum="4" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="4"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.grass" />
+                                    <ctl:KeySlot Key="gfx.grass.distance" />
+                                    <ctl:KeySlot Key="gfx.grass.fadedistance" />
+                                    <ctl:KeySlot Key="gfx.grass.density" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColNature], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow ConfigKey="gfx.smoke.fidelity" x:Name="SmokeParticlesRow"
+                                                    Label="{Binding [SmokeParticlesMultiplier], Source={x:Static starterNg:App.Loc}}"
+                                                    IsEnabled="{Binding #SmokeDisplayCb.IsChecked}">
+                                        <ctl:ReadableSlider x:Name="SmokeParticlesSlider" Minimum="1" Maximum="4" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="2"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.precipitation.particles" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [GfxColScripts], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel IsEnabled="{Binding #RenderScreensCb.IsChecked}">
+                                    <ctl:SettingRow ConfigKey="python.threadedupload">
+                                        <CheckBox x:Name="RenderScreensThreadCb" Content="{Binding [RenderScreensThread], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="python.updatetime" Label="{Binding [PyScreenPriority], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [PyScreenPriorityDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="PyScreenPriorityCb" Classes="Localized">
+                                            <ComboBoxItem Tag="200" Content="{Binding [PyPriorityNormal], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="400" Content="{Binding [PyPriorityLower], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="800" Content="{Binding [PyPriorityLowest], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="1600" Content="{Binding [PyPriorityIdle], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="python.mipmaps" Description="{Binding [ScreenMipmapsDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="ScreenMipmapsCb" Content="{Binding [ScreenMipmaps], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="python.fpslimit" />
+                                    <ctl:KeySlot Key="python.vsync" />
+                                    <ctl:KeySlot Key="python.displaywindows" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [AdvancedResources], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:KeySlot Key="gfx.gpucull" />
+                                    <ctl:KeySlot Key="gfx.gpucull.occlusion" />
+                                    <ctl:KeySlot Key="gfx.depthprepass" />
+                                    <ctl:KeySlot Key="gfx.textures.streaming" />
+                                    <ctl:KeySlot Key="gfx.textures.releasedistance" />
+                                    <ctl:SettingRow ConfigKey="compresstex" Description="{Binding [CompressTexturesDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="CompressTexCb" Content="{Binding [CompressTextures], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="gfx.resource.sweep" Description="{Binding [GfxResourceSweepDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="ResourceSweepCb" Content="{Binding [GfxResourceSweep], Source={x:Static starterNg:App.Loc}}" />
@@ -702,11 +706,19 @@
                                     <ctl:SettingRow ConfigKey="gfx.resource.move" Description="{Binding [GfxResourceMoveDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="ResourceMoveCb" Content="{Binding [GfxResourceMove], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="performance.multithreading" />
                                     <ctl:SettingRow ConfigKey="async.trainThreads" x:Name="TrainThreadsRow"
                                                     Label="{Binding [TrainPhysicsThreads], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [TrainPhysicsThreadsDesc], Source={x:Static starterNg:App.Loc}}">
                                         <ctl:ReadableSlider x:Name="TrainThreadsSlider" Minimum="0" Maximum="16" TickFrequency="1"
                                                 IsSnapToTickEnabled="True" ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="physics.sleepheld" />
+                                    <ctl:KeySlot Key="physics.roadlod" />
+                                    <ctl:KeySlot Key="sound.asyncload" />
+                                    <ctl:KeySlot Key="file.binary.terrain" />
+                                    <ctl:SettingRow ConfigKey="convertmodels" Description="{Binding [ExtendedModelConversionDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="ConvertModelsCb" Content="{Binding [ExtendedModelConversion], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow ConfigKey="starter.ignoreirrelevant" Description="{Binding [IgnoreIrrelevantTrainsDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="IgnoreIrrelevantCb" Content="{Binding [IgnoreIrrelevantTrains], Source={x:Static starterNg:App.Loc}}" />
@@ -714,8 +726,54 @@
                                 </StackPanel>
                             </ctl:SettingsSection>
 
+                            <ctl:SettingsSection Advanced="True" Header="{Binding [DevSimulation], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow ConfigKey="fullphysics" Description="{Binding [PhysicsAccuracyIncreasedDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="PhysicsAccuracyCb" Content="{Binding [PhysicsAccuracyIncreased], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="friction" x:Name="FrictionRow" Label="{Binding [Friction], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [FrictionDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ctl:ReadableSlider x:Name="FrictionSlider" Minimum="0.1" Maximum="3.0" TickFrequency="0.1" Value="1.0"
+                                                ValueChanged="QualitySlider_OnValueChanged" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [DisplaySimulationDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="gfx.skiprendering">
+                                        <CheckBox x:Name="DisplaySimulationCb" Content="{Binding [DisplaySimulation], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="starter.exe.path" Label="{Binding [SelectEXE], Source={x:Static starterNg:App.Loc}}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <ComboBox x:Name="SelectExeCb" Classes="Localized" SelectedIndex="0" HorizontalAlignment="Stretch" />
+                                            <Button x:Name="BrowseExeButton" Grid.Column="1" Classes="Flat" Cursor="Hand"
+                                                    Click="BrowseExeButton_OnClick"
+                                                    Content="{Binding [SelectEXEBrowse], Source={x:Static starterNg:App.Loc}}" />
+                                        </Grid>
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
                             <ctl:SettingsSection Advanced="True" Header="{Binding [AdvancedLogTools], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
+                                    <ctl:SettingRow Description="{Binding [DebugModeDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="debugmode">
+                                        <CheckBox x:Name="DebugModeCb" Content="{Binding [DebugMode], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="debuglog">
+                                        <CheckBox x:Name="SimLogsCb" Content="{Binding [SaveSimLogs], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="debuglog">
+                                        <CheckBox x:Name="DebugLogVisibleCb" Content="{Binding [DebugLogVisible], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [KeepPrevLogsDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="multiplelogs">
+                                        <CheckBox x:Name="KeepLogsCb" Content="{Binding [KeepPrevLogs], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [SaveSpeedometerTapesDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="physicslog">
+                                        <CheckBox x:Name="SpeedometerTapesCb" Content="{Binding [SaveSpeedometerTapes], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="starter.logmissingvehicles" Description="{Binding [LogMissingVehicleFilesDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <CheckBox x:Name="LogMissingVehicleFilesCb" Content="{Binding [LogMissingVehicleFiles], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="loadinglog" />
+                                    <ctl:KeySlot Key="showsystemconsole" />
+                                    <ctl:KeySlot Key="debug.perflog" />
+                                    <ctl:KeySlot Key="crashdump.full" />
                                     <ctl:SettingRow Description="{Binding [OpenLogToolsDesc], Source={x:Static starterNg:App.Loc}}">
                                         <Button x:Name="OpenLogToolsButton" Classes="Flat" Cursor="Hand"
                                                 HorizontalContentAlignment="Center"
@@ -724,7 +782,7 @@
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
-
+                            <!-- The rest of the SimulatorKeys follow in sections of their own (SimulatorKeyRows). -->
                         </StackPanel>
 
                     </StackPanel>
