@@ -141,6 +141,9 @@ internal sealed class SimulatorKeyRows
             Changed?.Invoke();
     }
 
+    /// <summary>What the row of <paramref name="key"/> holds now, in the file's words; null for a key with no row.</summary>
+    public string? ValueOf(string key) => Find(key) is { } row ? Current(row) : null;
+
     /// <summary>The row of <paramref name="key"/>, wherever it was put.</summary>
     public SettingRow? RowOf(string key) => Find(key)?.Setting;
 

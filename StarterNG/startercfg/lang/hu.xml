@@ -954,4 +954,7 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderelő</String>
     <String key="IniSectionPerformance">Teljesítmény</String>
+    <String key="SimulatorSection">Szimulátor</String>
+    <String key="RayTracing">Sugárkövetés (tükröződések)</String>
+    <String key="RayTracingOff">Ki</String>
 </Language>

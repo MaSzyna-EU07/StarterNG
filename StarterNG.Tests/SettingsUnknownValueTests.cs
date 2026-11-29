@@ -47,6 +47,10 @@ public class SettingsUnknownValueTests
 
     private static string? Shown(ComboBox list) => (list.SelectedItem as ComboBoxItem)?.Content as string;
 
+    private static SettingRow Row(StarterNG.Views.Settings page, string key) =>
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
+            .First(row => row.ConfigKey == key);
+
     private static string? Note(StarterNG.Views.Settings page, string key) =>
         Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
             .First(row => row.ConfigKey == key).UnknownValue;
@@ -63,6 +67,53 @@ public class SettingsUnknownValueTests
             page.Save();
 
             Assert.Contains("gfxrenderer null\n", saved());
+        });
+    }
+
+    [Fact]
+    public void The_standard_mode_has_the_choice_of_the_simulator_and_of_ray_tracing_but_not_of_the_renderer()
+    {
+        WithPage(Standard, (page, _, _) =>
+        {
+            Assert.True(Row(page, "starter.exe.path").IsEffectivelyVisible);
+            Assert.True(Row(page, "gfx.raytracing, gfx.raytracing.range").IsVisible);
+            Assert.False(Row(page, "gfxrenderer").IsVisible);
+        });
+    }
+
+    [Fact]
+    public void A_level_of_ray_tracing_picked_is_saved_as_its_reach()
+    {
+        WithPage(Standard, (page, services, saved) =>
+        {
+            var list = List(page, "RayTracingCb");
+            Assert.Equal(App.Loc["RayTracingOff"], Shown(list));
+
+            list.SelectedIndex = 3;
+            page.Save();
+
+            Assert.Contains("gfx.raytracing yes\n", saved());
+            Assert.Contains("gfx.raytracing.range 1000\n", saved());
+
+            list.SelectedIndex = 0;
+            page.Save();
+
+            Assert.Contains("gfx.raytracing no\n", saved());
+            Assert.Contains("gfx.raytracing.range 1000\n", saved());
+        });
+    }
+
+    [Fact]
+    public void A_reach_of_ray_tracing_no_level_has_is_shown_as_it_is_and_kept()
+    {
+        WithPage(Standard + "gfx.raytracing yes\ngfx.raytracing.range 750\n", (page, _, saved) =>
+        {
+            Assert.Contains("750", Shown(List(page, "RayTracingCb")));
+            Assert.False(page.HasUnsavedChanges);
+
+            page.Save();
+
+            Assert.Contains("gfx.raytracing.range 750\n", saved());
         });
     }
 

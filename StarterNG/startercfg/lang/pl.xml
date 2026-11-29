@@ -1074,4 +1074,9 @@
     <String key="Choice.on">Włączone</String>
     <String key="Choice.boost">Boost</String>
     <String key="Choice.default">Domyślny</String>
+    <String key="SimulatorSection">Symulator</String>
+    <String key="RayTracing">Ray tracing (odbicia)</String>
+    <String key="RayTracingOff">Wyłączony</String>
+    <String key="RayTracingDesc">Odbicia liczone ray tracingiem: dokładniejsze, ale kosztowne. Tylko Vulkan i karta z ray tracingiem (NVIDIA RTX, AMD RX 6000 i nowsze). Poziom to zasięg promieni; poziomy jakości grafiki go nie włączają.</String>
+    <String key="SelectEXEDesc">Automatycznie wybiera wersję, która działa na tym procesorze. Wybierz inną tylko wtedy, gdy masz zainstalowanych kilka wersji.</String>
 </Language>

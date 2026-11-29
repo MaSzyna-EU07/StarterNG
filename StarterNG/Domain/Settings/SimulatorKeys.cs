@@ -157,6 +157,7 @@ public static class SimulatorKeys
         Toggle("gfx.shadow.sdsm", false, Advanced, QualitySection),
         Choice("gfx.ssr", "medium", QualitySection),
         Toggle("gfx.raytracing", false, Advanced, QualitySection),
+        Number("gfx.raytracing.range", 500, Advanced, QualitySection, 10, 5000, 10, " m"),
         Choice("gfx.cabprobe", "medium", QualitySection),
         Toggle("gfx.water.realistic", false, Advanced, QualitySection),
         Choice("gfx.postfx.ao", "gtao", QualitySection, new[] { "no", "ssao", "gtao" }),

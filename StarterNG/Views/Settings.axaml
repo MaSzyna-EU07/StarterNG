@@ -144,6 +144,21 @@
                                 </StackPanel>
                             </ctl:SettingsSection>
 
+                            <!-- Which simulator the start button runs: several builds can sit side by side. -->
+                            <ctl:SettingsSection Header="{Binding [SimulatorSection], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
+                                    <ctl:SettingRow ConfigKey="starter.exe.path" Label="{Binding [SelectEXE], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [SelectEXEDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <ComboBox x:Name="SelectExeCb" Classes="Localized" SelectedIndex="0" HorizontalAlignment="Stretch" />
+                                            <Button x:Name="BrowseExeButton" Grid.Column="1" Classes="Flat" Cursor="Hand"
+                                                    Click="BrowseExeButton_OnClick"
+                                                    Content="{Binding [SelectEXEBrowse], Source={x:Static starterNg:App.Loc}}" />
+                                        </Grid>
+                                    </ctl:SettingRow>
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
                             <ctl:SettingsSection Header="{Binding [MouseSection], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
                                     <ctl:SettingRow ConfigKey="mousescale" x:Name="CursorSensitivityRow"
@@ -270,6 +285,12 @@
                                                     Description="{Binding [GroupReflectionsDesc], Source={x:Static starterNg:App.Loc}}"
                                                     ConfigKey="gfx.envmap.enabled, gfx.reflections.fidelity, gfx.reflections.framerate, gfx.ssr, gfx.cabprobe">
                                         <ComboBox x:Name="GroupReflectionsCb" />
+                                    </ctl:SettingRow>
+                                    <!-- Its own choice: no level turns it on, a level of it is how far the rays reach. -->
+                                    <ctl:SettingRow x:Name="RayTracingRow" Label="{Binding [RayTracing], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [RayTracingDesc], Source={x:Static starterNg:App.Loc}}"
+                                                    ConfigKey="gfx.raytracing, gfx.raytracing.range">
+                                        <ComboBox x:Name="RayTracingCb" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupLightingRow" Label="{Binding [GroupLighting], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [GroupLightingDesc], Source={x:Static starterNg:App.Loc}}"
@@ -608,6 +629,7 @@
                                     </StackPanel>
                                     <ctl:KeySlot Key="gfx.ssr" />
                                     <ctl:KeySlot Key="gfx.raytracing" />
+                                    <ctl:KeySlot Key="gfx.raytracing.range" />
                                     <ctl:KeySlot Key="gfx.cabprobe" />
                                     <ctl:KeySlot Key="gfx.water.realistic" />
                                 </StackPanel>
@@ -738,14 +760,6 @@
                                     </ctl:SettingRow>
                                     <ctl:SettingRow Description="{Binding [DisplaySimulationDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="gfx.skiprendering">
                                         <CheckBox x:Name="DisplaySimulationCb" Content="{Binding [DisplaySimulation], Source={x:Static starterNg:App.Loc}}" />
-                                    </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="starter.exe.path" Label="{Binding [SelectEXE], Source={x:Static starterNg:App.Loc}}">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                            <ComboBox x:Name="SelectExeCb" Classes="Localized" SelectedIndex="0" HorizontalAlignment="Stretch" />
-                                            <Button x:Name="BrowseExeButton" Grid.Column="1" Classes="Flat" Cursor="Hand"
-                                                    Click="BrowseExeButton_OnClick"
-                                                    Content="{Binding [SelectEXEBrowse], Source={x:Static starterNg:App.Loc}}" />
-                                        </Grid>
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>

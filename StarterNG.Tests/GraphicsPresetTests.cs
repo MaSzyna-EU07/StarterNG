@@ -262,6 +262,58 @@ public class GraphicsPresetTests
         Assert.Equal(first, installation.Files.ReadAllText(copy));
     }
 
+    // ── Ray tracing ──────────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("no", "500", RayTracing.Off)]
+    [InlineData("no", "123", RayTracing.Off)]
+    [InlineData("yes", "250", 0)]
+    [InlineData("yes", "500", 1)]
+    [InlineData("yes", "1000", 2)]
+    [InlineData("yes", "2000", 3)]
+    public void Ray_tracing_is_off_or_at_the_level_of_its_reach(string enabled, string range, int level) =>
+        Assert.Equal(level, RayTracing.LevelOf(enabled, range));
+
+    [Fact]
+    public void Ray_tracing_at_a_reach_no_level_has_is_at_none()
+    {
+        Assert.Null(RayTracing.LevelOf("yes", "750"));
+    }
+
+    [Fact]
+    public void Ray_tracing_is_off_by_default_and_its_levels_reach_further_one_by_one()
+    {
+        Assert.Equal(RayTracing.Off, RayTracing.LevelOf(Defaults()));
+        var ranges = RayTracing.Levels.Select(level => level.Range).ToList();
+        Assert.Equal(ranges.OrderBy(r => r).Distinct(), ranges);
+        var key = SimulatorKeys.Named(RayTracing.RangeKey);
+        Assert.All(ranges, range => Assert.InRange(range, key.Minimum, key.Maximum));
+    }
+
+    [Fact]
+    public void Turned_off_ray_tracing_keeps_its_reach_for_the_next_time()
+    {
+        var settings = Defaults().Copy();
+        RayTracing.Apply(settings, 3);
+        RayTracing.Apply(settings, RayTracing.Off);
+
+        Assert.Equal("no", settings.Extra[RayTracing.Key]);
+        Assert.Equal("2000", settings.Extra[RayTracing.RangeKey]);
+    }
+
+    [Fact]
+    public void No_level_of_detail_turns_ray_tracing_on_or_off()
+    {
+        foreach (var preset in GraphicsPreset.All)
+        {
+            var settings = Defaults().Copy();
+            RayTracing.Apply(settings, 2);
+            preset.ApplyTo(settings);
+            Assert.Equal(2, RayTracing.LevelOf(settings));
+            Assert.Same(preset, GraphicsPreset.Matching(settings));
+        }
+    }
+
     // ── A level for one part ─────────────────────────────────────────────────
 
     private static GraphicsGroupLevels Groups() => new(new TestInstallation().SettingsStore);

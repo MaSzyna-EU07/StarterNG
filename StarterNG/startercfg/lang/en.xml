@@ -1252,4 +1252,9 @@
     <String key="Choice.on">On</String>
     <String key="Choice.boost">Boost</String>
     <String key="Choice.default">Default</String>
+    <String key="SimulatorSection">Simulator</String>
+    <String key="RayTracing">Ray tracing (reflections)</String>
+    <String key="RayTracingOff">Off</String>
+    <String key="RayTracingDesc">Ray-traced reflections: more exact, but costly. Vulkan and a card with ray tracing only (NVIDIA RTX, AMD RX 6000 and newer). The level is how far the rays reach; no level of detail turns them on.</String>
+    <String key="SelectEXEDesc">Automatic picks the build that runs on this processor. Choose another only when several builds are installed.</String>
 </Language>

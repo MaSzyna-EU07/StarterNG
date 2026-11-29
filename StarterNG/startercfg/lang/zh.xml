@@ -1090,7 +1090,7 @@
     <String key="FrameGenerationDesc">在已绘制的帧之间插入额外帧。仅配合 DLSS 或 DLAA。x3 和 x4 需要 RTX 50 显卡。</String>
     <String key="Reflex">NVIDIA Reflex</String>
     <String key="ReflexDesc">减少操作与画面之间的延迟。</String>
-    <String key="RayTracing">光线追踪反射</String>
+    <String key="RayTracing">光线追踪（反射）</String>
     <String key="RayTracingDesc">在 SSR 找不到信息的地方补全反射。显卡需支持 ray query。</String>
     <String key="RayTracingRange">光线追踪范围</String>
     <String key="VulkanDevice">显卡（Vulkan）</String>
@@ -1203,4 +1203,6 @@
     <String key="IniSectionPerformance">性能</String>
     <String key="AdvancedModeWarning">高级模式面向开发者和测试人员。它会打开“开发者”选项卡，其中包含模拟器的全部设置：渲染器（用 OpenGL 代替 Vulkan）、画面细节、各项优化开关、日志和诊断。修改其中许多设置后，模拟器可能无法启动、变慢或不稳定，或者画面变差。它还允许更改编组的乘务人员、AI 编组和装饰物，因此场景可能无法按作者的设计运行。&#10;&#10;这些设置引起的问题不是模拟器的错误：报告错误之前，请关闭高级模式，这会把“开发者”选项卡中的所有内容恢复为启动器自带的值。&#10;&#10;请仔细阅读。开启按钮将在 20 秒后可用。</String>
     <String key="AdvancedModeOffConfirm">关闭高级模式会把“开发者”选项卡中的所有内容恢复为启动器自带的值（Vulkan，所有优化开启），并保存本页的设置。画质保持“图形”选项卡中显示的样子。要关闭吗？</String>
+    <String key="SimulatorSection">模拟器</String>
+    <String key="RayTracingOff">关闭</String>
 </Language>

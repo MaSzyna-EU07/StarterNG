@@ -100,6 +100,7 @@ public partial class Settings : UserControl, ISettingsCapture
         _keyRows.Changed += MarkDirty;
         _keyRows.Changed += QueuePresetMarks;
         BuildPresetButtons();
+        BuildRayTracing();
         BuildMonitorRates();
         ReadGraphicsCards();
         App.Loc.LanguageChanged += UpdateCardText;
@@ -403,6 +404,7 @@ public partial class Settings : UserControl, ISettingsCapture
             SelectActiveLanguage();
             ShowValues(s);
             _keyRows.Apply(s);
+            ShowRayTracing();
         }
         finally
         {
@@ -694,6 +696,86 @@ public partial class Settings : UserControl, ISettingsCapture
         _markingLevels = false;
     }
 
+    // ── The ray-traced reflections ───────────────────────────────────────────
+
+    /// <summary>The list's item for a reach none of the levels has, while the rows have one.</summary>
+    private ComboBoxItem? _rayTracingCustom;
+
+    // Set while the list follows the rows, which is no choice of the player's to pass on.
+    private bool _showingRayTracing;
+
+    private void BuildRayTracing()
+    {
+        RayTracingCb.Items.Add(new ComboBoxItem { Tag = RayTracing.Off });
+        for (int level = 0; level < RayTracing.Levels.Count; level++)
+            RayTracingCb.Items.Add(new ComboBoxItem { Tag = level });
+        UpdateRayTracingTexts();
+        App.Loc.LanguageChanged += UpdateRayTracingTexts;
+
+        RayTracingCb.SelectionChanged += (_, _) =>
+        {
+            if (_showingRayTracing || RayTracingCb.SelectedItem is not ComboBoxItem { Tag: int level })
+                return;
+            var (enabled, range) = RayTracing.ValuesOf(level);
+            _keyRows.Show(RayTracing.Key, enabled);
+            if (range is not null)
+                _keyRows.Show(RayTracing.RangeKey, range);
+            ShowRayTracing();
+        };
+        // Moved in the developer tab, or put back at its default: the list follows.
+        _keyRows.Moved += key =>
+        {
+            if (key.Key is RayTracing.Key or RayTracing.RangeKey)
+                ShowRayTracing();
+        };
+    }
+
+    private void UpdateRayTracingTexts()
+    {
+        foreach (var item in RayTracingCb.Items.OfType<ComboBoxItem>())
+            if (item.Tag is int level)
+                item.Content = App.Loc[level == RayTracing.Off ? "RayTracingOff" : RayTracing.Levels[level].NameKey];
+        ShowRayTracing();
+    }
+
+    /// <summary>The list at the level the two rows are at, or at an item of their own reach where it is none.</summary>
+    private void ShowRayTracing()
+    {
+        if (!_built)
+            return;
+        string enabled = _keyRows.ValueOf(RayTracing.Key) ?? SimulatorKey.FormatToggle(false);
+        string range = _keyRows.ValueOf(RayTracing.RangeKey) ?? SimulatorKeys.Named(RayTracing.RangeKey).Default;
+        int? level = RayTracing.LevelOf(enabled, range);
+
+        _showingRayTracing = true;
+        try
+        {
+            if (level is { } known)
+            {
+                if (_rayTracingCustom is not null)
+                {
+                    RayTracingCb.Items.Remove(_rayTracingCustom);
+                    _rayTracingCustom = null;
+                }
+                RayTracingCb.SelectedItem = RayTracingCb.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(item => item.Tag is int tag && tag == known);
+                return;
+            }
+
+            if (_rayTracingCustom is null)
+            {
+                _rayTracingCustom = new ComboBoxItem { Tag = "custom" };
+                RayTracingCb.Items.Add(_rayTracingCustom);
+            }
+            _rayTracingCustom.Content = $"{App.Loc["PresetCustom"]} ({range} m)";
+            RayTracingCb.SelectedItem = _rayTracingCustom;
+        }
+        finally
+        {
+            _showingRayTracing = false;
+        }
+    }
+
     // ── The player's graphics card, beside the levels ────────────────────────
 
     private IReadOnlyList<GraphicsCard> _cards = Array.Empty<GraphicsCard>();
@@ -867,6 +949,7 @@ public partial class Settings : UserControl, ISettingsCapture
             shutter.IsEnabled = IsChecked(MotionBlurCb);
         ReflectionRows.IsEnabled = IsChecked(ReflectionsCubeMapCb);
         bool vulkan = SelectedBackend() == GraphicsBackend.Vulkan;
+        RayTracingRow.IsEnabled = vulkan;
         foreach (string key in VulkanOnlyKeys)
             if (_keyRows.RowOf(key) is { } row)
                 row.IsEnabled = vulkan;
@@ -877,7 +960,7 @@ public partial class Settings : UserControl, ISettingsCapture
     {
         "gfx.vulkan.device", "gfx.vulkan.renderthread", "gfx.threads", "gfx.vulkan.asyncresources",
         "gfx.vulkan.parallelpasses", "gfx.vulkan.parallelmodels", "gfx.vulkan.asynccompute",
-        "gfx.vulkan.framesinflight", "gfx.raytracing", "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex",
+        "gfx.vulkan.framesinflight", "gfx.raytracing", "gfx.raytracing.range", "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex",
         "gfx.weather.occlusion", "gfx.clouds.interleave"
     };
 
@@ -1803,7 +1886,9 @@ public partial class Settings : UserControl, ISettingsCapture
                 // Choosing a profile changes nothing until Apply is pressed, and a
                 // language is saved the moment it is picked.
                 case ComboBox combo when ReferenceEquals(combo, ProfileCb) ||
-                                         ReferenceEquals(combo, ChangeLanguageCb):
+                                         ReferenceEquals(combo, ChangeLanguageCb) ||
+                                         // the ray tracing's list sets its two rows, which tell of their changes
+                                         ReferenceEquals(combo, RayTracingCb):
                     break;
                 // The rows of SimulatorKeyRows report their own changes, and the lists of the parts put their
                 // levels on the screen as edits themselves.
