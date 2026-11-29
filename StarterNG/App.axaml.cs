@@ -33,6 +33,7 @@ public partial class App : Avalonia.Application
 
         AppServices.Current.SettingsStore.Load();
         AppServices.Current.SettingsStore.StartAtHighWithoutOwnSettings();
+        AppServices.Current.SettingsStore.RemoveDuplicatesNow();
 
         KeyboardConfig.Instance.Load();
 

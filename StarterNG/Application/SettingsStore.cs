@@ -267,6 +267,7 @@ public sealed class SettingsStore
         }
 
         ApplyChanges(_config, Changes(Settings));
+        RemoveDuplicates(_config, path);
         if (merged)
         {
             // What is held follows the file: the player's changes and the others' together.
@@ -289,6 +290,26 @@ public sealed class SettingsStore
         {
             _log.Log($"saving {path}", ex);
         }
+    }
+
+    /// <summary>The lines of a key set again above the one the simulator reads go, and the log says which.</summary>
+    private void RemoveDuplicates(ConfigFile config, string path)
+    {
+        var removed = config.RemoveDuplicates(SettingsSerializer.RepeatableKeys);
+        if (removed.Count > 0)
+            _log.Log($"{path}: lines of keys set again further down removed: {string.Join(", ", removed)}");
+    }
+
+    /// <summary>
+    /// The player's own eu07.ini, as read, set a key more than once: it is saved at once, without the lines the
+    /// simulator passes over. A file of the installation, read for want of the player's own, is left alone.
+    /// </summary>
+    public void RemoveDuplicatesNow()
+    {
+        if (LoadFailed || !string.Equals(LoadedFrom, _savePath, StringComparison.Ordinal) ||
+            ConfigFile.Parse(_config.ToText()).RemoveDuplicates(SettingsSerializer.RepeatableKeys).Count == 0)
+            return;
+        Save();
     }
 
     private static void ApplyChanges(ConfigFile config, IReadOnlyList<IniChange> changes)
@@ -357,6 +378,7 @@ public sealed class SettingsStore
 
         var copy = ConfigFile.Parse(_config.ToText());
         ApplyChanges(copy, Changes(settings ?? Settings));
+        copy.RemoveDuplicates(SettingsSerializer.RepeatableKeys);
 
         try
         {

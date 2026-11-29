@@ -58,6 +58,34 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void A_key_set_twice_in_the_players_ini_is_left_once_on_the_first_start()
+    {
+        var installation = WithHome(new InMemoryFileSystem()
+            .WithFile(UserIni, "width 800\nheight 1080\nnetwork.server zmq a\nnetwork.server zmq b\nwidth 1920\n"));
+        installation.SettingsStore.Load();
+
+        installation.SettingsStore.RemoveDuplicatesNow();
+
+        string saved = SavedLines(installation);
+        Assert.DoesNotContain("width 800", saved);
+        Assert.Contains("width 1920\n", saved);
+        Assert.Contains("network.server zmq a\n", saved);
+        Assert.Contains("network.server zmq b\n", saved);
+        Assert.Equal(1920, installation.SettingsStore.Settings.Width);
+    }
+
+    [Fact]
+    public void An_ini_setting_each_key_once_is_not_written_on_the_first_start()
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "width 1920\n"));
+        installation.SettingsStore.Load();
+
+        installation.SettingsStore.RemoveDuplicatesNow();
+
+        Assert.Equal("width 1920\n", installation.Files.ReadAllText(UserIni));
+    }
+
+    [Fact]
     public void A_language_the_starter_does_not_ship_survives_a_round_trip()
     {
         // A user-supplied translation must reach the simulator as written; folding

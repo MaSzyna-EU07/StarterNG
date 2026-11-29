@@ -220,6 +220,12 @@ public sealed class SettingsSerializer
     /// </summary>
     public static readonly string[] FixedLengthKeys = { "uart", "uarttune", "uartfeature" };
 
+    /// <summary>
+    /// Keys the simulator takes more than one line of (utilities/Globals.cpp), each adding one more: of these a
+    /// line again is no duplicate.
+    /// </summary>
+    public static readonly string[] RepeatableKeys = { "network.server", "python.viewport", "extraviewport", "test.vehicle" };
+
     /// <summary>Keys written only when they say something, besides those of <see cref="SimulatorKeys"/>.</summary>
     public static readonly string[] OptionalKeys = { "fpslimit", "gfx.angleplatform", "fullscreenmonitor" };
 
