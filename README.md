@@ -46,3 +46,17 @@ the packaged artifacts — tagged `latest` for `main` and `staging` for `staging
 ```sh
 dotnet build StarterNG/StarterNG.csproj
 ```
+
+## Translations
+
+The texts are in `StarterNG/startercfg/lang/<code>.xml`; `en.xml` is the reference.
+The tests require every language to have every key of `en.xml` except the optional
+ones (ending in `Desc`, starting with `Cmd.`), which fall back to English. After a
+change to `en.xml`, or before merging a translation made from an older one:
+
+```sh
+python tools/sync_lang.py --check   # lists what is missing or no longer used
+python tools/sync_lang.py           # adds missing keys in English, removes the unused ones
+```
+
+Added keys are marked `<!-- TODO: translate -->` for the translator.
