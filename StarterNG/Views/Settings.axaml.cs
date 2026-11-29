@@ -101,6 +101,7 @@ public partial class Settings : UserControl, ISettingsCapture
         _keyRows.Changed += QueuePresetMarks;
         BuildPresetButtons();
         BuildRayTracing();
+        BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
         App.Loc.LanguageChanged += UpdateCardText;
@@ -680,6 +681,7 @@ public partial class Settings : UserControl, ISettingsCapture
     private void UpdatePresetMarks()
     {
         var trial = Trial();
+        UpdatePhysicsPresetMarks(trial);
         var matching = GraphicsPreset.Matching(trial);
         foreach (var (preset, button) in _presetButtons)
         {
@@ -694,6 +696,58 @@ public partial class Settings : UserControl, ISettingsCapture
             levels.SelectedItem = levels.Items.OfType<ComboBoxItem>()
                 .FirstOrDefault(item => ReferenceEquals(item.Tag, groupLevels[group]));
         _markingLevels = false;
+    }
+
+    // ── How true to life the driving is ─────────────────────────────────────
+
+    private readonly List<(PhysicsPreset Preset, Button Button)> _physicsButtons = new();
+
+    private void BuildPhysicsPresets()
+    {
+        foreach (var preset in PhysicsPreset.All)
+        {
+            var button = new Button { Cursor = new Cursor(StandardCursorType.Hand) };
+            button.Classes.Add("Flat");
+            button.Click += (_, _) => ApplyPhysicsPreset(preset);
+            PhysicsPresetButtons.Children.Add(button);
+            _physicsButtons.Add((preset, button));
+        }
+        UpdatePhysicsPresetTexts();
+        App.Loc.LanguageChanged += UpdatePhysicsPresetTexts;
+    }
+
+    private void UpdatePhysicsPresetTexts()
+    {
+        foreach (var (preset, button) in _physicsButtons)
+            button.Content = App.Loc[preset.NameKey];
+        UpdatePhysicsPresetMarks(Trial());
+    }
+
+    /// <summary>Puts a level of realism on the screen, as edits waiting for Save.</summary>
+    private void ApplyPhysicsPreset(PhysicsPreset preset)
+    {
+        var trial = Trial();
+        preset.ApplyTo(trial);
+        ShowAsEdits(trial, PhysicsPreset.AllKeys);
+        foreach (var (key, value) in preset.Keys)
+            _keyRows.Show(key, value);
+
+        ForgetShown(PhysicsPreset.AllKeys);
+        UpdatePresetMarks();
+        Announcer.Say(this, ScreenReaderNames.PickerText(App.Loc["PhysicsPresets"], App.Loc[preset.NameKey]));
+    }
+
+    private void UpdatePhysicsPresetMarks(SimulatorSettings trial)
+    {
+        if (!_built)
+            return;
+        var matching = PhysicsPreset.Matching(trial);
+        foreach (var (preset, button) in _physicsButtons)
+        {
+            button.Classes.Set("Accent", preset == matching);
+            button.Classes.Set("Flat", preset != matching);
+        }
+        PhysicsPresetState.Text = matching is null ? App.Loc["PresetCustom"] : string.Empty;
     }
 
     // ── The ray-traced reflections ───────────────────────────────────────────

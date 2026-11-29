@@ -187,15 +187,6 @@
                                     <ctl:SettingRow ConfigKey="starter.expandtree">
                                         <CheckBox x:Name="AutoExpandTreeCb" Content="{Binding [AutoExpandSceneryTree], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
-                                    <ctl:SettingRow ConfigKey="starter.batterydefault"
-                                                    Label="{Binding [ReadyOverride], Source={x:Static starterNg:App.Loc}}"
-                                                    Description="{Binding [ReadyOverrideDesc], Source={x:Static starterNg:App.Loc}}">
-                                        <ComboBox x:Name="ReadyOverrideCb" Classes="Localized" SelectedIndex="0">
-                                            <ComboBoxItem Content="{Binding [ReadyOverrideScenery], Source={x:Static starterNg:App.Loc}}" />
-                                            <ComboBoxItem Content="{Binding [ReadyOverrideCold], Source={x:Static starterNg:App.Loc}}" />
-                                            <ComboBoxItem Content="{Binding [ReadyOverrideReady], Source={x:Static starterNg:App.Loc}}" />
-                                        </ComboBox>
-                                    </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
                         </StackPanel>
@@ -372,8 +363,21 @@
                         <StackPanel Tag="physics" IsVisible="False">
                             <TextBlock Classes="CategoryCaption" IsVisible="False"
                                        Text="{Binding [Physics], Source={x:Static starterNg:App.Loc}}" />
-                            <ctl:SettingsSection Header="{Binding [Physics], Source={x:Static starterNg:App.Loc}}">
+                            <!-- How true to life the driving is: a level in one go, each model to change on its own. -->
+                            <ctl:SettingsSection Header="{Binding [RealismSection], Source={x:Static starterNg:App.Loc}}">
                                 <StackPanel>
+                                    <ctl:SettingRow Label="{Binding [PhysicsPresets], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [PhysicsPresetsDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <StackPanel x:Name="PhysicsPresetButtons" Orientation="Horizontal" Spacing="6" />
+                                            <TextBlock x:Name="PhysicsPresetState" ctl:Announcer.Changes="True" VerticalAlignment="Center"
+                                                       FontSize="12" Foreground="{StaticResource CarbonFgDim}" />
+                                        </StackPanel>
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="couplerphysics" />
+                                    <ctl:KeySlot Key="physics.derailment" />
+                                    <ctl:KeySlot Key="physics.collisions" />
+                                    <ctl:KeySlot Key="physics.trackbuckling" />
                                     <ctl:SettingRow Description="{Binding [CrashDamageDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="crashdamage">
                                         <CheckBox x:Name="CrashDamageCb" Content="{Binding [CrashDamage], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
@@ -383,6 +387,21 @@
                                     <ctl:SettingRow ConfigKey="livetraction" Description="{Binding [PowerOverheadLineOnlyDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="OverheadOnlyCb" Content="{Binding [PowerOverheadLineOnly], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:SettingRow ConfigKey="starter.batterydefault"
+                                                    Label="{Binding [ReadyOverride], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [ReadyOverrideDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="ReadyOverrideCb" Classes="Localized" SelectedIndex="0">
+                                            <ComboBoxItem Content="{Binding [ReadyOverrideScenery], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [ReadyOverrideCold], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [ReadyOverrideReady], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
+                                    </ctl:SettingRow>
+                                    <ctl:KeySlot Key="deer" />
+                                </StackPanel>
+                            </ctl:SettingsSection>
+
+                            <ctl:SettingsSection Header="{Binding [BrakeKeysSection], Source={x:Static starterNg:App.Loc}}">
+                                <StackPanel>
                                     <ctl:SettingRow ConfigKey="brakestep" x:Name="BrakeStepRow" Label="{Binding [BrakeStep], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [BrakeStepDesc], Source={x:Static starterNg:App.Loc}}">
                                         <ctl:ReadableSlider x:Name="BrakeStepSlider" Minimum="0.4" Maximum="3.0" TickFrequency="0.1" Value="1.0"

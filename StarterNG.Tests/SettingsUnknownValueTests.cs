@@ -82,6 +82,32 @@ public class SettingsUnknownValueTests
     }
 
     [Fact]
+    public void A_level_of_realism_picked_is_saved_and_marked_until_a_setting_moves()
+    {
+        WithPage(Standard, (page, services, saved) =>
+        {
+            var buttons = page.FindControl<StackPanel>("PhysicsPresetButtons")!.Children.OfType<Button>().ToList();
+            var state = page.FindControl<TextBlock>("PhysicsPresetState")!;
+            Assert.Equal(App.Loc["PresetCustom"], state.Text);
+
+            buttons[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Controls.Settle();
+            Assert.True(buttons[1].Classes.Contains("Accent"));
+            Assert.Equal("new", (((ComboBox)Row(page, "physics.derailment").Content!).SelectedItem as ComboBoxItem)?.Tag);
+            page.Save();
+
+            Assert.Contains("physics.derailment new\n", saved());
+            Assert.Contains("couplerphysics yes\n", saved());
+            Assert.Contains("crashdamage yes\n", saved());
+
+            page.FindControl<CheckBox>("CrashDamageCb")!.IsChecked = false;
+            Controls.Settle();
+            Assert.Equal(App.Loc["PresetCustom"], state.Text);
+            Assert.False(buttons[1].Classes.Contains("Accent"));
+        });
+    }
+
+    [Fact]
     public void A_level_of_ray_tracing_picked_is_saved_as_its_reach()
     {
         WithPage(Standard, (page, services, saved) =>

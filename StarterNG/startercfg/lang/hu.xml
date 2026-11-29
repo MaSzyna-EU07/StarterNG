@@ -957,4 +957,27 @@
     <String key="SimulatorSection">Szimulátor</String>
     <String key="RayTracing">Sugárkövetés (tükröződések)</String>
     <String key="RayTracingOff">Ki</String>
+    <String key="RealismSection">Vezetési realizmus</String>
+    <String key="PhysicsPresets">Realizmus szintje</String>
+    <String key="PhysicsArcade">Árkád</String>
+    <String key="PhysicsRealistic">Valósághű</String>
+    <String key="BrakeKeysSection">Fék a billentyűzetről</String>
+    <String key="Ini.couplerphysics">Kapcsolókészülékek</String>
+    <String key="Ini.physics.derailment">Kisiklás</String>
+    <String key="Ini.physics.collisions">Ütközések</String>
+    <String key="Ini.physics.trackbuckling">Vágánykivetődés hőségben</String>
+    <String key="Ini.deer">Állatok a pálya mellett</String>
+    <String key="Choice.couplerphysics.no">Egyszerűsített</String>
+    <String key="Choice.couplerphysics.yes">Fizikai – a játékos vonata</String>
+    <String key="Choice.couplerphysics.all">Fizikai – minden vonat</String>
+    <String key="Choice.physics.derailment.off">Ki</String>
+    <String key="Choice.physics.derailment.monitor">Klasszikus</String>
+    <String key="Choice.physics.derailment.new">Fizikai</String>
+    <String key="Choice.physics.derailment.old">Klasszikus, napló nélkül</String>
+    <String key="Choice.physics.collisions.old">Klasszikus</String>
+    <String key="Choice.physics.collisions.new">Fizikai</String>
+    <String key="Choice.physics.collisions.monitor">Klasszikus, a fizikai a naplóba</String>
+    <String key="Choice.physics.trackbuckling.off">Ki</String>
+    <String key="Choice.physics.trackbuckling.scenery">A pályáról</String>
+    <String key="Choice.physics.trackbuckling.auto">Hőségtől is</String>
 </Language>

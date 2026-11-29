@@ -1205,4 +1205,27 @@
     <String key="AdvancedModeOffConfirm">关闭高级模式会把“开发者”选项卡中的所有内容恢复为启动器自带的值（Vulkan，所有优化开启），并保存本页的设置。画质保持“图形”选项卡中显示的样子。要关闭吗？</String>
     <String key="SimulatorSection">模拟器</String>
     <String key="RayTracingOff">关闭</String>
+    <String key="RealismSection">驾驶真实度</String>
+    <String key="PhysicsPresets">真实度</String>
+    <String key="PhysicsArcade">街机</String>
+    <String key="PhysicsRealistic">真实</String>
+    <String key="BrakeKeysSection">键盘制动</String>
+    <String key="Ini.couplerphysics">车钩</String>
+    <String key="Ini.physics.derailment">脱轨</String>
+    <String key="Ini.physics.collisions">碰撞</String>
+    <String key="Ini.physics.trackbuckling">高温胀轨</String>
+    <String key="Ini.deer">轨道旁的动物</String>
+    <String key="Choice.couplerphysics.no">简化</String>
+    <String key="Choice.couplerphysics.yes">物理 – 玩家列车</String>
+    <String key="Choice.couplerphysics.all">物理 – 所有列车</String>
+    <String key="Choice.physics.derailment.off">关闭</String>
+    <String key="Choice.physics.derailment.monitor">经典</String>
+    <String key="Choice.physics.derailment.new">物理</String>
+    <String key="Choice.physics.derailment.old">经典（不记录日志）</String>
+    <String key="Choice.physics.collisions.old">经典</String>
+    <String key="Choice.physics.collisions.new">物理</String>
+    <String key="Choice.physics.collisions.monitor">经典（物理结果记录日志）</String>
+    <String key="Choice.physics.trackbuckling.off">关闭</String>
+    <String key="Choice.physics.trackbuckling.scenery">来自场景</String>
+    <String key="Choice.physics.trackbuckling.auto">也包括高温</String>
 </Language>

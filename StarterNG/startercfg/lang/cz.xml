@@ -957,4 +957,27 @@
     <String key="SimulatorSection">Simulátor</String>
     <String key="RayTracing">Ray tracing (odrazy)</String>
     <String key="RayTracingOff">Vypnuto</String>
+    <String key="RealismSection">Realismus jízdy</String>
+    <String key="PhysicsPresets">Úroveň realismu</String>
+    <String key="PhysicsArcade">Arkádový</String>
+    <String key="PhysicsRealistic">Realistický</String>
+    <String key="BrakeKeysSection">Brzda z klávesnice</String>
+    <String key="Ini.couplerphysics">Spřáhla</String>
+    <String key="Ini.physics.derailment">Vykolejení</String>
+    <String key="Ini.physics.collisions">Srážky</String>
+    <String key="Ini.physics.trackbuckling">Vybočení koleje v horku</String>
+    <String key="Ini.deer">Zvěř u trati</String>
+    <String key="Choice.couplerphysics.no">Zjednodušená</String>
+    <String key="Choice.couplerphysics.yes">Fyzikální – vlak hráče</String>
+    <String key="Choice.couplerphysics.all">Fyzikální – všechny vlaky</String>
+    <String key="Choice.physics.derailment.off">Vypnuto</String>
+    <String key="Choice.physics.derailment.monitor">Klasické</String>
+    <String key="Choice.physics.derailment.new">Fyzikální</String>
+    <String key="Choice.physics.derailment.old">Klasické, bez protokolu</String>
+    <String key="Choice.physics.collisions.old">Klasické</String>
+    <String key="Choice.physics.collisions.new">Fyzikální</String>
+    <String key="Choice.physics.collisions.monitor">Klasické, fyzikální do protokolu</String>
+    <String key="Choice.physics.trackbuckling.off">Vypnuto</String>
+    <String key="Choice.physics.trackbuckling.scenery">Ze scenérie</String>
+    <String key="Choice.physics.trackbuckling.auto">I z horka</String>
 </Language>

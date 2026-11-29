@@ -957,4 +957,27 @@
     <String key="SimulatorSection">Симулятор</String>
     <String key="RayTracing">Трассировка лучей (отражения)</String>
     <String key="RayTracingOff">Выкл.</String>
+    <String key="RealismSection">Реализм вождения</String>
+    <String key="PhysicsPresets">Уровень реализма</String>
+    <String key="PhysicsArcade">Аркадный</String>
+    <String key="PhysicsRealistic">Реалистичный</String>
+    <String key="BrakeKeysSection">Тормоз с клавиатуры</String>
+    <String key="Ini.couplerphysics">Сцепки</String>
+    <String key="Ini.physics.derailment">Сход с рельсов</String>
+    <String key="Ini.physics.collisions">Столкновения</String>
+    <String key="Ini.physics.trackbuckling">Выброс пути в жару</String>
+    <String key="Ini.deer">Животные у пути</String>
+    <String key="Choice.couplerphysics.no">Упрощённые</String>
+    <String key="Choice.couplerphysics.yes">Физические – поезд игрока</String>
+    <String key="Choice.couplerphysics.all">Физические – все поезда</String>
+    <String key="Choice.physics.derailment.off">Выкл.</String>
+    <String key="Choice.physics.derailment.monitor">Классические</String>
+    <String key="Choice.physics.derailment.new">Физические</String>
+    <String key="Choice.physics.derailment.old">Классические, без журнала</String>
+    <String key="Choice.physics.collisions.old">Классические</String>
+    <String key="Choice.physics.collisions.new">Физические</String>
+    <String key="Choice.physics.collisions.monitor">Классические, физические в журнал</String>
+    <String key="Choice.physics.trackbuckling.off">Выкл.</String>
+    <String key="Choice.physics.trackbuckling.scenery">Из сценерии</String>
+    <String key="Choice.physics.trackbuckling.auto">Также от жары</String>
 </Language>

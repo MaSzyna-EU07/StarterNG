@@ -54,6 +54,17 @@ public sealed record SimulatorKey(
         for (int i = 0; i < Choices.Count; i++)
             if (string.Equals(Choices[i], word, StringComparison.OrdinalIgnoreCase))
                 return i;
+        // The other words the simulator takes for one of them (couplerphysics true, physics.derailment no).
+        string? alias = word.ToLowerInvariant() switch
+        {
+            "true" or "1" => "yes",
+            "no" => "off",
+            _ => null
+        };
+        if (alias is not null)
+            for (int i = 0; i < Choices.Count; i++)
+                if (string.Equals(Choices[i], alias, StringComparison.Ordinal))
+                    return i;
         if (ReferenceEquals(Choices, Levels) &&
             int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out int level) &&
             level >= 0 && level < Choices.Count)
@@ -97,7 +108,8 @@ public static class SimulatorKeys
     /// </summary>
     public static readonly IReadOnlySet<string> Standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "ui.scale"
+        "ui.scale",
+        "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
     };
 
     public const string General = "general";
@@ -123,8 +135,11 @@ public static class SimulatorKeys
     private static SimulatorKey Text(string key, string category, string section) =>
         new(key, SimulatorKeyKind.Text, string.Empty, category, section);
 
-    private static SimulatorKey Choice(string key, string value, string section, IReadOnlyList<string>? choices = null) =>
-        new(key, SimulatorKeyKind.Choice, value, Advanced, section, Choices: choices ?? SimulatorKey.Levels);
+    private static SimulatorKey Choice(string key, string value, string section, IReadOnlyList<string>? choices = null,
+                                       string category = Advanced) =>
+        new(key, SimulatorKeyKind.Choice, value, category, section, Choices: choices ?? SimulatorKey.Levels);
+
+    public const string RealismSection = "RealismSection";
 
     public static SimulatorKey Named(string key) => All.First(k => k.Key == key);
 
@@ -207,6 +222,15 @@ public static class SimulatorKeys
 
         Number("sound.maxsources", 30, Advanced, "IniSectionAudio", 8, 256, 8),
 
+        // How true to life the driving is: the physics/ models of utilities/Globals.cpp, from the legacy ones on.
+        Choice("couplerphysics", "no", RealismSection, new[] { "no", "yes", "all" }, Physics),
+        Choice("physics.derailment", "monitor", RealismSection, new[] { "off", "monitor", "new", "old" }, Physics),
+        Choice("physics.collisions", "new", RealismSection, new[] { "old", "new", "monitor" }, Physics),
+        Choice("physics.trackbuckling", "scenery", RealismSection, new[] { "off", "scenery", "auto" }, Physics),
+        Toggle("deer", false, Physics, RealismSection),
+        Toggle("physics.derailment.trustlimits", true, Advanced, "IniSectionPhysics"),
+        Toggle("controlcoupling.enginecheck", true, Advanced, "IniSectionPhysics"),
+        Toggle("ai.brakesetting.cw1", true, Advanced, "IniSectionPhysics"),
         Toggle("loadtraction", true, Advanced, "IniSectionPhysics"),
         Toggle("rollfix", true, Advanced, "IniSectionPhysics"),
         Number("shakefactor", 1, Advanced, "IniSectionPhysics", 0, 3, 0.1, "×", repeat: 3),
@@ -217,5 +241,6 @@ public static class SimulatorKeys
         Toggle("showsystemconsole", false, Advanced, LogsSection),
         Number("debug.perflog", 0, Advanced, LogsSection, 0, 60, 1, " s", zeroIsOff: true),
         Toggle("crashdump.full", false, Advanced, LogsSection),
+        Toggle("physics.trackcheck", false, Advanced, LogsSection),
     };
 }

@@ -116,16 +116,18 @@ internal sealed class SimulatorKeyRows
     {
         var list = new ComboBox { MinWidth = 160 };
         foreach (string choice in key.Choices ?? Array.Empty<string>())
-            list.Items.Add(new ComboBoxItem { Tag = choice, Content = ChoiceText(choice) });
+            list.Items.Add(new ComboBoxItem { Tag = choice, Content = ChoiceText(key, choice) });
         return list;
     }
 
     /// <summary>
-    /// A word of a list as the player reads it: translated where the language has it (no, low, high...), else in
-    /// English, else as the simulator writes it (DLSS's preset letters).
+    /// A word of a list as the player reads it: as that key names it (the "new" of the derailment), else as every
+    /// list names it (no, low, high...), translated where the language has it, else in English, else as the
+    /// simulator writes it (DLSS's preset letters).
     /// </summary>
-    private static string ChoiceText(string choice) =>
-        App.Loc.OptOrEnglish(SimulatorKey.ChoiceLabelKey(choice)) is { Length: > 0 } text ? text : choice;
+    private static string ChoiceText(SimulatorKey key, string choice) =>
+        App.Loc.OptOrEnglish(SimulatorKey.ChoiceLabelKey(key.Key + "." + choice)) is { Length: > 0 } own ? own
+        : App.Loc.OptOrEnglish(SimulatorKey.ChoiceLabelKey(choice)) is { Length: > 0 } text ? text : choice;
 
     /// <summary>The developer tab's rows are named in the language where it has them, else in English.</summary>
     private static string Text(string key) => App.Loc.OptOrEnglish(key);
@@ -188,7 +190,7 @@ internal sealed class SimulatorKeyRows
                 case ComboBox list:
                     row.Setting.Label = label;
                     foreach (var item in list.Items.OfType<ComboBoxItem>())
-                        item.Content = ChoiceText(item.Tag as string ?? string.Empty);
+                        item.Content = ChoiceText(row.Key, item.Tag as string ?? string.Empty);
                     break;
                 default:
                     row.Setting.Label = label;
