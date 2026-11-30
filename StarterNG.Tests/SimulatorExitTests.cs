@@ -47,6 +47,39 @@ public class SimulatorExitTests
         Assert.Equal(["Bad file: texture"], exit.CleanErrors);
     }
 
+    private static SimulatorExit Ended(uint code) => new(unchecked((int)code), Session, []);
+
+    [Theory]
+    [InlineData(0xC0000135u)] // a library missing, explained by eu07_starter.exe
+    [InlineData(0xC000001Du)] // an instruction the processor lacks
+    [InlineData(0xC0000005u)] // a crash: its minidump by eu07_starter.exe, its box by the simulator
+    public void An_error_code_of_the_system_was_explained_by_the_simulators_starter(uint code)
+    {
+        Assert.True(Ended(code).AlreadyExplained(throughStarter: true, simulatorRan: true));
+        Assert.False(Ended(code).AlreadyExplained(throughStarter: false, simulatorRan: true));
+    }
+
+    [Fact]
+    public void A_close_by_ctrl_c_is_left_without_a_word_by_the_simulators_starter()
+    {
+        Assert.False(Ended(0xC000013A).AlreadyExplained(throughStarter: true, simulatorRan: true));
+    }
+
+    [Fact]
+    public void A_refusal_of_the_simulators_starter_is_one_where_the_simulator_never_ran()
+    {
+        Assert.True(Ended(1).AlreadyExplained(throughStarter: true, simulatorRan: false));
+        Assert.False(Ended(1).AlreadyExplained(throughStarter: true, simulatorRan: true));
+        Assert.False(Ended(1).AlreadyExplained(throughStarter: false, simulatorRan: false));
+        Assert.False(Ended(3).AlreadyExplained(throughStarter: true, simulatorRan: false));
+    }
+
+    [Fact]
+    public void A_processor_the_simulator_cannot_run_on_it_tells_of_itself()
+    {
+        Assert.True(Ended(SimulatorExit.UnsupportedProcessor).AlreadyExplained(throughStarter: false, simulatorRan: true));
+    }
+
     [Fact]
     public async Task A_real_process_leaves_its_exit_code_and_error_stream()
     {

@@ -813,6 +813,16 @@ public partial class MainWindow : Window
         if (!exit.Failed)
             return;
 
+        bool throughStarter = string.Equals(Path.GetFileName(executable),
+                                            Infrastructure.Settings.ExecutableLocator.WindowsStarterName,
+                                            StringComparison.OrdinalIgnoreCase);
+        if (exit.AlreadyExplained(throughStarter, AppServices.Current.Aftermath.SimulatorRanSince(startedUtc)))
+        {
+            Diagnostics.Log($"The simulator ended with {exit.DescribeCode()}, already explained to the player" +
+                            (throughStarter ? $" (started through {Path.GetFileName(executable)})" : ""));
+            return;
+        }
+
         var words = exit.CleanErrors.Count > 0
             ? exit.CleanErrors
             : AppServices.Current.Aftermath.SimulatorLogTail(12, startedUtc);

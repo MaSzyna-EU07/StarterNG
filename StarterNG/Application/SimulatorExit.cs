@@ -16,6 +16,34 @@ public sealed record SimulatorExit(int ExitCode, TimeSpan RunTime, IReadOnlyList
 
     public bool Failed => ExitCode != 0 || Quick;
 
+    /// <summary>The code eu07.exe ends with when its check of the processor has told the player (utilities/cpu_features.h).</summary>
+    public const uint UnsupportedProcessor = 0xE0450010;
+
+    // What eu07_starter.exe returns when it does not start the simulator: missing, refused by its checks of the
+    // system after a box that said why, or the player's No to a start anyway.
+    private const int StarterRefused = 1;
+
+    // A close by Ctrl+C: the one error code eu07_starter.exe leaves without a word.
+    private const uint ControlCExit = 0xC000013A;
+
+    /// <summary>
+    /// Whether the player already has a box saying why, so the starter's own would only repeat it. The simulator
+    /// tells of a processor it cannot run on itself. Started through eu07_starter.exe (<paramref name="throughStarter"/>),
+    /// an error code of the system was explained by it, or the crash it caught reported by the simulator, and a
+    /// refusal of its own is one where the simulator never ran (<paramref name="simulatorRan"/>: its log was written).
+    /// </summary>
+    public bool AlreadyExplained(bool throughStarter, bool simulatorRan)
+    {
+        uint code = unchecked((uint)ExitCode);
+        if (code == UnsupportedProcessor)
+            return true;
+        if (!throughStarter)
+            return false;
+        if ((code & 0xF0000000) == 0xC0000000)
+            return code != ControlCExit;
+        return ExitCode == StarterRefused && !simulatorRan;
+    }
+
     /// <summary>The error stream without its colour codes and blank lines.</summary>
     public IReadOnlyList<string> CleanErrors =>
         Errors.Select(line => AnsiCode.Replace(line, "").TrimEnd())
