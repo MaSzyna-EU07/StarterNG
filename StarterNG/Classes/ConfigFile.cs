@@ -204,6 +204,42 @@ public sealed class ConfigFile
         _index.Remove(key);
     }
 
+    /// <summary>
+    /// Deletes the lines that set a key again where a later line, the one the simulator goes by, sets it too:
+    /// reading top down, it heeds the last of them, so the earlier ones only mislead whoever reads the file.
+    /// Past endconfig nothing is read, so nothing there is touched, nor the keys the simulator takes more than
+    /// one of (<paramref name="repeatable"/>), nor a line starting with no letter, which may carry on the value
+    /// of the line above. Returns the keys of the lines deleted.
+    /// </summary>
+    public IReadOnlyList<string> RemoveDuplicates(IReadOnlyCollection<string> repeatable)
+    {
+        var removed = new List<string>();
+        bool inBlock = false;
+        int end = _end < 0 ? _lines.Count : _end;
+        var keep = new List<string>(_lines.Count);
+        for (int line = 0; line < _lines.Count; line++)
+        {
+            bool startsInBlock = inBlock;
+            inBlock = EndsInBlock(_lines[line], startsInBlock);
+            if (line < end && !startsInBlock && TryParseKey(_lines[line], out string key) && char.IsLetter(key[0]) &&
+                !repeatable.Contains(key, StringComparer.OrdinalIgnoreCase) &&
+                _index.TryGetValue(key, out int read) && read != line && read < end &&
+                !EndsInBlock(_lines[line], false))
+            {
+                removed.Add(key);
+                continue;
+            }
+            keep.Add(_lines[line]);
+        }
+
+        if (removed.Count == 0)
+            return removed;
+        _lines.Clear();
+        _lines.AddRange(keep);
+        Reindex();
+        return removed;
+    }
+
     public void SetBool(string key, bool value) => Set(key, value ? "yes" : "no");
     public void SetInt(string key, int value) =>
         Set(key, value.ToString(CultureInfo.InvariantCulture));

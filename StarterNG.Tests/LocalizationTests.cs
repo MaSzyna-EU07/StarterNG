@@ -31,9 +31,13 @@ public class LocalizationTests
         var english = Strings(all.Single(l => l.Code == "en").Path);
         var other = Strings(all.Single(l => l.Code == code).Path);
 
+        // The developer tab's rows (Ini.*) and the words of their lists (Choice.*) come in English where a
+        // language lacks them (SimulatorKeyRows), as the descriptions do.
         var missing = english.Keys
             .Where(key => !key.EndsWith("Desc", StringComparison.Ordinal) &&
-                          !key.StartsWith("Cmd.", StringComparison.Ordinal))
+                          !key.StartsWith("Cmd.", StringComparison.Ordinal) &&
+                          !key.StartsWith("Ini.", StringComparison.Ordinal) &&
+                          !key.StartsWith("Choice.", StringComparison.Ordinal))
             .Where(key => !other.ContainsKey(key));
 
         Assert.Empty(missing);

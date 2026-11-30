@@ -8,6 +8,7 @@ using Avalonia.Platform.Storage;
 using StarterNG.Application;
 using StarterNG.Domain.Settings;
 using StarterNG.Infrastructure;
+using StarterNG.Infrastructure.Settings;
 
 namespace StarterNG.Views;
 
@@ -37,12 +38,11 @@ public partial class Settings
     {
         if (_fileRendererItem is not null && ReferenceEquals(RenderEngineCb.SelectedItem, _fileRendererItem))
         {
-            s.RenderEngine = 0;
             s.RendererWord = _fileRendererItem.Tag as string;
         }
         else
         {
-            s.RenderEngine = Math.Max(0, RenderEngineCb.SelectedIndex);
+            s.Backend = SelectedBackend();
             s.RendererWord = null;
         }
         if (!ShowsFileValue(AntiAliasingCb))
@@ -78,7 +78,7 @@ public partial class Settings
             RenderEngineCb.SelectedItem = _fileRendererItem;
         }
         else
-            RenderEngineCb.SelectedIndex = s.RenderEngine;
+            SelectTag(RenderEngineCb, SimulatorSettings.WordOf(s.Backend));
     }
 
     // ── How the simulator shows: full screen, borderless or in a window ──────
@@ -252,19 +252,18 @@ public partial class Settings
         cb.SelectedIndex = index;
     }
 
-    private static string AntiAliasingTag(AntiAliasingMode mode) => mode switch
-    {
-        AntiAliasingMode.Msaa2 => "msaax2",
-        AntiAliasingMode.Msaa4 => "msaax4",
-        AntiAliasingMode.Msaa8 => "msaax8",
-        _ => "off"
-    };
+    // The list's tags are the gfx.antialiasing words.
+    private static string AntiAliasingTag(AntiAliasingMode mode) => SettingsSerializer.AntiAliasingWord(mode);
 
     private static AntiAliasingMode AntiAliasingFromTag(string? tag) => tag switch
     {
         "msaax2" => AntiAliasingMode.Msaa2,
         "msaax4" => AntiAliasingMode.Msaa4,
         "msaax8" => AntiAliasingMode.Msaa8,
+        "msaax16" => AntiAliasingMode.Msaa16,
+        "taa" => AntiAliasingMode.Taa,
+        "dlss" => AntiAliasingMode.Dlss,
+        "dlaa" => AntiAliasingMode.Dlaa,
         _ => AntiAliasingMode.Off
     };
 }

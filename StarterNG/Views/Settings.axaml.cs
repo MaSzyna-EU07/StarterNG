@@ -39,7 +39,6 @@ public partial class Settings : UserControl, ISettingsCapture
     private readonly SliderSteps _anisotropy;
 
     private readonly SliderSteps _drawRangeFactor;
-    private readonly SliderSteps _cabShadows;
 
     // False while the layout loads: the handlers it names fire as it sets their controls'
     // values, before the fields of the controls are there, and do nothing until this is set.
@@ -65,7 +64,6 @@ public partial class Settings : UserControl, ISettingsCapture
         _reflections = new SliderSteps(reflectionsFramerate, SliderRanges.ReflectionUpdates);
         _anisotropy = new SliderSteps(TexFilteringSlider, Steps.Anisotropy);
         _drawRangeFactor = new SliderSteps(RenderRangeSlider, SliderRanges.DrawRangeFactors);
-        _cabShadows = new SliderSteps(cabShaderSourceRange, SliderRanges.CabShadowRanges);
         _built = true;
 
         SettingsPathText.Text = AppServices.Current.SettingsStore.LoadedFrom;
@@ -102,17 +100,16 @@ public partial class Settings : UserControl, ISettingsCapture
         _keyRows.Changed += MarkDirty;
         _keyRows.Changed += QueuePresetMarks;
         BuildPresetButtons();
+        BuildRayTracing();
+        BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
         App.Loc.LanguageChanged += UpdateCardText;
         App.Loc.LanguageChanged += _keyRows.UpdateTexts;
 
         FeedbackCb.SelectionChanged += FeedbackCb_OnSelectionChanged;
-        // What decides whether the simulator starts and draws at all is changed only on purpose.
-        AskBeforeChange(RenderAngleVulkanCb);
-        AskBeforeChange(AdditionalShadersCb);
+        // What decides whether the simulator draws its picture at all is changed only on purpose.
         AskBeforeChange(SkipPipelineCb);
-        AskBeforeChange(RenderVBOCb);
         // Ignoring the gamepad is the recommended default; reading it has been trouble, so turning it on is asked.
         GamepadIgnoreCb.IsCheckedChanged += async (_, _) =>
         {
@@ -408,6 +405,7 @@ public partial class Settings : UserControl, ISettingsCapture
             SelectActiveLanguage();
             ShowValues(s);
             _keyRows.Apply(s);
+            ShowRayTracing();
         }
         finally
         {
@@ -480,12 +478,10 @@ public partial class Settings : UserControl, ISettingsCapture
         MotionBlurCb.IsChecked = s.MotionBlur;
         AdditionalShadersCb.IsChecked = s.ExtraEffects;
         ReflectionsCubeMapCb.IsChecked = s.EnvMap;
-        RenderVBOCb.IsChecked = s.UseVbo;
         RenderShadowsCb.IsChecked = s.RenderShadows;
         _reflections.Value = s.ReflectionsFramerate;
         shaderResolutionSlider.Value = Log2(s.ShadowMapResolution, 12);
         shaderRange.Value = s.ShadowProjectionRange;
-        _cabShadows.Value = s.CabShadowsRange;
         ShadowDisplayCb.SelectedIndex = Math.Clamp(s.ShadowRankCutoff - 1, 0, 2);
         ReflectionsDetailsCb.SelectedIndex = s.ReflectionsFidelity;
         fovSlider.Value = s.FieldOfView;
@@ -493,7 +489,6 @@ public partial class Settings : UserControl, ISettingsCapture
         RenderScreensThreadCb.IsChecked = s.PythonThreadedUpload;
         _fpsLimit.Value = s.FpsLimitEnabled ? s.FpsLimit : 0;
         ShadowAngleLimitSlider.Value = s.ShadowAngleLimit;
-        RenderAngleVulkanCb.IsChecked = s.RenderAngleVulkan;
 
         TrackCurvesSlider.Value = s.SplineFidelity;
         PhysicsAccuracyCb.IsChecked = s.FullPhysics;
@@ -528,7 +523,6 @@ public partial class Settings : UserControl, ISettingsCapture
 
         CompressTexCb.IsChecked = s.CompressTextures;
         ScaleSpecularsCb.IsChecked = s.ScaleSpeculars;
-        UseGlesCb.IsChecked = s.UseGLES;
         ShaderGammaCb.IsChecked = s.ShaderGamma;
         ScreenMipmapsCb.IsChecked = s.ScreenMipmaps;
         ConvertModelsCb.IsChecked = s.ExtendedModelConversion;
@@ -593,20 +587,20 @@ public partial class Settings : UserControl, ISettingsCapture
             _presetButtons.Add((preset, button));
         }
 
-        foreach (var (section, group) in new[]
+        foreach (var (levels, group) in new[]
                  {
-                     (DrawRangeSection, GraphicsGroup.DrawRange), (TexturesSection, GraphicsGroup.Textures),
-                     (ShadowsSection, GraphicsGroup.Shadows), (ReflectionsSection, GraphicsGroup.Reflections)
+                     (GroupTexturesCb, GraphicsGroup.Textures), (GroupShadowsCb, GraphicsGroup.Shadows),
+                     (GroupReflectionsCb, GraphicsGroup.Reflections), (GroupLightingCb, GraphicsGroup.Lighting),
+                     (GroupDrawRangeCb, GraphicsGroup.DrawRange), (GroupParticlesCb, GraphicsGroup.Particles)
                  })
         {
-            var levels = new ComboBox();
-            levels.Classes.Add("SectionLevel");
+            // Marks the list as a part's, which applies its level itself rather than as a row of its own.
+            levels.Tag = group;
             levels.SelectionChanged += (_, _) =>
             {
                 if (!_markingLevels && levels.SelectedItem is ComboBoxItem { Tag: GraphicsPreset level })
                     ApplyGroupLevel(group, level);
             };
-            section.Level = levels;
             _groupLevels.Add((group, levels));
         }
 
@@ -634,8 +628,6 @@ public partial class Settings : UserControl, ISettingsCapture
         UpdatePresetMarks();
     }
 
-    private readonly GraphicsPresetMemory _presetMemory = new();
-
     private readonly List<(GraphicsGroup Group, ComboBox Levels)> _groupLevels = new();
 
     private GraphicsGroupLevels? _groups;
@@ -649,11 +641,14 @@ public partial class Settings : UserControl, ISettingsCapture
     private void ApplyPreset(GraphicsPreset preset)
     {
         var trial = Trial();
-        var applied = _presetMemory.Apply(preset, trial);
-        ShowAsEdits(trial, applied.ChosenKeys.ToList());
+        preset.ApplyTo(trial);
+        var chosen = GraphicsPreset.AllKeys;
+        ShowAsEdits(trial, chosen);
+        foreach (var (key, value) in preset.Keys)
+            _keyRows.Show(key, value);
 
         // Chosen as a whole, its values are choices, not ones the screen could not show.
-        ForgetShown(applied.ChosenKeys);
+        ForgetShown(chosen);
         UpdatePresetMarks();
         Announcer.Say(this, ScreenReaderNames.PickerText(App.Loc["GfxColPresets"], App.Loc[preset.NameKey]));
     }
@@ -686,6 +681,7 @@ public partial class Settings : UserControl, ISettingsCapture
     private void UpdatePresetMarks()
     {
         var trial = Trial();
+        UpdatePhysicsPresetMarks(trial);
         var matching = GraphicsPreset.Matching(trial);
         foreach (var (preset, button) in _presetButtons)
         {
@@ -700,6 +696,138 @@ public partial class Settings : UserControl, ISettingsCapture
             levels.SelectedItem = levels.Items.OfType<ComboBoxItem>()
                 .FirstOrDefault(item => ReferenceEquals(item.Tag, groupLevels[group]));
         _markingLevels = false;
+    }
+
+    // ── How true to life the driving is ─────────────────────────────────────
+
+    private readonly List<(PhysicsPreset Preset, Button Button)> _physicsButtons = new();
+
+    private void BuildPhysicsPresets()
+    {
+        foreach (var preset in PhysicsPreset.All)
+        {
+            var button = new Button { Cursor = new Cursor(StandardCursorType.Hand) };
+            button.Classes.Add("Flat");
+            button.Click += (_, _) => ApplyPhysicsPreset(preset);
+            PhysicsPresetButtons.Children.Add(button);
+            _physicsButtons.Add((preset, button));
+        }
+        UpdatePhysicsPresetTexts();
+        App.Loc.LanguageChanged += UpdatePhysicsPresetTexts;
+    }
+
+    private void UpdatePhysicsPresetTexts()
+    {
+        foreach (var (preset, button) in _physicsButtons)
+            button.Content = App.Loc[preset.NameKey];
+        UpdatePhysicsPresetMarks(Trial());
+    }
+
+    /// <summary>Puts a level of realism on the screen, as edits waiting for Save.</summary>
+    private void ApplyPhysicsPreset(PhysicsPreset preset)
+    {
+        var trial = Trial();
+        preset.ApplyTo(trial);
+        ShowAsEdits(trial, PhysicsPreset.AllKeys);
+        foreach (var (key, value) in preset.Keys)
+            _keyRows.Show(key, value);
+
+        ForgetShown(PhysicsPreset.AllKeys);
+        UpdatePresetMarks();
+        Announcer.Say(this, ScreenReaderNames.PickerText(App.Loc["PhysicsPresets"], App.Loc[preset.NameKey]));
+    }
+
+    private void UpdatePhysicsPresetMarks(SimulatorSettings trial)
+    {
+        if (!_built)
+            return;
+        var matching = PhysicsPreset.Matching(trial);
+        foreach (var (preset, button) in _physicsButtons)
+        {
+            button.Classes.Set("Accent", preset == matching);
+            button.Classes.Set("Flat", preset != matching);
+        }
+        PhysicsPresetState.Text = matching is null ? App.Loc["PresetCustom"] : string.Empty;
+    }
+
+    // ── The ray-traced reflections ───────────────────────────────────────────
+
+    /// <summary>The list's item for a reach none of the levels has, while the rows have one.</summary>
+    private ComboBoxItem? _rayTracingCustom;
+
+    // Set while the list follows the rows, which is no choice of the player's to pass on.
+    private bool _showingRayTracing;
+
+    private void BuildRayTracing()
+    {
+        RayTracingCb.Items.Add(new ComboBoxItem { Tag = RayTracing.Off });
+        for (int level = 0; level < RayTracing.Levels.Count; level++)
+            RayTracingCb.Items.Add(new ComboBoxItem { Tag = level });
+        UpdateRayTracingTexts();
+        App.Loc.LanguageChanged += UpdateRayTracingTexts;
+
+        RayTracingCb.SelectionChanged += (_, _) =>
+        {
+            if (_showingRayTracing || RayTracingCb.SelectedItem is not ComboBoxItem { Tag: int level })
+                return;
+            var (enabled, range) = RayTracing.ValuesOf(level);
+            _keyRows.Show(RayTracing.Key, enabled);
+            if (range is not null)
+                _keyRows.Show(RayTracing.RangeKey, range);
+            ShowRayTracing();
+        };
+        // Moved in the developer tab, or put back at its default: the list follows.
+        _keyRows.Moved += key =>
+        {
+            if (key.Key is RayTracing.Key or RayTracing.RangeKey)
+                ShowRayTracing();
+        };
+    }
+
+    private void UpdateRayTracingTexts()
+    {
+        foreach (var item in RayTracingCb.Items.OfType<ComboBoxItem>())
+            if (item.Tag is int level)
+                item.Content = App.Loc[level == RayTracing.Off ? "RayTracingOff" : RayTracing.Levels[level].NameKey];
+        ShowRayTracing();
+    }
+
+    /// <summary>The list at the level the two rows are at, or at an item of their own reach where it is none.</summary>
+    private void ShowRayTracing()
+    {
+        if (!_built)
+            return;
+        string enabled = _keyRows.ValueOf(RayTracing.Key) ?? SimulatorKey.FormatToggle(false);
+        string range = _keyRows.ValueOf(RayTracing.RangeKey) ?? SimulatorKeys.Named(RayTracing.RangeKey).Default;
+        int? level = RayTracing.LevelOf(enabled, range);
+
+        _showingRayTracing = true;
+        try
+        {
+            if (level is { } known)
+            {
+                if (_rayTracingCustom is not null)
+                {
+                    RayTracingCb.Items.Remove(_rayTracingCustom);
+                    _rayTracingCustom = null;
+                }
+                RayTracingCb.SelectedItem = RayTracingCb.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(item => item.Tag is int tag && tag == known);
+                return;
+            }
+
+            if (_rayTracingCustom is null)
+            {
+                _rayTracingCustom = new ComboBoxItem { Tag = "custom" };
+                RayTracingCb.Items.Add(_rayTracingCustom);
+            }
+            _rayTracingCustom.Content = $"{App.Loc["PresetCustom"]} ({range} m)";
+            RayTracingCb.SelectedItem = _rayTracingCustom;
+        }
+        finally
+        {
+            _showingRayTracing = false;
+        }
     }
 
     // ── The player's graphics card, beside the levels ────────────────────────
@@ -866,22 +994,32 @@ public partial class Settings : UserControl, ISettingsCapture
     }
 
     /// <summary>
-    /// Rows that only matter while another is on: the shutter with motion blur,
-    /// and the reflections with their cube map - which only the full renderer can
-    /// switch off; the others draw reflections regardless.
+    /// Rows that only matter while another is on: the shutter with motion blur, the reflections with their cube
+    /// map, and what only Vulkan reads with Vulkan.
     /// </summary>
     private void UpdateDependentRows()
     {
         if (_keyRows.RowOf("gfx.postfx.motionblur.shutter") is { } shutter)
             shutter.IsEnabled = IsChecked(MotionBlurCb);
-        ReflectionRows.IsEnabled = IsChecked(ReflectionsCubeMapCb) ||
-                                   SelectedRendererKind() != RendererKind.Modern;
+        ReflectionRows.IsEnabled = IsChecked(ReflectionsCubeMapCb);
+        bool vulkan = SelectedBackend() == GraphicsBackend.Vulkan;
+        RayTracingRow.IsEnabled = vulkan;
+        foreach (string key in VulkanOnlyKeys)
+            if (_keyRows.RowOf(key) is { } row)
+                row.IsEnabled = vulkan;
     }
 
-    private string SelectedRenderer() =>
-        SelectedTag(RenderEngineCb) ?? SimulatorSettings.RenderEngines.ElementAtOrDefault(RenderEngineCb.SelectedIndex) ?? "full";
+    /// <summary>The keys only the Vulkan renderer reads (utilities/Globals.cpp).</summary>
+    private static readonly string[] VulkanOnlyKeys =
+    {
+        "gfx.vulkan.device", "gfx.vulkan.renderthread", "gfx.threads", "gfx.vulkan.asyncresources",
+        "gfx.vulkan.parallelpasses", "gfx.vulkan.parallelmodels", "gfx.vulkan.asynccompute",
+        "gfx.vulkan.framesinflight", "gfx.raytracing", "gfx.raytracing.range", "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex",
+        "gfx.weather.occlusion", "gfx.clouds.interleave"
+    };
 
-    private RendererKind SelectedRendererKind() => Renderers.KindOf(SelectedRenderer());
+    private GraphicsBackend SelectedBackend() =>
+        SelectedTag(RenderEngineCb) is { } word ? SimulatorSettings.BackendOf(word) : GraphicsBackend.Vulkan;
 
     /// <summary>
     /// Writes the pending edits on this screen into the settings, so a save from
@@ -934,12 +1072,10 @@ public partial class Settings : UserControl, ISettingsCapture
         s.MotionBlur = IsChecked(MotionBlurCb);
         s.ExtraEffects = IsChecked(AdditionalShadersCb);
         s.EnvMap = IsChecked(ReflectionsCubeMapCb);
-        s.UseVbo = IsChecked(RenderVBOCb);
         s.RenderShadows = IsChecked(RenderShadowsCb);
         s.ReflectionsFramerate = _reflections.Value;
         s.ShadowMapResolution = 1 << (int)shaderResolutionSlider.Value;
         s.ShadowProjectionRange = (int)shaderRange.Value;
-        s.CabShadowsRange = (int)_cabShadows.Value;
         if (!ShowsFileValue(ShadowDisplayCb)) s.ShadowRankCutoff = Math.Max(0, ShadowDisplayCb.SelectedIndex) + 1;
         if (!ShowsFileValue(ReflectionsDetailsCb)) s.ReflectionsFidelity = Math.Max(0, ReflectionsDetailsCb.SelectedIndex);
         s.FieldOfView = Math.Clamp((int)fovSlider.Value, 10, 75);
@@ -951,7 +1087,6 @@ public partial class Settings : UserControl, ISettingsCapture
         if (fpsLimit > 0)
             s.FpsLimit = fpsLimit;
         s.ShadowAngleLimit = ShadowAngleLimitSlider.Value;
-        s.RenderAngleVulkan = IsChecked(RenderAngleVulkanCb);
 
         s.SplineFidelity = (int)TrackCurvesSlider.Value;
         s.FullPhysics = IsChecked(PhysicsAccuracyCb);
@@ -987,7 +1122,6 @@ public partial class Settings : UserControl, ISettingsCapture
 
         s.CompressTextures = IsChecked(CompressTexCb);
         s.ScaleSpeculars = IsChecked(ScaleSpecularsCb);
-        s.UseGLES = IsChecked(UseGlesCb);
         s.ShaderGamma = IsChecked(ShaderGammaCb);
         s.ScreenMipmaps = IsChecked(ScreenMipmapsCb);
         s.ExtendedModelConversion = IsChecked(ConvertModelsCb);
@@ -1422,8 +1556,8 @@ public partial class Settings : UserControl, ISettingsCapture
                 return;
 
             // Leaving the mode leaves nothing of it behind: what only it shows goes back to the
-            // simulator's own values, and the page is saved with them.
-            ShowDefaults(AdvancedKeys());
+            // starter's own values, and the page is saved with them.
+            ShowDefaults(DeveloperKeys());
             settings.AdvancedSettings = false;
             Save();
         }
@@ -1434,40 +1568,49 @@ public partial class Settings : UserControl, ISettingsCapture
     }
 
     /// <summary>
-    /// Once, on the first start of this starter, for the settings an older one left: the
-    /// standard mode, what only the advanced one shows at the simulator's own values, and
-    /// every slider's value within its range, saved. eu07.ini is copied aside first.
+    /// Once, on the first start of this starter, for the settings an older one left: the standard mode, what only
+    /// the developer tab shows at the starter's own values - Vulkan, and everything that makes the simulator faster -
+    /// and every slider's value within its range, saved. eu07.ini is copied aside first. A player already in the
+    /// standard mode of an older layout is brought to this one the same way; one in the advanced mode chose what
+    /// the developer tab has, and only the layout's number moves.
     /// </summary>
     public void MoveToStandardOnce()
     {
         var settings = AppServices.Current.Settings;
         var store = AppServices.Current.SettingsStore;
-        if (settings.MovedToStandard || store.LoadFailed)
+        bool firstTime = !settings.MovedToStandard;
+        if (store.LoadFailed || (!firstTime && settings.Revision >= SimulatorSettings.CurrentRevision))
             return;
 
-        store.KeepCopy(".before-standard");
-        var moved = AdvancedKeys();
-        // A value the starter does not know, or a control cannot show, is put right too.
-        moved.UnionWith(FileValues().Keys);
-        moved.ExceptWith(SettingsStore.KeptOnMoveToStandard);
-        _clamping = true;
-        try
-        {
-            ShowDefaults(moved);
-        }
-        finally
-        {
-            _clamping = false;
-        }
-        // A value moved into its slider is saved as moved, not left as the file had it.
-        ForgetShown(SliderKeys());
-
         bool wasAdvanced = settings.AdvancedSettings;
-        settings.AdvancedSettings = false;
+        if (firstTime || !wasAdvanced)
+        {
+            store.KeepCopy(firstTime ? ".before-standard" : ".before-revision" + SimulatorSettings.CurrentRevision);
+            var moved = DeveloperKeys();
+            // A value the starter does not know, or a control cannot show, is put right too.
+            if (firstTime)
+                moved.UnionWith(FileValues().Keys);
+            moved.ExceptWith(SettingsStore.KeptOnMoveToStandard);
+            _clamping = firstTime;
+            try
+            {
+                ShowDefaults(moved);
+            }
+            finally
+            {
+                _clamping = false;
+            }
+            // A value moved into its slider is saved as moved, not left as the file had it.
+            if (firstTime)
+                ForgetShown(SliderKeys());
+            settings.AdvancedSettings = false;
+        }
+
         settings.MovedToStandard = true;
+        settings.Revision = SimulatorSettings.CurrentRevision;
         Save();
 
-        if (wasAdvanced)
+        if (wasAdvanced != settings.AdvancedSettings)
             AdvancedModeChanged?.Invoke();
         UpdateAdvancedModeButton();
         ApplyFilter();
@@ -1514,23 +1657,28 @@ public partial class Settings : UserControl, ISettingsCapture
         SaveStatus.Text = App.Loc["DefaultsRestored"];
     }
 
-    /// <summary>The keys of every row only the advanced mode shows.</summary>
-    private HashSet<string> AdvancedKeys()
+    /// <summary>
+    /// The keys only the developer tab sets: those of its rows and switches but the ones a row of the standard mode
+    /// sets too - the details of the picture, which its level of detail holds there.
+    /// </summary>
+    private HashSet<string> DeveloperKeys()
     {
-        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var developer = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var section in SettingsStack.GetLogicalDescendants().OfType<SettingsSection>())
         {
-            if (section.Advanced && !string.IsNullOrEmpty(section.ToggleKey))
-                keys.Add(section.ToggleKey);
+            if (!string.IsNullOrEmpty(section.ToggleKey))
+                (section.Advanced ? developer : standard).Add(section.ToggleKey);
             foreach (var row in section.GetLogicalDescendants().OfType<SettingRow>())
-                if (section.Advanced || row.Advanced)
-                    foreach (string key in (row.ConfigKey ?? string.Empty)
-                             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                        keys.Add(key);
+                (section.Advanced || row.Advanced ? developer : standard).UnionWith(KeysOf(row));
         }
-        keys.ExceptWith(KeptOnReset);
-        return keys;
+        developer.ExceptWith(standard);
+        developer.ExceptWith(KeptOnReset);
+        return developer;
     }
+
+    private static string[] KeysOf(SettingRow row) =>
+        (row.ConfigKey ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private bool Advanced => AppServices.Current.Settings.AdvancedSettings;
 
@@ -1542,7 +1690,7 @@ public partial class Settings : UserControl, ISettingsCapture
     {
         (FeedbackCb, "feedbackmode"), (GpuCb, "starter.gpu"), (ShadowDisplayCb, "gfx.shadow.rank.cutoff"),
         (ReflectionsDetailsCb, "gfx.reflections.fidelity"), (PyScreenPriorityCb, "python.updatetime"),
-        (ReadyOverrideCb, "starter.batterydefault"), (AntiAliasingCb, "multisampling")
+        (ReadyOverrideCb, "starter.batterydefault"), (AntiAliasingCb, "gfx.antialiasing")
     };
 
     private static bool ShowsFileValue(ComboBox list) => list.SelectedItem is ComboBoxItem { Tag: FileValue };
@@ -1689,10 +1837,8 @@ public partial class Settings : UserControl, ISettingsCapture
         SettingsScroll.IsVisible = !bindings;
         PresetBar.IsVisible = category is "graphics" or "effects" && !searching;
 
-        // The standard mode keeps to what a player needs; a search still finds everything,
-        // since whoever types a setting's name is looking for it.
+        // The standard mode keeps to what a player needs, a search too: the developer tab is the advanced mode's.
         bool advanced = Advanced;
-        bool everything = advanced || searching;
 
         if (bindings)
         {
@@ -1711,14 +1857,10 @@ public partial class Settings : UserControl, ISettingsCapture
             foreach (var section in panel.GetLogicalDescendants().OfType<SettingsSection>())
             {
                 bool anyInSection = false;
-                if (section.Level is Control level)
-                    level.IsVisible = advanced;
-
                 foreach (var row in section.GetLogicalDescendants().OfType<SettingRow>())
                 {
-                    // A value the starter cannot read is shown in either mode, so it can be put right.
-                    bool standard = (!section.Advanced && !row.Advanced) || !string.IsNullOrEmpty(row.UnknownValue);
-                    bool visible = ConditionAllows(row) && (everything || standard) &&
+                    bool standard = !section.Advanced && !row.Advanced;
+                    bool visible = ConditionAllows(row) && (advanced || standard) &&
                                    (!searching || TextMatch.Contains(RowSearchText(row), query));
                     row.IsVisible = visible;
                     row.Classes.Set("HideKey", !advanced);
@@ -1742,7 +1884,8 @@ public partial class Settings : UserControl, ISettingsCapture
             {
                 item.Classes.Set("NoHits", searching && !anyRow);
                 // A category with nothing for the standard mode leaves the list.
-                item.IsVisible = everything || anyRow;
+                // A search lists every category, but the developer tab only in the advanced mode.
+                item.IsVisible = advanced || anyRow || (searching && tag != SimulatorKeys.Advanced);
             }
         }
 
@@ -1797,10 +1940,13 @@ public partial class Settings : UserControl, ISettingsCapture
                 // Choosing a profile changes nothing until Apply is pressed, and a
                 // language is saved the moment it is picked.
                 case ComboBox combo when ReferenceEquals(combo, ProfileCb) ||
-                                         ReferenceEquals(combo, ChangeLanguageCb):
+                                         ReferenceEquals(combo, ChangeLanguageCb) ||
+                                         // the ray tracing's list sets its two rows, which tell of their changes
+                                         ReferenceEquals(combo, RayTracingCb):
                     break;
-                // The rows of SimulatorKeyRows report their own changes.
-                case { Tag: SimulatorKey }:
+                // The rows of SimulatorKeyRows report their own changes, and the lists of the parts put their
+                // levels on the screen as edits themselves.
+                case { Tag: SimulatorKey or GraphicsGroup }:
                     break;
                 case CheckBox cb:
                     cb.IsCheckedChanged += (_, _) => OnControlChanged(cb);
@@ -1884,7 +2030,7 @@ public partial class Settings : UserControl, ISettingsCapture
         DynamicLightsSlider.Minimum = widen
             ? Math.Min(SliderRanges.MinDynamicLights, s.DynamicLights)
             : SliderRanges.MinDynamicLights;
-        foreach (var steps in new[] { _fpsLimit, _reflections, _anisotropy, _drawRangeFactor, _cabShadows })
+        foreach (var steps in new[] { _fpsLimit, _reflections, _anisotropy, _drawRangeFactor })
             steps.Clamps = _clamping;
     }
 
@@ -1926,13 +2072,8 @@ public partial class Settings : UserControl, ISettingsCapture
         };
 
         int metres = (int)shaderRange.Value;
-        // Only the full renderer's cascades are known to stretch.
-        int reach = SimulatorSettings.ShadowReach(metres, 1 << (int)shaderResolutionSlider.Value,
-            SelectedRendererKind() != RendererKind.Modern);
+        int reach = SimulatorSettings.ShadowReach(metres, 1 << (int)shaderResolutionSlider.Value);
         ShadowRangeRow.ValueText = reach == metres ? $"{metres} m" : $"{metres} m → {reach} m";
-
-        int cabMetres = (int)_cabShadows.Value;
-        CabShadowRangeRow.ValueText = cabMetres <= 0 ? App.Loc["RangeDisabled"] : $"{cabMetres} m";
 
         ReflectionsFramerateRow.ValueText = SettingTexts.ReflectionsInterval(_reflections.Value);
 

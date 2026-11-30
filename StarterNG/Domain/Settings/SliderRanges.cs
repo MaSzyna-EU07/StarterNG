@@ -16,14 +16,14 @@ public static class SliderRanges
     /// <summary>dynamiclights: 1 to 7.</summary>
     public const int MinDynamicLights = 1;
 
-    /// <summary>gfx.reflections.framerate, in updates a second.</summary>
-    public static readonly double[] ReflectionUpdates = { 1, 3, 10, 25, 60 };
+    /// <summary>
+    /// gfx.reflections.framerate, in updates a second: from the simulator's own once in five minutes, which the
+    /// levels below Very high keep, up to every frame.
+    /// </summary>
+    public static readonly double[] ReflectionUpdates = { 1 / 300.0, 1 / 60.0, 0.2, 1, 3, 10, 25, 60 };
 
     /// <summary>gfx.drawrange.factor.max: normal, high and very high.</summary>
     public static readonly double[] DrawRangeFactors = { 1, 2, 3 };
-
-    /// <summary>gfx.shadows.cab.range, in metres: off, then 10 to 100.</summary>
-    public static readonly double[] CabShadowRanges = { 0, 10, 20, 30, 50, 100 };
 
     /// <summary>fpslimit: none, or up to 240, where the fastest usual monitors run.</summary>
     public static readonly double[] FrameRateLimits =

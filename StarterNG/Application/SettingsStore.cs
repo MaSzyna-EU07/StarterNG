@@ -131,8 +131,9 @@ public sealed class SettingsStore
             return;
 
         GraphicsPreset.High.ApplyTo(Settings);
-        // Nothing of an older starter to bring over: the settings start in the standard mode.
+        // Nothing of an older starter to bring over: the settings start in the standard mode, of this layout.
         Settings.MovedToStandard = true;
+        Settings.Revision = SimulatorSettings.CurrentRevision;
         Save();
     }
 
@@ -181,12 +182,11 @@ public sealed class SettingsStore
     }
 
     /// <summary>
-    /// What lets some machines run the simulator at all: the card it is put on (offloading
-    /// to the discrete one fails with some drivers) and OpenGL ES where desktop OpenGL does
-    /// not work. The move to the standard mode, done without asking, leaves them as they are.
+    /// What lets some machines run the simulator at all: the card it is put on (offloading to the discrete one
+    /// fails with some drivers). The move to the standard mode, done without asking, leaves it as it is.
     /// </summary>
     public static readonly IReadOnlySet<string> KeptOnMoveToStandard =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "starter.gpu", "gfx.usegles" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "starter.gpu" };
 
     /// <summary>
     /// The mode is this installation's, like its simulator and its card: another file, a
@@ -267,6 +267,8 @@ public sealed class SettingsStore
         }
 
         ApplyChanges(_config, Changes(Settings));
+        RemoveDuplicates(_config, path);
+        KeepAntiAliasingLast(_config);
         if (merged)
         {
             // What is held follows the file: the player's changes and the others' together.
@@ -290,6 +292,32 @@ public sealed class SettingsStore
             _log.Log($"saving {path}", ex);
         }
     }
+
+    /// <summary>The lines of a key set again above the one the simulator reads go, and the log says which.</summary>
+    private void RemoveDuplicates(ConfigFile config, string path)
+    {
+        var removed = config.RemoveDuplicates(SettingsSerializer.RepeatableKeys);
+        if (removed.Count > 0)
+            _log.Log($"{path}: lines of keys set again further down removed: {string.Join(", ", removed)}");
+    }
+
+    /// <summary>
+    /// The player's own eu07.ini, as read, set a key more than once: it is saved at once, without the lines the
+    /// simulator passes over. A file of the installation, read for want of the player's own, is left alone.
+    /// </summary>
+    public void RemoveDuplicatesNow()
+    {
+        if (LoadFailed || !string.Equals(LoadedFrom, _savePath, StringComparison.Ordinal) ||
+            ConfigFile.Parse(_config.ToText()).RemoveDuplicates(SettingsSerializer.RepeatableKeys).Count == 0)
+            return;
+        Save();
+    }
+
+    /// <summary>
+    /// Of gfx.antialiasing and the older multisampling the simulator heeds the one further down, so the newer goes
+    /// below the older, which only the simulators before it read.
+    /// </summary>
+    private static void KeepAntiAliasingLast(ConfigFile config) => config.MoveAfter("gfx.antialiasing", "multisampling");
 
     private static void ApplyChanges(ConfigFile config, IReadOnlyList<IniChange> changes)
     {
@@ -357,6 +385,8 @@ public sealed class SettingsStore
 
         var copy = ConfigFile.Parse(_config.ToText());
         ApplyChanges(copy, Changes(settings ?? Settings));
+        copy.RemoveDuplicates(SettingsSerializer.RepeatableKeys);
+        KeepAntiAliasingLast(copy);
 
         try
         {
@@ -415,6 +445,7 @@ public sealed class SettingsStore
             bool readable = key.Kind switch
             {
                 SimulatorKeyKind.Toggle => Bool(first) is not null,
+                SimulatorKeyKind.Choice => key.ChoiceIndex(first) >= 0,
                 SimulatorKeyKind.Number => double.TryParse(first, NumberStyles.Float, CultureInfo.InvariantCulture, out _),
                 _ => true
             };
@@ -431,7 +462,7 @@ public sealed class SettingsStore
     // Written from other keys, or rewritten on purpose whatever they say: what they hold is no setting of their own.
     private static readonly HashSet<string> NotReadAlone = new(StringComparer.OrdinalIgnoreCase)
     {
-        "mousescale", "gfxrenderer", "gfx.shadowmap.enabled", "gfx.framebuffer.width", "gfx.framebuffer.height"
+        "mousescale", "gfxrenderer", "multisampling"
     };
 
     private SimulatorSettings WithFile(ConfigFile config)
@@ -520,20 +551,15 @@ public sealed class SettingsStore
                 return false;
             if (overCap.Contains(key))
                 return false;
-            // The simulator goes by these to the letter: a buffer of a window's size stretched
-            // over the monitor, a monitor's name it does not find. The file's own is no choice to keep.
-            if (AsWritten(key) && _config.GetRaw(key) != value)
+            // The simulator goes by this to the letter: a monitor's name it does not find. The file's own is no
+            // choice to keep.
+            if (string.Equals(key, "fullscreenmonitor", StringComparison.OrdinalIgnoreCase) && _config.GetRaw(key) != value)
                 return false;
             string? synced = _synced.GetValueOrDefault(key);
             if (shown.TryGetValue(key, out var onScreen) && onScreen.Shown == value && onScreen.Held == synced)
                 return true;
             return _config.Has(key) && synced == value;
         }
-
-        bool AsWritten(string key) =>
-            string.Equals(key, "fullscreenmonitor", StringComparison.OrdinalIgnoreCase) ||
-            (settings.FullscreenWindowed &&
-             SettingsSerializer.FramebufferKeys.Contains(key, StringComparer.OrdinalIgnoreCase));
 
         void Add(string key, string? value)
         {

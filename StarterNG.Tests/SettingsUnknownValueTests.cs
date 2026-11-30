@@ -47,6 +47,10 @@ public class SettingsUnknownValueTests
 
     private static string? Shown(ComboBox list) => (list.SelectedItem as ComboBoxItem)?.Content as string;
 
+    private static SettingRow Row(StarterNG.Views.Settings page, string key) =>
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
+            .First(row => row.ConfigKey == key);
+
     private static string? Note(StarterNG.Views.Settings page, string key) =>
         Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
             .First(row => row.ConfigKey == key).UnknownValue;
@@ -54,24 +58,97 @@ public class SettingsUnknownValueTests
     [Fact]
     public void A_renderer_word_is_on_the_list_chosen_and_saved_as_it_is()
     {
-        WithPage(Standard + "gfxrenderer vulkan\nfieldofview 45\n", (page, _, saved) =>
+        WithPage(Standard + "gfxrenderer null\nfieldofview 45\n", (page, _, saved) =>
         {
-            Assert.Equal("vulkan", Shown(List(page, "RenderEngineCb")));
-            Assert.Contains("vulkan", Note(page, "gfxrenderer"));
+            Assert.Equal("null", Shown(List(page, "RenderEngineCb")));
+            Assert.Contains("null", Note(page, "gfxrenderer"));
             Assert.False(page.HasUnsavedChanges);
 
             page.Save();
 
-            Assert.Contains("gfxrenderer vulkan\n", saved());
+            Assert.Contains("gfxrenderer null\n", saved());
+        });
+    }
+
+    [Fact]
+    public void The_standard_mode_has_the_choice_of_the_simulator_and_of_ray_tracing_but_not_of_the_renderer()
+    {
+        WithPage(Standard, (page, _, _) =>
+        {
+            Assert.True(Row(page, "starter.exe.path").IsEffectivelyVisible);
+            Assert.True(Row(page, "gfx.raytracing, gfx.raytracing.range").IsVisible);
+            Assert.False(Row(page, "gfxrenderer").IsVisible);
+        });
+    }
+
+    [Fact]
+    public void A_level_of_realism_picked_is_saved_and_marked_until_a_setting_moves()
+    {
+        WithPage(Standard, (page, services, saved) =>
+        {
+            var buttons = page.FindControl<StackPanel>("PhysicsPresetButtons")!.Children.OfType<Button>().ToList();
+            var state = page.FindControl<TextBlock>("PhysicsPresetState")!;
+            Assert.Equal(App.Loc["PresetCustom"], state.Text);
+
+            buttons[1].RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+            Controls.Settle();
+            Assert.True(buttons[1].Classes.Contains("Accent"));
+            Assert.Equal("new", (((ComboBox)Row(page, "physics.derailment").Content!).SelectedItem as ComboBoxItem)?.Tag);
+            page.Save();
+
+            Assert.Contains("physics.derailment new\n", saved());
+            Assert.Contains("couplerphysics yes\n", saved());
+            Assert.Contains("crashdamage yes\n", saved());
+
+            page.FindControl<CheckBox>("CrashDamageCb")!.IsChecked = false;
+            Controls.Settle();
+            Assert.Equal(App.Loc["PresetCustom"], state.Text);
+            Assert.False(buttons[1].Classes.Contains("Accent"));
+        });
+    }
+
+    [Fact]
+    public void A_level_of_ray_tracing_picked_is_saved_as_its_reach()
+    {
+        WithPage(Standard, (page, services, saved) =>
+        {
+            var list = List(page, "RayTracingCb");
+            Assert.Equal(App.Loc["RayTracingOff"], Shown(list));
+
+            list.SelectedIndex = 3;
+            page.Save();
+
+            Assert.Contains("gfx.raytracing yes\n", saved());
+            Assert.Contains("gfx.raytracing.range 1000\n", saved());
+
+            list.SelectedIndex = 0;
+            page.Save();
+
+            Assert.Contains("gfx.raytracing no\n", saved());
+            Assert.Contains("gfx.raytracing.range 1000\n", saved());
+        });
+    }
+
+    [Fact]
+    public void A_reach_of_ray_tracing_no_level_has_is_shown_as_it_is_and_kept()
+    {
+        WithPage(Standard + "gfx.raytracing yes\ngfx.raytracing.range 750\n", (page, _, saved) =>
+        {
+            Assert.Contains("750", Shown(List(page, "RayTracingCb")));
+            Assert.False(page.HasUnsavedChanges);
+
+            page.Save();
+
+            Assert.Contains("gfx.raytracing.range 750\n", saved());
         });
     }
 
     [Fact]
     public void Another_renderer_picked_from_the_list_replaces_it()
     {
-        WithPage(Standard + "gfxrenderer vulkan\n", (page, services, saved) =>
+        WithPage(Standard + "gfxrenderer null\n", (page, services, saved) =>
         {
-            List(page, "RenderEngineCb").SelectedIndex = 0;
+            List(page, "RenderEngineCb").SelectedIndex = 1;
 
             page.Save();
 
@@ -165,18 +242,67 @@ public class SettingsUnknownValueTests
     [Fact]
     public void The_move_to_the_standard_mode_puts_values_of_the_file_right()
     {
-        WithPage("gfxrenderer vulkan\nstarter.batterydefault 7\nvsync moze\ngfx.usegles yes\n", (page, _, saved) =>
+        WithPage("gfxrenderer null\nstarter.batterydefault 7\nvsync moze\nstarter.gpu system\n", (page, _, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            string text = saved();
+            Assert.Contains("gfxrenderer vulkan\n", text);
+            Assert.Contains("starter.batterydefault 0\n", text);
+            Assert.Contains("vsync no\n", text);
+            // What lets some machines run the simulator at all stays.
+            Assert.Contains("starter.gpu system\n", text);
+            Assert.Null(Note(page, "gfxrenderer"));
+            Assert.NotEqual("7", Shown(List(page, "ReadyOverrideCb")));
+        });
+    }
+
+    // A player of the standard mode of an older starter: Vulkan, every optimisation on and the developer's settings
+    // at the starter's own values, the picture's level and what the player chose in the standard mode as it was.
+    [Fact]
+    public void The_standard_mode_of_an_older_layout_moves_to_vulkan_and_the_fast_choices()
+    {
+        WithPage(Standard + "gfxrenderer default\ngfx.gpucull no\nphysicslog yes\nfriction 2\nmaxtexturesize 1024\n" +
+                 "fieldofview 60\ngfx.ssr low\nblackbox yes\n", (page, services, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            string text = saved();
+            Assert.Contains("gfxrenderer vulkan\n", text);
+            Assert.Contains("gfx.gpucull yes\n", text);
+            Assert.Contains("physicslog no\n", text);
+            Assert.Contains("friction 1\n", text);
+            Assert.Contains("maxtexturesize 1024\n", text);
+            Assert.Contains("gfx.ssr low\n", text);
+            Assert.Contains("fieldofview 60\n", text);
+            Assert.Contains("blackbox yes\n", text);
+            Assert.Contains($"starter.settings.revision {StarterNG.Domain.Settings.SimulatorSettings.CurrentRevision}\n", text);
+        });
+    }
+
+    [Fact]
+    public void The_advanced_mode_of_an_older_layout_keeps_what_its_developer_chose()
+    {
+        WithPage(Standard + "starter.settings.advanced yes\ngfxrenderer default\ngfx.gpucull no\n", (page, services, saved) =>
         {
             page.MoveToStandardOnce();
 
             string text = saved();
             Assert.Contains("gfxrenderer default\n", text);
-            Assert.Contains("starter.batterydefault 0\n", text);
-            Assert.Contains("vsync no\n", text);
-            // What lets some machines run the simulator at all stays.
-            Assert.Contains("gfx.usegles yes\n", text);
-            Assert.Null(Note(page, "gfxrenderer"));
-            Assert.NotEqual("7", Shown(List(page, "ReadyOverrideCb")));
+            Assert.Contains("gfx.gpucull no\n", text);
+            Assert.True(services.Settings.AdvancedSettings);
+            Assert.Equal(StarterNG.Domain.Settings.SimulatorSettings.CurrentRevision, services.Settings.Revision);
+        });
+    }
+
+    [Fact]
+    public void The_layout_of_this_starter_is_moved_to_once_only()
+    {
+        WithPage(Standard + "starter.settings.revision 2\ngfxrenderer default\n", (page, _, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            Assert.Contains("gfxrenderer default\n", saved());
         });
     }
 }

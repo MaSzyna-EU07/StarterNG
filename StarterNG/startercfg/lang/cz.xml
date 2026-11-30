@@ -413,7 +413,7 @@
     <String key="LogMissingVehicleFiles">Zaznamenat chybějící soubory vozidel při exportu</String>
 
     <String key="Graphic">Grafika</String>
-    <String key="RenderEngine">Vykreslovací engine</String>
+    <String key="RenderEngine">Grafické API</String>
     <String key="ConfirmRenderingChange">Změna „{0}“ může způsobit, že se simulátor nespustí nebo bude obraz vypadat špatně. Změnit?</String>
     <String key="RenderEngineDesc">Plný je doporučený renderer simulátoru. Starý a Zjednodušený kreslí klasickým rendererem a nejsou doporučeny, pokud Plný funguje – jsou pro grafické karty, se kterými má Plný potíže.</String>
     <String key="GpuChoice">Grafická karta (Linux)</String>
@@ -428,7 +428,7 @@
 
     <String key="Resolution">Rozlišení</String>
     <String key="ResolutionOnMonitor">{0} (monitor)</String>
-    <String key="BufforResolution">Rozlišení bufferu</String>
+    <String key="BufforResolution">Měřítko vykreslování</String>
     <String key="MaxTexResolution">Maximální rozlišení textur</String>
     <String key="MaxTexCabResolution">Maximální rozlišení textur kabiny</String>
     <String key="TexFilteringQuality">Kvalita filtrování textur</String>
@@ -530,9 +530,9 @@
     <String key="AdvancedMode">Pokročilý režim</String>
     <String key="AdvancedModeMenu">Pokročilý režim…</String>
     <String key="AdvancedModeOff">Vypnout pokročilý režim</String>
-    <String key="AdvancedModeOffConfirm">Vypnutí pokročilého režimu vrátí výchozí hodnoty všech nastavení, která jsou dostupná jen v něm, a uloží nastavení z této stránky. Vypnout?</String>
+    <String key="AdvancedModeOffConfirm">Vypnutí pokročilého režimu vrátí vše z karty Vývojář na hodnoty spouštěče – Vulkan a všechny optimalizace zapnuté – a uloží nastavení této stránky. Kvalita grafiky zůstane taková, jak ji ukazuje karta Grafika. Vypnout?</String>
     <String key="AdvancedModeOn">Zapnout</String>
-    <String key="AdvancedModeWarning">Pokročilý režim zobrazí všechna nastavení simulátoru a starteru, i ta, po jejichž změně se simulátor nemusí spustit, může být nestabilní nebo vypadat špatně. Umožní také měnit obsazení souprav, soupravy AI a dekorace, takže scénář nemusí fungovat tak, jak ho autor zamýšlel.&#10;&#10;Tato nastavení měňte, jen když víte, co dělají. Potíže, které způsobí, nejsou chybami simulátoru: než chybu nahlásíte, vypněte pokročilý režim a obnovte výchozí nastavení.&#10;&#10;Přečtěte si to pozorně. Tlačítko pro zapnutí bude funkční za 20 sekund.</String>
+    <String key="AdvancedModeWarning">Pokročilý režim je určen vývojářům a testerům. Otevírá kartu Vývojář se všemi nastaveními simulátoru: rendererem (OpenGL místo Vulkanu), podrobnostmi obrazu, přepínači optimalizací, protokoly a diagnostikou. Po změně mnoha z nich se simulátor nemusí spustit, může běžet pomaleji či nestabilně nebo vypadat špatně. Umožňuje také měnit osádky souprav, soupravy AI a dekorace, takže scénář nemusí fungovat tak, jak jej autor zamýšlel.&#10;&#10;Potíže způsobené těmito nastaveními nejsou chybami simulátoru: než chybu nahlásíte, vypněte pokročilý režim, což vrátí vše z karty Vývojář na hodnoty spouštěče.&#10;&#10;Přečtěte si to pozorně. Tlačítko pro zapnutí bude funkční za 20 sekund.</String>
     <String key="CompressTextures">Komprimovat textury TGA</String>
     <String key="ScaleSpeculars">Škálovat odlesky (kompatibilita starých modelů)</String>
     <String key="ScaleSpecularsDesc">Zeslabuje lesk modelů dělaných pro starší renderery.</String>
@@ -755,7 +755,7 @@
     <String key="ShortcutCardMenu">Otevřít nabídku vozidla</String>
 
     <!-- Package author's tab - awaiting translation -->
-    <String key="AdvancedResources">Prostředky a kompatibilita</String>
+    <String key="AdvancedResources">Výkon</String>
     <String key="AdvancedLogTools">Protokol a nástroje</String>
     <String key="LogAndTools">Protokol událostí a nástroje</String>
     <String key="OpenLogTools">Otevřít protokol a nástroje…</String>
@@ -833,13 +833,11 @@
     <String key="Ini.gfx.reflections.range_vehicles">Dosah odrazů vozidel</String>
     <String key="Ini.gfx.textures.streaming">Načítat textury na pozadí</String>
     <String key="Ini.gfx.textures.releasedistance">Uvolňovat textury vzdálených vozidel</String>
-    <String key="Ini.skyenabled">Vykreslovat oblohu</String>
     <String key="Ini.rendercab">Vykreslovat kabinu</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Doba závěrky rozmazání pohybu</String>
     <String key="Ini.python.vsync">Vertikální synchronizace oken obrazovek</String>
     <String key="Ini.python.displaywindows">Obrazovky z kabiny v samostatných oknech</String>
     <String key="Ini.newaircouplers">Vzduchové hadice podle spojení vozidel</String>
-    <String key="Ini.smoothtraction">Vyhlazení trolejového vedení (klasický renderer)</String>
     <String key="Ini.sound.maxsources">Maximální počet zdrojů zvuku</String>
     <String key="Ini.sound.asyncload">Dekódovat zvuky na pozadí</String>
     <String key="Ini.loadtraction">Načítat trolejové vedení</String>
@@ -857,7 +855,6 @@
     <String key="IniChangesNone">Uložení v eu07.ini nic nezmění.</String>
     <String key="IniChangesKeyboard">Změněné klávesy se uloží do eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Kvalita grafiky</String>
-    <String key="PresetMinimal">Minimální</String>
     <String key="PresetLow">Nízká</String>
     <String key="PresetMedium">Střední</String>
     <String key="PresetHigh">Vysoká</String>
@@ -865,7 +862,7 @@
     <String key="MonitorRate">Monitor: {0} Hz</String>
     <String key="MonitorRateUse">Nastavit {0} FPS</String>
     <String key="FpsVSyncNote">S VSync nebude víc snímků, než má monitor Hz, takže stejný nebo vyšší limit nic nemění.</String>
-    <String key="GfxPresetDesc">Najetím na úroveň zobrazíte hodnoty.</String>
+    <String key="GfxPresetDesc">Úroveň nastaví všechny části níže najednou; každou pak lze změnit zvlášť.</String>
     <String key="TextureBaseDateHint">RRRR-MM-DD</String>
     <String key="LanguageStarterMissing">Starter nemá překlad: zůstane anglicky. Simulátor dostane tento jazyk.</String>
     <String key="ProfileNone">Žádné profily</String>
@@ -899,8 +896,6 @@
     <String key="Ini.heightbase">Násobitel dosahu</String>
     <String key="Ini.heightbase.Desc">Zkracuje nebo prodlužuje dohlednost scenérie. Cílové FPS ji přepíše.</String>
     <String key="PresetVeryHigh">Velmi vysoká</String>
-    <String key="PresetUltra">Ultra</String>
-    <String key="PresetUltraNote">Vše na maximum. Může to být moc i pro silnou kartu.</String>
     <String key="Ini.python.fpslimit">Limit snímků oken obrazovek</String>
     <String key="Ini.python.fpslimit.Desc">Funguje jen s obrazovkami v samostatných oknech; bez nich nic nemění.</String>
     <String key="ShadowLimitNone">Nejdelší</String>
@@ -926,7 +921,7 @@
     <String key="GfxColImage">Rozlišení a vyhlazování</String>
     <String key="GfxColLights">Osvětlení</String>
     <String key="GfxColPostFx">Postprocessing</String>
-    <String key="GfxColNature">Kouř</String>
+    <String key="GfxColNature">Kouř a srážky</String>
     <String key="AntiAliasing">Vyhlazování hran</String>
     <String key="SettingsFile">Soubor eu07.ini</String>
     <String key="ImportIni">Importovat…</String>
@@ -939,14 +934,50 @@
     <String key="ExportIniFailed">Soubor se nepodařilo zapsat:
 {0}</String>
     <String key="ExportIniDone">Exportováno do {0}</String>
-    <String key="REFull">Plný</String>
-    <String key="REOld">Starý (nedoporučeno, pokud Plný funguje)</String>
-    <String key="RESimp">Zjednodušený (nedoporučeno, pokud Plný funguje)</String>
-    <String key="RenderAngleVulkan">Použít renderer ANGLE Vulkan</String>
-    <String key="RenderVBO">Vykreslování VBO</String>
-    <String key="CabShadowsRange">Dosah zdrojů stínů v kabině</String>
-    <String key="UseGLES">Použít OpenGL ES</String>
-    <String key="UseGLESDesc">OpenGL ES místo OpenGL. Nefunguje s rendererem legacy.</String>
     <String key="GpuCard">{0}, {1} GB</String>
     <String key="GpuCardShared">{0}, sdílená paměť</String>
+    <String key="DeveloperTab">Vývojář</String>
+    <String key="DeveloperTabNote">Nastavení pro vývojáře a testery. Hráč tu má vše na hodnotách spouštěče, se kterými simulátor běží nejrychleji; vypnutí pokročilého režimu je vrátí.</String>
+    <String key="MouseSection">Myš</String>
+    <String key="RecordingSection">Záznam jízdy</String>
+    <String key="DevSimulation">Simulace</String>
+    <String key="GfxColQuality">Podrobnosti kvality</String>
+    <String key="GroupTextures">Textury</String>
+    <String key="GroupShadows">Stíny</String>
+    <String key="GroupReflections">Odrazy</String>
+    <String key="GroupLighting">Osvětlení a obloha</String>
+    <String key="GroupDrawRange">Dohled a tráva</String>
+    <String key="GroupParticles">Kouř, déšť a sníh</String>
+    <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
+    <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="REVulkan">Vulkan (doporučeno)</String>
+    <String key="REOpenGL">OpenGL 4.6</String>
+    <String key="IniSectionRenderer">Renderer</String>
+    <String key="IniSectionPerformance">Výkon</String>
+    <String key="SimulatorSection">Simulátor</String>
+    <String key="RayTracing">Ray tracing (odrazy)</String>
+    <String key="RayTracingOff">Vypnuto</String>
+    <String key="RealismSection">Realismus jízdy</String>
+    <String key="PhysicsPresets">Úroveň realismu</String>
+    <String key="PhysicsArcade">Arkádový</String>
+    <String key="PhysicsRealistic">Realistický</String>
+    <String key="BrakeKeysSection">Brzda z klávesnice</String>
+    <String key="Ini.couplerphysics">Spřáhla</String>
+    <String key="Ini.physics.derailment">Vykolejení</String>
+    <String key="Ini.physics.collisions">Srážky</String>
+    <String key="Ini.physics.trackbuckling">Vybočení koleje v horku</String>
+    <String key="Ini.deer">Zvěř u trati</String>
+    <String key="Choice.couplerphysics.no">Zjednodušená</String>
+    <String key="Choice.couplerphysics.yes">Fyzikální – vlak hráče</String>
+    <String key="Choice.couplerphysics.all">Fyzikální – všechny vlaky</String>
+    <String key="Choice.physics.derailment.off">Vypnuto</String>
+    <String key="Choice.physics.derailment.monitor">Klasické</String>
+    <String key="Choice.physics.derailment.new">Fyzikální</String>
+    <String key="Choice.physics.derailment.old">Klasické, bez protokolu</String>
+    <String key="Choice.physics.collisions.old">Klasické</String>
+    <String key="Choice.physics.collisions.new">Fyzikální</String>
+    <String key="Choice.physics.collisions.monitor">Klasické, fyzikální do protokolu</String>
+    <String key="Choice.physics.trackbuckling.off">Vypnuto</String>
+    <String key="Choice.physics.trackbuckling.scenery">Ze scenérie</String>
+    <String key="Choice.physics.trackbuckling.auto">I z horka</String>
 </Language>

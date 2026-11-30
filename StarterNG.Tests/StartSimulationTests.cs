@@ -152,12 +152,12 @@ public class StartSimulationTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(3)]
-    public void Any_renderer_is_left_for_the_simulator_to_take(int renderer)
+    [InlineData(StarterNG.Domain.Settings.GraphicsBackend.Vulkan)]
+    [InlineData(StarterNG.Domain.Settings.GraphicsBackend.OpenGL)]
+    public void Any_renderer_is_left_for_the_simulator_to_take(StarterNG.Domain.Settings.GraphicsBackend renderer)
     {
         var (start, launcher, installation) = Rig(files => files.WithExecutable(Build, "\u007fELF binary"));
-        installation.SettingsStore.Settings.RenderEngine = renderer;
+        installation.SettingsStore.Settings.Backend = renderer;
 
         Assert.Equal(SimulationStartOutcome.Started, start.Execute(freeFly: true, saveSettings: false).Outcome);
         Assert.NotNull(launcher.Executable);

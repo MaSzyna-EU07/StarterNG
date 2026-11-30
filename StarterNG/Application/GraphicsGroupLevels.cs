@@ -12,10 +12,7 @@ public sealed class GraphicsGroupLevels
 
     public GraphicsGroupLevels(SettingsStore store) => _store = store;
 
-    /// <summary>
-    /// The level each group is at in <paramref name="settings"/>, null where it is at none. At
-    /// Ultra the level under it fits too, as it leaves alone what only Ultra sets: the highest counts.
-    /// </summary>
+    /// <summary>The level each group is at in <paramref name="settings"/>, null where it is at none.</summary>
     public IReadOnlyDictionary<GraphicsGroup, GraphicsPreset?> LevelsOf(SimulatorSettings settings)
     {
         var now = _store.Render(settings);
@@ -24,18 +21,10 @@ public sealed class GraphicsGroupLevels
             (GraphicsPreset?)rendered.LastOrDefault(level => Same(group, level.Keys, now)).Level);
     }
 
-    /// <summary>
-    /// A copy of <paramref name="settings"/> with the group at <paramref name="level"/>. What only
-    /// an end of the scale sets goes back to the simulator's own on leaving that end.
-    /// </summary>
+    /// <summary>A copy of <paramref name="settings"/> with the group at <paramref name="level"/>.</summary>
     public SimulatorSettings Apply(GraphicsGroup group, GraphicsPreset level, SimulatorSettings settings)
     {
-        var current = LevelsOf(settings)[group];
         var source = settings.Copy();
-        if (level.Extras is null && current?.Extras is not null)
-            GraphicsExtras.None.ApplyTo(source);
-        if (level.Top is null && current?.Top is not null)
-            GraphicsTop.None.ApplyTo(source);
         level.ApplyTo(source);
         return _store.WithKeysOf(settings, source, group.Keys);
     }
