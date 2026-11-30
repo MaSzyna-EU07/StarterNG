@@ -193,8 +193,8 @@
                                 <ComboBoxItem Tag="0.3" Content="{Binding [OvercastLight], Source={x:Static starterNg:App.Loc}}" />
                                 <ComboBoxItem Tag="0.7" Content="{Binding [OvercastModerate], Source={x:Static starterNg:App.Loc}}" />
                                 <ComboBoxItem Tag="1" Content="{Binding [OvercastCloudy], Source={x:Static starterNg:App.Loc}}" />
-                                <ComboBoxItem Tag="1.1" Name="weatherPrecipitationLight" Content="{Binding [OvercastRainLight], Source={x:Static starterNg:App.Loc}}" />
-                                <ComboBoxItem Tag="1.5" Name="weatherPrecipitation" Content="{Binding [OvercastRain], Source={x:Static starterNg:App.Loc}}" />
+                                <ctl:PrecipitationItem Tag="1.1" Name="weatherPrecipitationLight" />
+                                <ctl:PrecipitationItem Tag="1.5" Name="weatherPrecipitation" Heavy="True" />
                             </ComboBox>
 
                             <Border Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="5"
