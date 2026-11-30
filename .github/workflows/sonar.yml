@@ -71,6 +71,8 @@ jobs:
 
       # sonar.qualitygate.wait=true blocks the end step until the server has
       # processed the report, so the job's result is the quality gate's.
+      # tools/ holds the developers' helper scripts, outside the app and its tests:
+      # analysed like the rest, but not counted for coverage.
       - name: Begin analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -84,6 +86,7 @@ jobs:
           /d:sonar.scm.revision="${{ github.event.pull_request.head.sha || github.sha }}"
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
           /d:sonar.cs.vstest.reportsPaths="TestResults/*.trx"
+          /d:sonar.coverage.exclusions="tools/**"
           /d:sonar.qualitygate.wait=true
 
       # A full, non-incremental build: the analyzers only see what is compiled.
