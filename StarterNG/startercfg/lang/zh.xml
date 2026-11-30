@@ -48,12 +48,13 @@
     <String key="SeasonWinter">冬</String>
     <String key="OvercastRandom">随机</String>
     <String key="OvercastClear">晴</String>
-    <String key="OvercastFair">晴好</String>
     <String key="OvercastLight">少云</String>
     <String key="OvercastModerate">多云</String>
-    <String key="OvercastHeavy">阴</String>
     <String key="OvercastCloudy">阴天</String>
-    <String key="OvercastStorm">雷暴</String>
+    <String key="OvercastRainLight">小雨</String>
+    <String key="OvercastRain">雨</String>
+    <String key="OvercastSnowLight">小雪</String>
+    <String key="OvercastSnow">雪</String>
     <String key="WeatherDateTime">日期和时间</String>
     <String key="WeatherConditions">天气状况</String>
     <String key="Consist">编组</String>

@@ -831,6 +831,7 @@ public partial class Scenarios : UserControl
         weatherTemp.ValueText = weatherTempLabel.Text;
         weatherFog.ValueText = weatherFogLabel.Text;
         weatherDayDate.Text = string.Format(LanguageCulture, App.Loc["DayOfYear"], SelectedDayOfYear());
+        ShowPrecipitationAs(SceneryWeather.Snows(weatherTemp.Value));
 
         weatherRestore.IsEnabled = _currentScenery?.Weather.Changed ?? false;
     }
@@ -859,6 +860,20 @@ public partial class Scenarios : UserControl
 
     /// <summary>Fog read-out in the language the user is reading the rest in.</summary>
     private static string FogScale2(int metres) => FogScale.Format(metres, LanguageCulture);
+
+    private bool? _precipitationIsSnow;
+
+    /// <summary>Above 1 the overcast rains or snows, as the temperature decides in the simulator.</summary>
+    private void ShowPrecipitationAs(bool snow)
+    {
+        if (_precipitationIsSnow == snow)
+            return;
+        _precipitationIsSnow = snow;
+        weatherPrecipitationLight[!ContentProperty] =
+            new Avalonia.Data.Binding(snow ? "[OvercastSnowLight]" : "[OvercastRainLight]") { Source = App.Loc };
+        weatherPrecipitation[!ContentProperty] =
+            new Avalonia.Data.Binding(snow ? "[OvercastSnow]" : "[OvercastRain]") { Source = App.Loc };
+    }
 
     private const string RandomTag = "random";
 

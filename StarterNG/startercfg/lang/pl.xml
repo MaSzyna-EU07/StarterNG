@@ -48,12 +48,13 @@
     <String key="SeasonWinter">Zima</String>
     <String key="OvercastRandom">Losowe</String>
     <String key="OvercastClear">Bezchmurnie</String>
-    <String key="OvercastFair">Pogodnie</String>
     <String key="OvercastLight">Lekkie zachmurzenie</String>
     <String key="OvercastModerate">Umiarkowane zachmurzenie</String>
-    <String key="OvercastHeavy">Duże zachmurzenie</String>
     <String key="OvercastCloudy">Pochmurno</String>
-    <String key="OvercastStorm">Burza</String>
+    <String key="OvercastRainLight">Lekki deszcz</String>
+    <String key="OvercastRain">Deszcz</String>
+    <String key="OvercastSnowLight">Lekki śnieg</String>
+    <String key="OvercastSnow">Śnieg</String>
     <String key="WeatherDateTime">Data i godzina</String>
     <String key="WeatherConditions">Warunki atmosferyczne</String>
     <String key="Consist">Zestawienie</String>
