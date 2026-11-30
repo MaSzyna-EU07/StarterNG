@@ -57,6 +57,9 @@ public partial class MainWindow : Window
         ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
 
         FitToScreen();
+        // Gamescope does not maximize a window: it would stretch the first size over the screen.
+        if (GamescopeWindows.Active)
+            GamescopeWindows.FillScreen(this);
         // Ahead of the layout a new size starts: changed during it, the bar keeps the old width.
         Resized += (_, e) => FitTopBar(e.ClientSize.Width);
         Opened += (_, _) => FitTopBar(ClientSize.Width);
@@ -432,7 +435,7 @@ public partial class MainWindow : Window
     private bool wantsMaximized()
     {
         // make sure the window fills the whole screen on gamescope sessions
-        if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
+        if (GamescopeWindows.Active)
             return true;
 
         // catch being launched via Steam Big Picture mode as well
