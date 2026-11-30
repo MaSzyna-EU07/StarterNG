@@ -230,6 +230,54 @@ public class ExecutableLocatorTests
         Assert.Equal(ExeProblem.None, installation.Executables.Validate(build));
     }
 
+    private static string Automatic(TestInstallation installation) =>
+        Path.GetFileName(installation.Executables.Resolve(new SimulatorSettings(), out _));
+
+    private static TestInstallation OnWindows(bool lacksAvx2, params string[] names)
+    {
+        var files = new InMemoryFileSystem();
+        foreach (string name in names)
+            files.WithFile(TestInstallation.At(name), PortableExecutable);
+        var installation = new TestInstallation(files, lacksAvx2: lacksAvx2);
+        installation.Environment.AsWindows();
+        return installation;
+    }
+
+    [Fact]
+    public void On_windows_the_simulators_own_starter_is_picked_ahead_of_the_simulator()
+    {
+        var installation = OnWindows(false, "eu07.exe", "eu07_starter.exe", "eu07_2026-11-15_abc.exe");
+
+        Assert.Equal("eu07_starter.exe", Automatic(installation));
+    }
+
+    [Fact]
+    public void A_simulator_picked_by_hand_stays_although_the_starter_is_there()
+    {
+        var installation = OnWindows(false, "eu07.exe", "eu07_starter.exe");
+        var settings = new SimulatorSettings { SelectExeAutomatically = false, ExecutablePath = "eu07.exe" };
+
+        Assert.Equal("eu07.exe", installation.Executables.Resolve(settings, out _));
+    }
+
+    [Fact]
+    public void Without_avx2_a_build_without_it_still_comes_before_the_starter()
+    {
+        var installation = OnWindows(true, "eu07.exe", "eu07_starter.exe", "eu07_noavx2.exe");
+
+        Assert.Equal("eu07_noavx2.exe", Automatic(installation));
+    }
+
+    [Fact]
+    public void Under_wine_the_simulator_is_started_without_its_windows_starter()
+    {
+        var installation = WithWine(new InMemoryFileSystem()
+            .WithFile(TestInstallation.At("eu07.exe"), PortableExecutable)
+            .WithFile(TestInstallation.At("eu07_starter.exe"), PortableExecutable));
+
+        Assert.Equal("eu07.exe", Automatic(installation));
+    }
+
     [Fact]
     public void Wine_is_never_looked_for_on_windows()
     {
