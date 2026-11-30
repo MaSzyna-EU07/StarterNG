@@ -30,14 +30,20 @@ public sealed class GraphicsCards
     private readonly IEnvironment _environment;
     private readonly LinuxGpus _gpus;
     private readonly Func<IReadOnlyList<string>> _nvidiaSmi;
+    private readonly Func<IReadOnlyList<DxgiAdapter>?> _dxgi;
+    private readonly Func<IReadOnlyList<GraphicsCard>> _registry;
 
     public GraphicsCards(IFileSystem files, IEnvironment environment, LinuxGpus gpus,
-                         Func<IReadOnlyList<string>>? nvidiaSmi = null)
+                         Func<IReadOnlyList<string>>? nvidiaSmi = null,
+                         Func<IReadOnlyList<DxgiAdapter>?>? dxgi = null,
+                         Func<IReadOnlyList<GraphicsCard>>? registry = null)
     {
         _files = files;
         _environment = environment;
         _gpus = gpus;
         _nvidiaSmi = nvidiaSmi ?? AskNvidiaSmi;
+        _dxgi = dxgi ?? AskDxgi;
+        _registry = registry ?? ReadRegistry;
     }
 
     /// <summary>Takes a while on Linux, where the PCI list is read: not for the UI thread.</summary>
@@ -46,15 +52,34 @@ public sealed class GraphicsCards
         IEnumerable<GraphicsCard> cards = Array.Empty<GraphicsCard>();
         if (_environment.IsLinux)
             cards = FromLinux();
-        else if (_environment.IsWindows && OperatingSystem.IsWindows())
-            cards = FromRegistry();
+        else if (_environment.IsWindows)
+            cards = FromWindows();
 
         // A program goes to the discrete card, on Windows by its own request.
         return cards.OrderBy(card => card.SharedMemory).ThenByDescending(card => card.MemoryBytes).ToList();
     }
 
+    /// <summary>
+    /// DXGI's list, the adapters the simulator's OpenGL runs on. The registry's list of
+    /// video devices only when DXGI cannot be asked or lists no card: there each driver
+    /// writes what it chooses, and some leave their card out (an RTX 3060 beside a Ryzen's
+    /// Radeon was missing from it).
+    /// </summary>
+    private IReadOnlyList<GraphicsCard> FromWindows()
+    {
+        var adapters = _dxgi();
+        var cards = adapters is null ? Array.Empty<GraphicsCard>() : DxgiAdapters.Cards(adapters);
+        return cards.Count > 0 ? cards : _registry();
+    }
+
+    private static IReadOnlyList<DxgiAdapter>? AskDxgi() =>
+        OperatingSystem.IsWindows() ? DxgiAdapters.Read() : null;
+
+    private static IReadOnlyList<GraphicsCard> ReadRegistry() =>
+        OperatingSystem.IsWindows() ? FromRegistry() : Array.Empty<GraphicsCard>();
+
     [SupportedOSPlatform("windows")]
-    private static IEnumerable<GraphicsCard> FromRegistry()
+    private static IReadOnlyList<GraphicsCard> FromRegistry()
     {
         try
         {
