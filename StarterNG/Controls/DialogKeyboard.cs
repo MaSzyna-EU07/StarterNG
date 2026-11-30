@@ -41,7 +41,9 @@ public static class DialogKeyboard
     // button or a window of its own that handles the key keep it.
     private static void OnEscape(Window window, KeyEventArgs e)
     {
-        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !GetEscapeCloses(window))
+        // Under gamescope a window has no other way out than Esc and the bar it is given there.
+        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None ||
+            !(GetEscapeCloses(window) || GamescopeWindows.Active))
             return;
 
         window.Close();
