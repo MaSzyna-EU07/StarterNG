@@ -67,4 +67,18 @@ public class SimulatorAftermathTests
 
         Assert.Equal(new[] { "opening" }, tail);
     }
+
+    [Fact]
+    public void The_simulator_ran_when_it_wrote_its_log_since_the_start()
+    {
+        var installation = new TestInstallation(new InMemoryFileSystem()
+            .WithFile(TestInstallation.At("log.txt"), "opening\r\n"));
+        var aftermath = new SimulatorAftermath(installation.Files, installation.Paths, installation.Log);
+        var written = installation.Files.LastWriteTimeUtc;
+
+        Assert.True(aftermath.SimulatorRanSince(written.AddMinutes(-1)));
+        Assert.False(aftermath.SimulatorRanSince(written.AddMinutes(10)));
+        Assert.False(new SimulatorAftermath(new InMemoryFileSystem(), installation.Paths, installation.Log)
+                         .SimulatorRanSince(written));
+    }
 }
