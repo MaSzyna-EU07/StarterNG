@@ -49,6 +49,9 @@ public sealed class VehicleCards
 
     public Dynamic? PressedCar { get; set; }
 
+    private bool CrewEditable =>
+        TrainsetDisplay.CrewEditableIn(_consist.EditingTrainset, AppServices.Current.Settings);
+
     public VehicleCards(Panel consistStack, VehicleCatalog db, Consist consist,
                               Cargo cargo, MiniTextures minis, Cursor hand,
                               Action redraw, Action refreshDetails, Action<Dynamic> selectInBrowser,
@@ -117,8 +120,8 @@ public sealed class VehicleCards
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 1, 0, 2)
         };
-        // Who sits in the cab - the player, the simulator, a passenger or nobody - is for the advanced mode.
-        if (AppServices.Current.Settings.AdvancedSettings)
+        // Who sits in the cab; in the standard mode not in the simulator's own consists.
+        if (CrewEditable)
             controls.Children.Add(DriverButton(item));
         controls.Children.Add(FlipButton(item));
 
@@ -695,7 +698,7 @@ public sealed class VehicleCards
             else if (_consist.CanJoin(item, index))
                 menu.AddItem(App.Loc["TipJoin"], () => _consist.Join(item));
 
-            if (AppServices.Current.Settings.AdvancedSettings)
+            if (CrewEditable)
             {
                 var crew = new MenuItem { Header = App.Loc["CrewLabel"] };
                 foreach (var (type, key) in CrewChoices.All)

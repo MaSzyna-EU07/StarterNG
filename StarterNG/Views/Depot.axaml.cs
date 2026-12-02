@@ -69,7 +69,7 @@ public partial class Depot : UserControl
         if (Design.IsDesignMode)
             return;
 
-        // The standard mode lists other consists and leaves the crew alone.
+        // The standard mode lists other consists and leaves the crew of the simulator's own alone.
         Settings.AdvancedModeChanged += () =>
         {
             PopulateSceneryConsists();

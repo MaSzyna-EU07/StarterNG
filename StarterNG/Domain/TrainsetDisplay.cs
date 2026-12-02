@@ -52,6 +52,14 @@ public static class TrainsetDisplay
     public static bool StartableIn(Trainset trainset, SimulatorSettings settings) =>
         settings.AdvancedSettings || (!IsAi(trainset) && !trainset.Decor);
 
+    /// <summary>
+    /// Whether the crew of the consist being edited may be changed: in the standard mode
+    /// only in one the player may start in - the simulator's own consists and the
+    /// decorations keep the crew the scenario gave them.
+    /// </summary>
+    public static bool CrewEditableIn(Trainset? trainset, SimulatorSettings settings) =>
+        trainset is null || StartableIn(trainset, settings);
+
     /// <summary>The consist's row in those lists: what it is made of, or the track of one with nothing on it.</summary>
     public static string ListLabel(Trainset trainset) =>
         CompositionText(trainset) ?? string.Format(App.Loc["EmptyTrainset"], trainset.Track ?? "");
