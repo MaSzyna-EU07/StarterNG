@@ -692,6 +692,8 @@ public partial class MainWindow : Window
 
             LoadingScreen.Prepare(trainset?.Logo, Path.GetFileNameWithoutExtension(scenery.Path));
 
+            if (!await OfferSafeModeAsync())
+                return;
             await FollowStartAsync(() => AppServices.Current.StartSimulation.Execute(freeFly, saveSettings));
         }
         finally
@@ -713,6 +715,8 @@ public partial class MainWindow : Window
                                    App.Loc["StartEditor"], MessageBoxButtons.YesNo))
             return;
 
+        if (!await OfferSafeModeAsync())
+            return;
         await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
     }
 
@@ -755,6 +759,42 @@ public partial class MainWindow : Window
         GC.WaitForPendingFinalizers();
 
         WatchSimulator(result.Process, result.ExecutablePath);
+    }
+
+    /// <summary>
+    /// After a start that never got to its first frame (the simulator's start marker left behind),
+    /// the safe mode for this start: the other renderer and low settings, at a second failure in a
+    /// row the least settings and the shaders made anew. False when the player goes back instead.
+    /// </summary>
+    private async Task<bool> OfferSafeModeAsync()
+    {
+        var guard = AppServices.Current.LaunchGuard;
+        if (guard.Offer() is not { } offer)
+            return true;
+
+        var plan = SafeModePlan.For(offer);
+        var message = new StringBuilder();
+        message.AppendLine(string.Format(App.Loc["SafeModeFailed"], offer.Failures, offer.Last.Phase))
+               .AppendLine()
+               .AppendLine(string.Format(App.Loc[plan.LeastSettings ? "SafeModeLeast" : "SafeModeLow"],
+                                         SafeMode.IsVulkan(plan.Renderer) ? "Vulkan" : "OpenGL"));
+        if (plan.RebuildShaderCache)
+            message.AppendLine(App.Loc["SafeModeShaders"]);
+        message.AppendLine().Append(App.Loc["SafeModeOwnSettings"]);
+        if (offer.Last.ShortId.Length > 0)
+            message.AppendLine().AppendLine().Append(string.Format(App.Loc["SafeModeCrashId"], offer.Last.ShortId));
+        if (offer.Level >= 3)
+            message.AppendLine().AppendLine().Append(App.Loc["SafeModeReport"]);
+
+        var choice = await MessageBox.Choose(this, message.ToString(), App.Loc["SafeModeTitle"],
+                                             App.Loc["SafeModeStart"], App.Loc["SafeModeNormal"]);
+        // back: the marker and the count stay, the same offer comes at the next start
+        if (choice is null)
+            return false;
+        guard.Consume(offer);
+        if (choice == true)
+            AppServices.Current.StartSimulation.SafeModeForNextStart = plan;
+        return true;
     }
 
     /// <summary>
@@ -830,6 +870,11 @@ public partial class MainWindow : Window
         message.AppendLine().Append(App.Loc["SimExitSeeLog"]);
 
         string? dump = AppServices.Current.Aftermath.CrashDumpsSince(startedUtc, executable).FirstOrDefault();
+        // the id the report of the crash carries, to give when telling of it (Discord, an issue)
+        if (dump is not null && SimulatorAftermath.CrashIdOf(AppServices.Current.Files, dump) is { } crashId)
+            message.AppendLine().AppendLine(string.Format(App.Loc["SimExitCrashId"], crashId));
+        if (AppServices.Current.LaunchGuard.LeftBehind() is not null)
+            message.AppendLine().AppendLine(App.Loc["SimExitSafeModeNext"]);
         if (dump is not null)
             message.AppendLine().AppendLine().AppendLine(string.Format(App.Loc["SimExitDump"], dump))
                    .Append(App.Loc["SimExitOpenDump"]);
