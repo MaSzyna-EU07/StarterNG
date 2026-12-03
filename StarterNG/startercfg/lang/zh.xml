@@ -326,6 +326,15 @@
     <String key="SafeModeReport">这又是一次失败的启动。请附上崩溃 ID 报告问题，这有助于找到原因。</String>
     <String key="SafeModeStart">以安全模式启动</String>
     <String key="SafeModeNormal">正常启动</String>
+    <String key="CrashReports">崩溃报告</String>
+    <String key="CrashReportsDesc">是否将崩溃报告发送给 MaSzyna 开发者。报告包含版本、显卡及其驱动、模拟器当时在做什么、日志末尾、一个小型崩溃转储（程序模块的名称但不含其文件夹、处理器寄存器，以及缩减到能显示崩溃位置的地址的堆栈）和本安装的一个随机编号。您的姓名、您的文件和计算机名称会被移除。与任何连接一样，服务器能看到您的 IP 地址。</String>
+    <String key="CrashReportsAsk">崩溃后询问</String>
+    <String key="CrashReportsAlways">总是发送</String>
+    <String key="CrashReportsNever">从不发送</String>
+    <String key="CrashSendTitle">发送崩溃报告？</String>
+    <String key="CrashSendQuestion">模拟器留下了一份崩溃报告：{0}。&#10;&#10;要发送给 MaSzyna 开发者吗？报告包含：&#10;- 模拟器和系统的版本、显卡及其驱动、模拟器当时在做什么以及日志末尾；&#10;- 一个小型崩溃转储：程序模块的名称但不含其文件夹、处理器寄存器，以及缩减到能显示崩溃位置的地址的堆栈；&#10;- 本安装的一个随机编号，用于区分同一台计算机的崩溃与其他计算机的崩溃，不包含关于您的任何信息（删除 starter/install-id.txt 后会生成新的编号）。&#10;您的姓名、您的文件和计算机名称会被移除。与任何连接一样，服务器能看到您的 IP 地址。无论如何，报告都会保留在 {1}。&#10;&#10;在设置（Starter）中可以选择总是或从不发送报告。</String>
+    <String key="CrashSendYes">发送</String>
+    <String key="CrashSendNo">不发送</String>
     <String key="TabInfo">信息</String>
     <String key="SettingsFileChangedTitle">设置</String>
     <String key="SettingsFileChanged">eu07.ini 在启动器之外被修改。要重新载入吗？</String>

@@ -525,6 +525,7 @@ public partial class Settings : UserControl, ISettingsCapture
         AutoExpandTreeCb.IsChecked = s.AutoExpandSceneryTree;
         UpdateAdvancedModeButton();
         ReadyOverrideCb.SelectedIndex = (int)s.ReadyOverride;
+        CrashReportsCb.SelectedIndex = (int)s.CrashReports;
 
         CompressTexCb.IsChecked = s.CompressTextures;
         ScaleSpecularsCb.IsChecked = s.ScaleSpeculars;
@@ -984,6 +985,7 @@ public partial class Settings : UserControl, ISettingsCapture
         s.AutoExpandSceneryTree = IsChecked(AutoExpandTreeCb);
         if (!ShowsFileValue(ReadyOverrideCb))
             s.ReadyOverride = (ConsistReadyOverride)Math.Clamp(ReadyOverrideCb.SelectedIndex, 0, 2);
+        s.CrashReports = (CrashReportConsent)Math.Clamp(CrashReportsCb.SelectedIndex, 0, 2);
 
         s.CompressTextures = IsChecked(CompressTexCb);
         s.ScaleSpeculars = IsChecked(ScaleSpecularsCb);
@@ -1632,6 +1634,9 @@ public partial class Settings : UserControl, ISettingsCapture
     {
         if (ReferenceEquals(row, GpuRow))
             return AppServices.Current.Environment.IsLinux;
+        // nowhere to send a report to: nothing to choose
+        if (ReferenceEquals(row, CrashReportsRow))
+            return AppServices.Current.HasCrashServer;
         if (ReferenceEquals(row, FeedbackPortRow))
             return FeedbackCb.SelectedIndex == 3;
         if (ReferenceEquals(row.FindLogicalAncestorOfType<SettingsSection>(), UartSettings))

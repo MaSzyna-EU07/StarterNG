@@ -178,6 +178,15 @@
                                             <ComboBoxItem Content="{Binding [ReadyOverrideReady], Source={x:Static starterNg:App.Loc}}" />
                                         </ComboBox>
                                     </ctl:SettingRow>
+                                    <ctl:SettingRow x:Name="CrashReportsRow" ConfigKey="starter.crashreports"
+                                                    Label="{Binding [CrashReports], Source={x:Static starterNg:App.Loc}}"
+                                                    Description="{Binding [CrashReportsDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <ComboBox x:Name="CrashReportsCb" Classes="Localized" SelectedIndex="0">
+                                            <ComboBoxItem Content="{Binding [CrashReportsAsk], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [CrashReportsAlways], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Content="{Binding [CrashReportsNever], Source={x:Static starterNg:App.Loc}}" />
+                                        </ComboBox>
+                                    </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
 

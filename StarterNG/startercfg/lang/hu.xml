@@ -326,6 +326,15 @@
     <String key="SafeModeReport">Ez újabb sikertelen indítás. Kérjük, jelentsd a hibát az összeomlás azonosítójával - segít megtalálni az okát.</String>
     <String key="SafeModeStart">Indítás csökkentett módban</String>
     <String key="SafeModeNormal">Normál indítás</String>
+    <String key="CrashReports">Összeomlási jelentések</String>
+    <String key="CrashReportsDesc">Az összeomlásról szóló jelentés eljut-e a MaSzyna fejlesztőihez. Tartalmazza a verziókat, a videokártyát és illesztőprogramját, hogy mit csinált a szimulátor, a napló végét, az összeomlás kis memóriaképét (a program moduljainak neve mappák nélkül, a processzor regiszterei és a veremtárak az összeomlás helyét mutató címekre szűkítve) és ennek a telepítésnek egy véletlen számát. A neved, a fájljaid és a számítógép neve kikerülnek belőle. A szerver látja az IP-címedet, mint minden kapcsolatnál.</String>
+    <String key="CrashReportsAsk">Kérdezzen összeomlás után</String>
+    <String key="CrashReportsAlways">Mindig küldje</String>
+    <String key="CrashReportsNever">Soha ne küldje</String>
+    <String key="CrashSendTitle">Elküldi az összeomlási jelentést?</String>
+    <String key="CrashSendQuestion">A szimulátor összeomlási jelentést hagyott: {0}.&#10;&#10;Elküldi a MaSzyna fejlesztőinek? Tartalmazza:&#10;- a szimulátor és a rendszer verzióját, a videokártyát és illesztőprogramját, hogy mit csinált a szimulátor, és a napló végét;&#10;- az összeomlás kis memóriaképét: a program moduljainak neve mappák nélkül, a processzor regiszterei és a veremtárak az összeomlás helyét mutató címekre szűkítve;&#10;- ennek a telepítésnek egy véletlen számát, amely megkülönbözteti egy számítógép összeomlásait a többiekétől, és semmit sem árul el rólad (a starter/install-id.txt törlése után új).&#10;A neved, a fájljaid és a számítógép neve kikerülnek belőle. A szerver látja az IP-címedet, mint minden kapcsolatnál. A jelentés mindenképp megmarad itt: {1}.&#10;&#10;A beállításokban (Starter) a jelentések küldése lehet mindig vagy soha.</String>
+    <String key="CrashSendYes">Küldés</String>
+    <String key="CrashSendNo">Ne küldje</String>
     <String key="TabInfo">Információ</String>
     <String key="SettingsFileChangedTitle">Beállítások</String>
     <String key="SettingsFileChanged">Az eu07.ini fájl a starteren kívül módosult. Újratölti?</String>

@@ -123,10 +123,13 @@ public partial class MainWindow : Window
             _openedUtc = DateTime.UtcNow;
             UpdateStartButton();
             FollowLastRun();
+            OfferCrashReportsWhenFree();
         };
         Activated += (_, _) =>
         {
             CheckExternalSettings();
+            // put off at the start (another window, the simulator running): now, if the way is free
+            OfferCrashReportsWhenFree();
             // Back from a build or a download: a new simulator is on the list already.
             if (SettingsView.IsVisible)
                 SettingsView.RefreshExecutables();
@@ -888,6 +891,7 @@ public partial class MainWindow : Window
                                           dump is null ? MessageBoxButtons.Ok : MessageBoxButtons.YesNo);
         if (open && dump is not null && Path.GetDirectoryName(Path.GetFullPath(dump)) is { } folder)
             AppServices.Current.Processes.OpenInShell(folder);
+        await OfferCrashReportAsync(dump);
     }
 
     // The window is activated again as the question closes, before the answer is in.
