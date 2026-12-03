@@ -345,7 +345,50 @@ public class StartSimulationTests
 
         start.Execute(freeFly: true, saveSettings: false);
 
-        Assert.Empty(launcher.Environment!);
+        // what the simulator gets is only the name of the starter watching it, nothing of a card
+        Assert.Equal(new[] { SafeMode.LauncherVariable }, launcher.Environment!.Keys);
+    }
+
+    [Fact]
+    public void The_simulator_is_told_the_starter_watches_it_only_while_it_does()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+
+        start.Execute(freeFly: true, saveSettings: false);
+        Assert.Equal(StartSimulation.LauncherName(), launcher.Environment![SafeMode.LauncherVariable]);
+        Assert.StartsWith("starterng/", StartSimulation.LauncherName());
+
+        // closed right after the launch, nobody would tell of a crash: the simulator does it itself
+        installation.SettingsStore.Settings.AutoCloseStarter = true;
+        start.Execute(freeFly: true, saveSettings: false);
+        Assert.False(launcher.Environment!.ContainsKey(SafeMode.LauncherVariable));
+    }
+
+    [Fact]
+    public void A_start_in_the_safe_mode_reads_its_settings_on_top_of_the_players_for_that_start_only()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        string players = installation.Files.FileExists(installation.Paths.FromRoot("eu07.ini"))
+            ? installation.Files.ReadAllText(installation.Paths.FromRoot("eu07.ini"))
+            : "";
+
+        start.SafeModeForNextStart = new SafeModePlan(SafeMode.Vulkan, LeastSettings: false, RebuildShaderCache: false);
+        start.Execute(freeFly: true, saveSettings: false);
+
+        int ini = launcher.Arguments!.ToList().IndexOf("-ini");
+        Assert.True(ini >= 0);
+        // the whole path: the simulator reads it whatever folder it was started in
+        Assert.Equal(Path.GetFullPath(start.SafeModeSettingsPath), launcher.Arguments![ini + 1]);
+        Assert.True(installation.Files.FileExists(start.SafeModeSettingsPath));
+        Assert.Equal("1", launcher.Environment![SafeMode.Variable]);
+        Assert.Equal(players, installation.Files.FileExists(installation.Paths.FromRoot("eu07.ini"))
+            ? installation.Files.ReadAllText(installation.Paths.FromRoot("eu07.ini"))
+            : "");
+
+        // the next start is the player's own again
+        start.Execute(freeFly: true, saveSettings: false);
+        Assert.DoesNotContain("-ini", launcher.Arguments!);
+        Assert.False(launcher.Environment!.ContainsKey(SafeMode.Variable));
     }
 
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
