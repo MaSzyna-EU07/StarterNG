@@ -185,6 +185,12 @@ public sealed class SimulatorSettings
     /// </summary>
     public string CrashServer = "";
 
+    /// <summary>
+    /// Where the project publishes its GPU policy (eu07.gpupolicy/1, signed); empty, none is fetched.
+    /// EU07_GPU_POLICY_URL in the environment takes its place.
+    /// </summary>
+    public string GpuPolicyUrl = "";
+
     public bool ShowAiVehicles;
     public bool DrivableOnly = true;
     public bool ShowArchivalSceneries = true;

@@ -81,6 +81,7 @@ public sealed class AppServices
         LaunchGuard = new LaunchGuard(files, paths, log, ProcessStarted);
         GuardedStart = new GuardedStart(LaunchGuard, StartSimulation);
         InstallId = new InstallId(files, paths, log);
+        GpuPolicy = new GpuPolicyStore(files, paths, clock, log, GpuPolicyStore.BuiltInKeys);
         CrashReports = new CrashReportOutbox(files, paths, clock, log, CrashReportScrubber.ForThisComputer(), InstallId.Get,
                                              StartSimulation.LauncherName());
         SaveTrainset = new SaveSceneryTrainset(files, log);
@@ -166,6 +167,18 @@ public sealed class AppServices
     public LaunchGuard LaunchGuard { get; }
 
     public InstallId InstallId { get; }
+
+    /// <summary>The GPU policy the starter keeps for the simulator (starter/gpupolicy.json).</summary>
+    public GpuPolicyStore GpuPolicy { get; }
+
+    /// <summary>The published GPU policy fetched, once a day at most, when an address is set and a key is trusted.</summary>
+    public void FetchGpuPolicyInBackground()
+    {
+        string? address = Environment.GetVariable("EU07_GPU_POLICY_URL") ?? Settings.GpuPolicyUrl;
+        if (!GpuPolicy.HasKeys || !Uri.TryCreate(address?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            return;
+        _ = System.Threading.Tasks.Task.Run(() => GpuPolicyFetch.RunAsync(GpuPolicy, Http.Value, uri, Log, System.Threading.CancellationToken.None));
+    }
 
     /// <summary>The crash reports on their way to the server, once the player says so.</summary>
     public CrashReportOutbox CrashReports { get; }

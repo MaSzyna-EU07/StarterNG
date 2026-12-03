@@ -199,6 +199,7 @@ public sealed class SettingsSerializer
             _ => CrashReportConsent.Ask
         };
         s.CrashServer = c.GetString("starter.crashserver", "").Trim();
+        s.GpuPolicyUrl = c.GetString("starter.gpupolicy.url", "").Trim();
         s.ReadyOverride = c.GetInt("starter.batterydefault", 0) switch
         {
             1 => ConsistReadyOverride.AlwaysCold,
@@ -384,6 +385,8 @@ public sealed class SettingsSerializer
         c.SetInt("starter.crashreports", (int)s.CrashReports);
         if (s.CrashServer.Length > 0)
             c.Set("starter.crashserver", s.CrashServer);
+        if (s.GpuPolicyUrl.Length > 0)
+            c.Set("starter.gpupolicy.url", s.GpuPolicyUrl);
         c.SetBool("starter.show.ai", s.ShowAiVehicles);
         c.SetBool("starter.drivableonly", s.DrivableOnly);
         c.SetBool("starter.show.archival", s.ShowArchivalSceneries);

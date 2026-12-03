@@ -316,6 +316,7 @@
     <String key="SimExitOpenDump">Open the folder with the dump? Attach it to the bug report.</String>
     <String key="SimExitCrashId">Crash ID: {0} - quote it when reporting the problem (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">The simulator did not get to its first frame. The starter will offer the safe mode at the next start.</String>
+    <String key="SimExitGpuUnsupported">Your graphics card or its driver is known to crash the simulator: {0}</String>
     <String key="SafeModeTitle">Safe mode</String>
     <String key="SafeModeFailed">The previous start did not get to its first frame (failed in a row: {0}, stage: {1}).</String>
     <String key="SafeModeLow">The safe mode starts the simulator with the {0} renderer and low graphics settings.</String>

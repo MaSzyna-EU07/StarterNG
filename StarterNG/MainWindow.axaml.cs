@@ -124,6 +124,7 @@ public partial class MainWindow : Window
             UpdateStartButton();
             FollowLastRun();
             OfferCrashReportsWhenFree();
+            AppServices.Current.FetchGpuPolicyInBackground();
         };
         Activated += (_, _) =>
         {
@@ -882,6 +883,10 @@ public partial class MainWindow : Window
             message.AppendLine().AppendLine(string.Format(App.Loc["SimExitCrashId"], crashId));
         if (AppServices.Current.LaunchGuard.LeftBehind() is not null)
             message.AppendLine().AppendLine(App.Loc["SimExitSafeModeNext"]);
+        // the card or its driver is one the project knows the simulator crashes on
+        if (dump is not null && SimulatorAftermath.UnsupportedRuleOf(AppServices.Current.Files, dump) is { } rule)
+            message.AppendLine().AppendLine(string.Format(App.Loc["SimExitGpuUnsupported"],
+                                                          AppServices.Current.GpuPolicy.NoteOf(rule) ?? rule));
         if (dump is not null)
             message.AppendLine().AppendLine().AppendLine(string.Format(App.Loc["SimExitDump"], dump))
                    .Append(App.Loc["SimExitOpenDump"]);

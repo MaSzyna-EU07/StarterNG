@@ -86,6 +86,33 @@ public sealed class SimulatorAftermath
     }
 
     /// <summary>
+    /// The rule of the GPU policy that marks the card of the crashed run as not supported, from crash.json beside the
+    /// dump (gpu.unsupported); null when there is none.
+    /// </summary>
+    public static string? UnsupportedRuleOf(IFileSystem files, string dump) =>
+        ReportField(files, dump, root => root.TryGetProperty("gpu", out var gpu) && gpu.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                                         gpu.TryGetProperty("unsupported", out var rule) && rule.ValueKind == System.Text.Json.JsonValueKind.String
+                                             ? rule.GetString()
+                                             : null);
+
+    private static string? ReportField(IFileSystem files, string dump, Func<System.Text.Json.JsonElement, string?> read)
+    {
+        try
+        {
+            string? folder = Path.GetDirectoryName(dump);
+            string json = folder is null ? "" : Path.Combine(folder, "crash.json");
+            if (json.Length == 0 || !files.FileExists(json))
+                return null;
+            using var document = System.Text.Json.JsonDocument.Parse(files.ReadAllText(json));
+            return document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object ? read(document.RootElement) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// The id of the crash report a dump belongs to (MSZ-XXXXX-XXXXX), from the crash.json the
     /// simulator writes beside it; null for a dump without one.
     /// </summary>

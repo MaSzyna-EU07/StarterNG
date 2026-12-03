@@ -316,6 +316,7 @@
     <String key="SimExitOpenDump">Otworzyć folder ze zrzutem? Dołącz go do zgłoszenia błędu.</String>
     <String key="SimExitCrashId">ID crasha: {0} - podaj je, zgłaszając błąd (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">Symulator nie doszedł do pierwszej klatki. Przy następnym uruchomieniu starter zaproponuje tryb awaryjny.</String>
+    <String key="SimExitGpuUnsupported">Twoja karta graficzna lub jej sterownik znane są z wywracania symulatora: {0}</String>
     <String key="SafeModeTitle">Tryb awaryjny</String>
     <String key="SafeModeFailed">Poprzednie uruchomienie nie doszło do pierwszej klatki (nieudane z rzędu: {0}, etap: {1}).</String>
     <String key="SafeModeLow">Tryb awaryjny uruchomi symulator z rendererem {0} i niskimi ustawieniami grafiki.</String>
