@@ -697,9 +697,8 @@
     <String key="StartFreeFly">Indítás jármű nélkül</String>
     <String key="StartEditorShort">Pályaszerkesztő</String>
     <String key="StartEditorWizard">Új színtér létrehozása</String>
-    <String key="StartEditorWizardTip">Új színtér varázsló a szimulátor szerkesztőjében. A szerkesztő csak egyes verziókban van meg.</String>
+    <String key="StartEditorWizardTip">Új színtér varázsló a szimulátor szerkesztőjében.</String>
     <String key="StartEditor">Pályaszerkesztő indítása</String>
-    <String key="StartEditorWarning">A pályaszerkesztő (eu07 -edit) csak a szimulátor egyes verzióiban érhető el. Ha a kiválasztott szimulátor nem támogatja, a szerkesztő nem nyílik meg. Közvetlenül a(z) {0} fájlon dolgozik, nem a starter másolatán, így a mentett változások a pályába kerülnek. Elindítod?</String>
     <String key="DebugLogVisible">Szimuláció menetének megjelenítése</String>
     <String key="PyScreenPriority">Kiegészítő képernyők frissítési gyakorisága</String>
     <String key="PyPriorityNormal">Normál</String>
