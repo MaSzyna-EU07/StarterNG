@@ -719,7 +719,6 @@
     <String key="StartEditorWizard">创建新线路</String>
     <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。</String>
     <String key="StartEditor">打开线路编辑器</String>
-    <String key="StartEditorWarning">编辑器直接在 {0} 上工作，而不是启动器的副本，因此保存的内容会写入线路。要启动吗？</String>
     <String key="DebugLogVisible">在控制台显示日志</String>
     <String key="PyScreenPriority">额外的屏幕刷新延迟</String>
     <String key="PyScreenPriorityDesc">Python 驾驶室屏幕两次更新之间的最小时间（毫秒）。数值越大更新越少。</String>

@@ -725,7 +725,6 @@
     <String key="StartEditorWizard">Create a new scenery</String>
     <String key="StartEditorWizardTip">The new scenery wizard in the simulator's editor.</String>
     <String key="StartEditor">Open the scenery editor</String>
-    <String key="StartEditorWarning">The editor works on {0} itself, not on the starter's copy, so what you save goes into the scenery. Start it?</String>
     <String key="DebugLogVisible">Log in console</String>
     <String key="PyScreenPriority">Extra screens refresh</String>
     <String key="PyScreenPriorityDesc">How often cab screens refresh. Less often means more FPS.</String>

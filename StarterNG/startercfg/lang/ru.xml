@@ -699,7 +699,6 @@
     <String key="StartEditorWizard">Создать новый сценарий</String>
     <String key="StartEditorWizardTip">Мастер нового сценария в редакторе симулятора.</String>
     <String key="StartEditor">Запустить редактор сценария</String>
-    <String key="StartEditorWarning">Редактор работает с самим файлом {0}, а не с копией стартера, поэтому сохранённые изменения попадут в сценарий. Запустить?</String>
     <String key="DebugLogVisible">Показывать ход симуляции</String>
     <String key="PyScreenPriority">Частота обновления дополнительных экранов</String>
     <String key="PyPriorityNormal">Стандартная</String>
