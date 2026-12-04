@@ -1286,6 +1286,34 @@ public class SettingsStoreTests
         Assert.Equal(60, store.Settings.FieldOfView);
     }
 
+    // Leaving the advanced mode puts the developer tab's sound options back; the device and the effects
+    // of the standard mode stay as the player chose them.
+    [Fact]
+    public void The_developer_tabs_sound_options_go_back_to_the_librarys_own_alone()
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni,
+            "sound.openal.renderer \"Speakers (USB)\"\nsound.outputmode headphones\nsound.hrtf on\n" +
+            "sound.hrtf.profile \"Built-In HRTF\"\nsound.resampler bsinc24\nsound.limiter off\nsound.frequency 48000\n" +
+            "sound.doppler 0.5\nsound.efx.lowpass yes\n"));
+        var store = installation.SettingsStore;
+        store.Load();
+
+        var reset = store.WithDefaults(store.Settings, new[]
+        {
+            "sound.hrtf", "sound.hrtf.profile", "sound.resampler", "sound.limiter", "sound.frequency"
+        });
+
+        Assert.Equal("auto", reset.AudioHrtf);
+        Assert.Equal("", reset.AudioHrtfProfile);
+        Assert.Equal("", reset.AudioResampler);
+        Assert.Equal("auto", reset.AudioLimiter);
+        Assert.Equal(0, reset.AudioFrequency);
+        Assert.Equal("Speakers (USB)", reset.AudioDevice);
+        Assert.Equal("headphones", reset.AudioOutputMode);
+        Assert.Equal(0.5, reset.AudioDoppler);
+        Assert.True(reset.AudioLowpass);
+    }
+
     // The render scale put back is the whole window, whichever way the file had it.
     [Theory]
     [InlineData("width 1920\nheight 1080\ngfx.buffer.percent 0.5\n")]
