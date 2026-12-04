@@ -174,6 +174,50 @@ public class ConfigFileTests
         Assert.Equal(new[] { "// width 800", "endconfig", "// width 1920", "// height 600", "" }, Lines(config));
     }
 
+    private static readonly string[] Repeatable = { "network.server", "python.viewport" };
+
+    [Fact]
+    public void A_key_set_twice_keeps_only_the_line_the_simulator_reads()
+    {
+        var config = ConfigFile.Parse("width 800\nheight 600\nWIDTH 1024\t// mine\nwidth 1920\nfullscreen yes\n");
+
+        var removed = config.RemoveDuplicates(Repeatable);
+
+        Assert.Equal(new[] { "height 600", "width 1920", "fullscreen yes", "" }, Lines(config));
+        Assert.Equal("1920", config.GetRaw("width"));
+        Assert.Equal(new[] { "width", "WIDTH" }, removed);
+    }
+
+    [Fact]
+    public void Keys_the_simulator_takes_many_of_stay_every_one()
+    {
+        const string text = "network.server zmq tcp://a\nnetwork.server zmq tcp://b\npython.viewport a\npython.viewport b\n";
+        var config = ConfigFile.Parse(text);
+
+        Assert.Empty(config.RemoveDuplicates(Repeatable));
+        Assert.Equal(ConfigFile.Parse(text).ToText(), config.ToText());
+    }
+
+    [Fact]
+    public void Past_endconfig_and_in_comments_nothing_is_removed()
+    {
+        const string text = "width 800\nendconfig\nwidth 1920\nheight 1\nheight 2\n";
+        var config = ConfigFile.Parse("// width 640\n/* width 700\nwidth 720 */\n" + text);
+
+        Assert.Empty(config.RemoveDuplicates(Repeatable));
+        Assert.Equal("800", config.GetRaw("width"));
+    }
+
+    [Fact]
+    public void A_line_of_numbers_carrying_on_a_value_is_no_key_of_its_own()
+    {
+        const string text = "uarttune\n0 0 0\n0 0 0\nwidth 800\n";
+        var config = ConfigFile.Parse(text);
+
+        Assert.Empty(config.RemoveDuplicates(Repeatable));
+        Assert.Equal(ConfigFile.Parse(text).ToText(), config.ToText());
+    }
+
     [Fact]
     public void Without_endconfig_a_new_key_goes_at_the_end_as_it_did()
     {

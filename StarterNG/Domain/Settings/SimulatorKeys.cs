@@ -5,13 +5,14 @@ using System.Linq;
 
 namespace StarterNG.Domain.Settings;
 
-public enum SimulatorKeyKind { Toggle, Number, Text }
+public enum SimulatorKeyKind { Toggle, Number, Text, Choice }
 
 /// <summary>
 /// An eu07.ini key the simulator reads that needs no logic of the starter's own:
-/// a switch, a number or a word, shown as one row of the settings. The default
-/// is the simulator's own, from Globals.h, used while the file does not carry
-/// the key.
+/// a switch, a number, a word or one of a few words, shown as one row of the settings.
+/// The default is the simulator's own, from Globals.h, used while the file does not
+/// carry the key - but for a key the starter <see cref="Writes"/>, where it is the
+/// starter's own: the faster choice the simulator does not make by itself.
 /// </summary>
 public sealed record SimulatorKey(
     string Key,
@@ -24,7 +25,9 @@ public sealed record SimulatorKey(
     double Step = 1,
     string Unit = "",
     bool ZeroIsOff = false,
-    int Repeat = 1)
+    int Repeat = 1,
+    bool Writes = false,
+    IReadOnlyList<string>? Choices = null)
 {
     /// <summary>The label's translation key; the explanation's adds "Desc".</summary>
     public string LabelKey => "Ini." + Key;
@@ -35,6 +38,42 @@ public sealed record SimulatorKey(
         FirstToken(raw).ToLowerInvariant() is "yes" or "true" or "1" or "tak";
 
     public static string FormatToggle(bool value) => value ? "yes" : "no";
+
+    /// <summary>The words of a level the simulator takes for 0 to 3 as well.</summary>
+    public static readonly IReadOnlyList<string> Levels = new[] { "no", "low", "medium", "high" };
+
+    /// <summary>
+    /// Where <paramref name="raw"/> stands among the <see cref="Choices"/>: its word, or the number the simulator
+    /// takes for a level (gfx.ssr 2 is medium); -1 for one it is not.
+    /// </summary>
+    public int ChoiceIndex(string raw)
+    {
+        if (Choices is null)
+            return -1;
+        string word = FirstToken(raw);
+        for (int i = 0; i < Choices.Count; i++)
+            if (string.Equals(Choices[i], word, StringComparison.OrdinalIgnoreCase))
+                return i;
+        // The other words the simulator takes for one of them (couplerphysics true, physics.derailment no).
+        string? alias = word.ToLowerInvariant() switch
+        {
+            "true" or "1" => "yes",
+            "no" => "off",
+            _ => null
+        };
+        if (alias is not null)
+            for (int i = 0; i < Choices.Count; i++)
+                if (string.Equals(Choices[i], alias, StringComparison.Ordinal))
+                    return i;
+        if (ReferenceEquals(Choices, Levels) &&
+            int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out int level) &&
+            level >= 0 && level < Choices.Count)
+            return level;
+        return -1;
+    }
+
+    /// <summary>The label's translation key of the word <paramref name="choice"/>.</summary>
+    public static string ChoiceLabelKey(string choice) => "Choice." + choice;
 
     /// <summary>The key's value in <paramref name="s"/>, in the file's words: what is set, or else the default.</summary>
     public string RawIn(SimulatorSettings s) => s.Extra.TryGetValue(Key, out string? raw) ? raw : Default;
@@ -63,14 +102,29 @@ public sealed record SimulatorKey(
 
 public static class SimulatorKeys
 {
+    /// <summary>
+    /// The keys a player sees in the standard mode. The rest are the developer tab's, which only the advanced
+    /// mode shows: a player in the standard mode has them at their defaults, the fast choice.
+    /// </summary>
+    public static readonly IReadOnlySet<string> Standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "ui.scale",
+        "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
+    };
+
     public const string General = "general";
     public const string Graphics = "graphics";
     public const string Sound = "sound";
     public const string Physics = "physics";
     public const string Advanced = "advanced";
 
-    private static SimulatorKey Toggle(string key, bool value, string category, string section) =>
-        new(key, SimulatorKeyKind.Toggle, SimulatorKey.FormatToggle(value), category, section);
+    public const string RendererSection = "IniSectionRenderer";
+    public const string QualitySection = "IniSectionQuality";
+    public const string PerformanceSection = "IniSectionPerformance";
+    public const string LogsSection = "IniSectionLogs";
+
+    private static SimulatorKey Toggle(string key, bool value, string category, string section, bool writes = false) =>
+        new(key, SimulatorKeyKind.Toggle, SimulatorKey.FormatToggle(value), category, section, Writes: writes);
 
     private static SimulatorKey Number(string key, double value, string category, string section,
                                        double min, double max, double step, string unit = "",
@@ -81,48 +135,112 @@ public static class SimulatorKeys
     private static SimulatorKey Text(string key, string category, string section) =>
         new(key, SimulatorKeyKind.Text, string.Empty, category, section);
 
+    private static SimulatorKey Choice(string key, string value, string section, IReadOnlyList<string>? choices = null,
+                                       string category = Advanced) =>
+        new(key, SimulatorKeyKind.Choice, value, category, section, Choices: choices ?? SimulatorKey.Levels);
+
+    public const string RealismSection = "RealismSection";
+
     public static SimulatorKey Named(string key) => All.First(k => k.Key == key);
 
     public static IReadOnlyList<SimulatorKey> All { get; } = new[]
     {
         Number("ui.scale", 1, General, "IniSectionInterface", 0.5, 3, 0.05, "×"),
-        Number("ui.fontsize", 13, General, "IniSectionInterface", 8, 32, 1, " px"),
-        Number("ui.bg.opacity", 0.94, General, "IniSectionInterface", 0.1, 1, 0.05),
-        Toggle("gui.defaultwindows", true, General, "IniSectionInterface"),
-        Toggle("gui.trainingdefault", false, General, "IniSectionInterface"),
-        Toggle("gui.showtranscripts", true, General, "IniSectionInterface"),
-        Toggle("loadinglog", false, General, "IniSectionInterface"),
-        Toggle("captureonstart", true, General, "IniSectionInterface"),
-        Toggle("mousecontrol", true, General, "IniSectionInterface"),
-        Text("fullscreenmonitor", General, "IniSectionInterface"),
-        Text("screenshotsdir", General, "IniSectionInterface"),
+        Number("ui.fontsize", 13, Advanced, "IniSectionInterface", 8, 32, 1, " px"),
+        Number("ui.bg.opacity", 0.94, Advanced, "IniSectionInterface", 0.1, 1, 0.05),
+        Toggle("gui.defaultwindows", true, Advanced, "IniSectionInterface"),
+        Toggle("gui.trainingdefault", false, Advanced, "IniSectionInterface"),
+        Toggle("gui.showtranscripts", true, Advanced, "IniSectionInterface"),
+        Toggle("captureonstart", true, Advanced, "IniSectionInterface"),
+        Toggle("mousecontrol", true, Advanced, "IniSectionInterface"),
+        Text("screenshotsdir", Advanced, "IniSectionInterface"),
 
-        Number("basedrawrange", 2500, Graphics, "IniSectionRanges", 500, 10000, 250, " m"),
-        Number("heightbase", 1, Graphics, "IniSectionRanges", 0.5, 3, 0.05, "×"),
-        Number("targetfps", 0, Graphics, "IniSectionRanges", 0, 240, 5, " FPS", zeroIsOff: true),
-        Number("sleeperdistance", 250, Graphics, "IniSectionRanges", 0, 5000, 50, " m", zeroIsOff: true),
-        Number("gfx.reflections.range_instances", 750, Graphics, "IniSectionRanges", 0, 3000, 50, " m"),
-        Number("gfx.reflections.range_vehicles", 250, Graphics, "IniSectionRanges", 0, 2000, 50, " m"),
-        Toggle("gfx.textures.streaming", false, Graphics, "IniSectionRanges"),
-        Number("gfx.textures.releasedistance", 0, Graphics, "IniSectionRanges", 0, 10, 0.5, "×", zeroIsOff: true),
-        Toggle("skyenabled", true, Graphics, "IniSectionRanges"),
-        Toggle("rendercab", true, Graphics, "IniSectionRanges"),
-        Number("gfx.postfx.motionblur.shutter", 0.01, Graphics, "IniSectionRanges", 0.001, 0.1, 0.001, " s"),
-        Number("python.fpslimit", 100, Graphics, "IniSectionRanges", 5, 200, 5, " FPS"),
-        Toggle("python.vsync", true, Graphics, "IniSectionRanges"),
-        Toggle("python.displaywindows", false, Graphics, "IniSectionRanges"),
-        Toggle("newaircouplers", true, Graphics, "IniSectionRanges"),
-        Toggle("smoothtraction", true, Graphics, "IniSectionRanges"),
+        // The renderer: what only Vulkan reads, and the shaders of either.
+        Text("gfx.vulkan.device", Advanced, RendererSection),
+        Toggle("gfx.vulkan.renderthread", true, Advanced, RendererSection),
+        Number("gfx.threads", 0, Advanced, RendererSection, 0, 64, 1, zeroIsOff: true),
+        Toggle("gfx.vulkan.asyncresources", true, Advanced, RendererSection),
+        Toggle("gfx.vulkan.parallelpasses", true, Advanced, RendererSection),
+        Toggle("gfx.vulkan.parallelmodels", true, Advanced, RendererSection),
+        Toggle("gfx.vulkan.asynccompute", false, Advanced, RendererSection),
+        Number("gfx.vulkan.framesinflight", 2, Advanced, RendererSection, 2, 3, 1),
+        Toggle("gfx.shaders.binaries", true, Advanced, RendererSection),
 
-        Number("sound.maxsources", 30, Sound, "IniSectionAudio", 8, 256, 8),
-        Toggle("sound.asyncload", false, Sound, "IniSectionAudio"),
+        // The parts of the picture of the OpenGL 4.6 and Vulkan renderers the levels set, one by one.
+        Choice("gfx.lights.shadows", "medium", QualitySection),
+        Choice("gfx.contactshadows", "no", QualitySection),
+        Toggle("gfx.shadow.sdsm", false, Advanced, QualitySection),
+        Choice("gfx.ssr", "medium", QualitySection),
+        Toggle("gfx.raytracing", false, Advanced, QualitySection),
+        Number("gfx.raytracing.range", 500, Advanced, QualitySection, 10, 5000, 10, " m"),
+        Choice("gfx.cabprobe", "medium", QualitySection),
+        Toggle("gfx.water.realistic", false, Advanced, QualitySection),
+        Choice("gfx.postfx.ao", "gtao", QualitySection, new[] { "no", "ssao", "gtao" }),
+        Choice("gfx.fog.quality", "medium", QualitySection, new[] { "low", "medium", "high", "ultra" }),
+        Choice("gfx.clouds", "medium", QualitySection, new[] { "no", "low", "medium", "high", "ultra" }),
+        Toggle("gfx.postfx.bloom", true, Advanced, QualitySection),
+        Toggle("gfx.grass", true, Advanced, QualitySection),
+        Number("gfx.grass.distance", 60, Advanced, QualitySection, 5, 500, 5, " m"),
+        Number("gfx.grass.fadedistance", 70, Advanced, QualitySection, 5, 600, 5, " m"),
+        Number("gfx.grass.density", 1, Advanced, QualitySection, 0, 4, 0.25, "×"),
+        Number("gfx.precipitation.particles", 65536, Advanced, QualitySection, 0, 262144, 4096),
+        Choice("gfx.dlss.preset", "default", QualitySection, new[] { "default", "j", "k", "l", "m" }),
+        Choice("gfx.framegeneration", "off", QualitySection, new[] { "off", "x2", "x3", "x4" }),
+        Choice("gfx.reflex", "off", QualitySection, new[] { "off", "on", "boost" }),
 
-        Toggle("loadtraction", true, Physics, "IniSectionPhysics"),
-        Toggle("rollfix", true, Physics, "IniSectionPhysics"),
-        Number("shakefactor", 1, Physics, "IniSectionPhysics", 0, 3, 0.1, "×", repeat: 3),
-        Toggle("map.manualswitchcontrol", false, Physics, "IniSectionPhysics"),
-        Number("map.highlightdistance", 3000, Physics, "IniSectionPhysics", 0, 10000, 250, " m", zeroIsOff: true),
+        Number("basedrawrange", 2500, Advanced, "IniSectionRanges", 500, 10000, 250, " m"),
+        Number("heightbase", 1, Advanced, "IniSectionRanges", 0.5, 3, 0.05, "×"),
+        Number("targetfps", 0, Advanced, "IniSectionRanges", 0, 240, 5, " FPS", zeroIsOff: true),
+        Number("sleeperdistance", 250, Advanced, "IniSectionRanges", 0, 1000, 50, " m", zeroIsOff: true),
+        Number("gfx.reflections.range_instances", 750, Advanced, "IniSectionRanges", 0, 3000, 50, " m"),
+        Number("gfx.reflections.range_vehicles", 250, Advanced, "IniSectionRanges", 0, 2000, 50, " m"),
+        Toggle("rendercab", true, Advanced, "IniSectionRanges"),
+        Number("gfx.postfx.motionblur.shutter", 0.01, Advanced, "IniSectionRanges", 0.001, 0.1, 0.001, " s"),
+        Number("python.fpslimit", 100, Advanced, "IniSectionRanges", 5, 200, 5, " FPS"),
+        Toggle("python.vsync", true, Advanced, "IniSectionRanges"),
+        Toggle("python.displaywindows", false, Advanced, "IniSectionRanges"),
+        Toggle("newaircouplers", true, Advanced, "IniSectionRanges"),
 
-        Toggle("showsystemconsole", false, Advanced, "IniSectionConsole"),
+        // What makes the simulator faster at no cost to the picture. Where the simulator's own default is the
+        // slower one, the starter writes its own: the standard mode keeps them all on.
+        Toggle("gfx.gpucull", true, Advanced, PerformanceSection, writes: true),
+        Toggle("gfx.gpucull.occlusion", true, Advanced, PerformanceSection),
+        Toggle("gfx.depthprepass", true, Advanced, PerformanceSection),
+        Toggle("gfx.textures.streaming", true, Advanced, PerformanceSection, writes: true),
+        Number("gfx.textures.releasedistance", 0, Advanced, PerformanceSection, 0, 10, 0.5, "×", zeroIsOff: true),
+        Toggle("sound.asyncload", true, Advanced, PerformanceSection, writes: true),
+        Toggle("physics.sleepheld", true, Advanced, PerformanceSection, writes: true),
+        Toggle("physics.roadlod", true, Advanced, PerformanceSection, writes: true),
+        Toggle("performance.multithreading", true, Advanced, PerformanceSection),
+        Toggle("file.binary.terrain", true, Advanced, PerformanceSection),
+        Toggle("gfx.smoke.gpu", true, Advanced, PerformanceSection),
+        Toggle("gfx.weather.occlusion", true, Advanced, PerformanceSection),
+        Toggle("gfx.clouds.interleave", true, Advanced, PerformanceSection),
+        Toggle("screens.gpupost", true, Advanced, PerformanceSection),
+        Number("screens.cabframes", 4, Advanced, PerformanceSection, 1, 60, 1),
+        Number("screens.externalframes", 30, Advanced, PerformanceSection, 1, 120, 1),
+
+        Number("sound.maxsources", 30, Advanced, "IniSectionAudio", 8, 256, 8),
+
+        // How true to life the driving is: the physics/ models of utilities/Globals.cpp, from the legacy ones on.
+        Choice("couplerphysics", "no", RealismSection, new[] { "no", "yes", "all" }, Physics),
+        Choice("physics.derailment", "monitor", RealismSection, new[] { "off", "monitor", "new", "old" }, Physics),
+        Choice("physics.collisions", "new", RealismSection, new[] { "old", "new", "monitor" }, Physics),
+        Choice("physics.trackbuckling", "scenery", RealismSection, new[] { "off", "scenery", "auto" }, Physics),
+        Toggle("deer", false, Physics, RealismSection),
+        Toggle("physics.derailment.trustlimits", true, Advanced, "IniSectionPhysics"),
+        Toggle("controlcoupling.enginecheck", true, Advanced, "IniSectionPhysics"),
+        Toggle("ai.brakesetting.cw1", true, Advanced, "IniSectionPhysics"),
+        Toggle("loadtraction", true, Advanced, "IniSectionPhysics"),
+        Toggle("rollfix", true, Advanced, "IniSectionPhysics"),
+        Number("shakefactor", 1, Advanced, "IniSectionPhysics", 0, 3, 0.1, "×", repeat: 3),
+        Toggle("map.manualswitchcontrol", false, Advanced, "IniSectionPhysics"),
+        Number("map.highlightdistance", 3000, Advanced, "IniSectionPhysics", 0, 10000, 250, " m", zeroIsOff: true),
+
+        Toggle("loadinglog", false, Advanced, LogsSection),
+        Toggle("showsystemconsole", false, Advanced, LogsSection),
+        Number("debug.perflog", 0, Advanced, LogsSection, 0, 60, 1, " s", zeroIsOff: true),
+        Toggle("crashdump.full", false, Advanced, LogsSection),
+        Toggle("physics.trackcheck", false, Advanced, LogsSection),
     };
 }

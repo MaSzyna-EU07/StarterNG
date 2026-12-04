@@ -58,6 +58,34 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void A_key_set_twice_in_the_players_ini_is_left_once_on_the_first_start()
+    {
+        var installation = WithHome(new InMemoryFileSystem()
+            .WithFile(UserIni, "width 800\nheight 1080\nnetwork.server zmq a\nnetwork.server zmq b\nwidth 1920\n"));
+        installation.SettingsStore.Load();
+
+        installation.SettingsStore.RemoveDuplicatesNow();
+
+        string saved = SavedLines(installation);
+        Assert.DoesNotContain("width 800", saved);
+        Assert.Contains("width 1920\n", saved);
+        Assert.Contains("network.server zmq a\n", saved);
+        Assert.Contains("network.server zmq b\n", saved);
+        Assert.Equal(1920, installation.SettingsStore.Settings.Width);
+    }
+
+    [Fact]
+    public void An_ini_setting_each_key_once_is_not_written_on_the_first_start()
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "width 1920\n"));
+        installation.SettingsStore.Load();
+
+        installation.SettingsStore.RemoveDuplicatesNow();
+
+        Assert.Equal("width 1920\n", installation.Files.ReadAllText(UserIni));
+    }
+
+    [Fact]
     public void A_language_the_starter_does_not_ship_survives_a_round_trip()
     {
         // A user-supplied translation must reach the simulator as written; folding
@@ -492,10 +520,8 @@ public class SettingsStoreTests
     [InlineData("mousescale 1.5 0.5", false, true, "mousescale 1.5 -0.5")]
     [InlineData("mousescale 1.5 0.5", true, false, "mousescale -1.5 0.5")]
     [InlineData("mousescale -1.5 -0.5", false, false, "mousescale 1.5 0.5")]
-    [InlineData("mousescale 2.5 0.123456", false, true, "mousescale 2.5 -0.123456")]
-    // Further than the slider goes.
-    [InlineData("mousescale 12 0.5", true, false, "mousescale -12 0.5")]
-    public void A_mouse_scale_keeps_its_numbers_when_an_axis_is_inverted(
+    [InlineData("mousescale 3.2 0.5", true, true, "mousescale -3.2 -0.5")]
+    public void An_inverted_axis_is_the_sign_of_its_number(
         string line, bool invertX, bool invertY, string written)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, line + "\n"));
@@ -508,10 +534,69 @@ public class SettingsStoreTests
         Assert.Equal(written, LineFor(installation, "mousescale"));
     }
 
-    [Fact]
-    public void A_mouse_scale_nobody_changed_stays_as_the_file_has_it()
+    [Theory]
+    [InlineData("mousescale 1.0 0.5")]
+    [InlineData("mousescale 1 0.5")]
+    [InlineData("mousescale 1.5 0.5")]
+    [InlineData("mousescale -2.3 0.5")]
+    [InlineData("mousescale 3.2 -0.5")]
+    public void A_mouse_scale_of_the_old_starter_stays_as_the_file_has_it(string line)
     {
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "mousescale 1.5 0.5\n"));
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, line + "\n"));
+        installation.SettingsStore.Load();
+
+        installation.SettingsStore.Save();
+
+        Assert.Equal(line, LineFor(installation, "mousescale"));
+    }
+
+    [Theory]
+    // The old starter's four speeds (src/uSettings.pas): low, standard, high, very high.
+    [InlineData(1, "mousescale 1.0 0.5")]
+    [InlineData(2, "mousescale 1.5 0.5")]
+    [InlineData(3, "mousescale 2.3 0.5")]
+    [InlineData(4, "mousescale 3.2 0.5")]
+    public void The_sensitivity_is_written_as_the_old_starter_wrote_it(int level, string written)
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "mousescale 12 0.5\n"));
+        installation.SettingsStore.Load();
+        installation.SettingsStore.Settings.CursorSensitivity = level;
+
+        installation.SettingsStore.Save();
+
+        Assert.Equal(written, LineFor(installation, "mousescale"));
+    }
+
+    [Theory]
+    // Low below 1.3, high above 1.9, very high above 2.7, standard between - whatever the sign.
+    [InlineData("0", 1)]
+    [InlineData("0.2", 1)]
+    [InlineData("1.29", 1)]
+    [InlineData("1.3", 2)]
+    [InlineData("1.5", 2)]
+    [InlineData("1.9", 2)]
+    [InlineData("2", 3)]
+    [InlineData("-2.3", 3)]
+    [InlineData("2.7", 3)]
+    [InlineData("3", 4)]
+    [InlineData("-3.2", 4)]
+    [InlineData("12", 4)]
+    // Not a number the old starter could read: its list stayed at standard.
+    [InlineData("Infinity", 2)]
+    [InlineData("fast", 2)]
+    public void The_sensitivity_is_read_as_the_old_starter_read_it(string x, int level)
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, $"mousescale {x} 0.5\n"));
+
+        installation.SettingsStore.Load();
+
+        Assert.Equal(level, installation.SettingsStore.Settings.CursorSensitivity);
+    }
+
+    [Fact]
+    public void Without_a_mouse_scale_the_old_starters_standard_is_written()
+    {
+        var installation = WithHome();
         installation.SettingsStore.Load();
 
         installation.SettingsStore.Save();
@@ -519,28 +604,35 @@ public class SettingsStoreTests
         Assert.Equal("mousescale 1.5 0.5", LineFor(installation, "mousescale"));
     }
 
-    [Fact]
-    public void Moving_the_sensitivity_replaces_the_scale_it_stood_for()
+    [Theory]
+    // The second number is always 0.5, as the old starter wrote it; its sign is the inversion.
+    [InlineData("mousescale 1.5 0.2", "mousescale 1.5 0.5")]
+    [InlineData("mousescale 1.5 0.23", "mousescale 1.5 0.5")]
+    [InlineData("mousescale 1.5 -0.23", "mousescale 1.5 -0.5")]
+    [InlineData("mousescale 1.5 -2", "mousescale 1.5 -0.5")]
+    [InlineData("mousescale 1.5 0", "mousescale 1.5 0.5")]
+    [InlineData("mousescale 1.5 -0", "mousescale 1.5 0.5")]
+    [InlineData("mousescale 1.5 NaN", "mousescale 1.5 0.5")]
+    // A decimal comma: the simulator reads "0,2" as 0.
+    [InlineData("mousescale 1.5 0,2", "mousescale 1.5 0.5")]
+    // The first is one of that starter's four speeds, the one of the level the file's number has.
+    [InlineData("mousescale 0.5 0.5", "mousescale 1.0 0.5")]
+    [InlineData("mousescale 0 0.5", "mousescale 1.0 0.5")]
+    [InlineData("mousescale 2 0.5", "mousescale 2.3 0.5")]
+    [InlineData("mousescale -3 0.5", "mousescale -3.2 0.5")]
+    [InlineData("mousescale 12 0.2", "mousescale 3.2 0.5")]
+    [InlineData("mousescale Infinity -0.5", "mousescale 1.5 -0.5")]
+    // One number: the simulator takes the next word of the file ("mousecontrol") for Y, and reads it as 0.
+    [InlineData("mousescale 1.5", "mousescale 1.5 0.5")]
+    [InlineData("mousescale 0.5\t// (3.2 0.5) komentarz", "mousescale 1.0 0.5\t// (3.2 0.5) komentarz")]
+    public void A_mouse_scale_the_old_starter_would_not_write_goes_on_a_save(string line, string written)
     {
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "mousescale 1.5 0.5\n"));
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, line + "\n"));
         installation.SettingsStore.Load();
-        Assert.Equal(2, installation.SettingsStore.Settings.CursorSensitivity);
-        installation.SettingsStore.Settings.CursorSensitivity = 3;
 
         installation.SettingsStore.Save();
 
-        Assert.Equal("mousescale 3 0.5", LineFor(installation, "mousescale"));
-    }
-
-    [Fact]
-    public void The_default_mouse_scale_is_written_as_before()
-    {
-        var installation = WithHome();
-        installation.SettingsStore.Load();
-
-        installation.SettingsStore.Save();
-
-        Assert.Equal("mousescale 2 0.2", LineFor(installation, "mousescale"));
+        Assert.Equal(written, LineFor(installation, "mousescale"));
     }
 
     // ── A file that could not be read ────────────────────────────────────────
@@ -859,13 +951,12 @@ public class SettingsStoreTests
         Assert.Equal(floor, SimulatorSettings.ShadowRangeFloor(mapSize));
 
     [Theory]
-    [InlineData(150, 1024, false, 150)]
-    [InlineData(150, 4096, false, 300)]
-    [InlineData(150, 4096, true, 150)]
-    [InlineData(100, 8192, false, 1200)]
-    [InlineData(400, 8192, false, 1600)]
-    public void Shadows_reach_as_far_as_the_renderer_stretches_them(int range, int mapSize, bool legacy, int reach) =>
-        Assert.Equal(reach, SimulatorSettings.ShadowReach(range, mapSize, legacy));
+    [InlineData(150, 1024, 150)]
+    [InlineData(150, 4096, 300)]
+    [InlineData(100, 8192, 1200)]
+    [InlineData(400, 8192, 1600)]
+    public void Shadows_reach_as_far_as_the_renderer_stretches_them(int range, int mapSize, int reach) =>
+        Assert.Equal(reach, SimulatorSettings.ShadowReach(range, mapSize));
 
     [Theory]
     [InlineData("anisotropicfiltering 12")]
@@ -883,11 +974,12 @@ public class SettingsStoreTests
 
     [Theory]
     [InlineData("default")]
-    [InlineData("simpleshader")]
-    [InlineData("off")]
+    [InlineData("full")]
     [InlineData("opengl")]
     [InlineData("gl46")]
     [InlineData("vulkan14")]
+    [InlineData("simpleshader")]
+    [InlineData("off")]
     [InlineData("legacy")]
     [InlineData("simple")]
     [InlineData("experimental")]
@@ -901,98 +993,96 @@ public class SettingsStoreTests
         Assert.Contains($"gfxrenderer {word}\n", SavedLines(installation));
     }
 
+    // A word the starter does not know is written in by hand: "null" of the test runs, or one of a newer simulator.
+    // Shown, and left as it is until another renderer is chosen.
     [Theory]
-    [InlineData(0, "full")]
-    [InlineData(1, "legacy")]
-    [InlineData(2, "simple")]
-    [InlineData(3, "experimental")]
-    [InlineData(4, "vulkan")]
-    public void A_chosen_renderer_is_saved_as_the_simulator_reads_it(int engine, string saved)
+    [InlineData("null")]
+    [InlineData("whatever")]
+    public void A_renderer_word_the_starter_does_not_know_stays_until_another_is_chosen(string word)
     {
-        // application.cpp knows full (or default), experimental and simple; every
-        // other word - "simpleshader" and "off" from older starters - is legacy.
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, $"gfxrenderer {word}\nfieldofview 45\n"));
+        var store = installation.SettingsStore;
+        store.Load();
+
+        Assert.Equal(word, store.Settings.RendererWord);
+        Assert.Equal(word, store.UnreadableValues()["gfxrenderer"]);
+        store.Settings.FieldOfView = 60;
+        store.Save();
+        Assert.Contains($"gfxrenderer {word}\n", SavedLines(installation));
+
+        // Picking one from the list, even the renderer it runs as, is a choice.
+        store.Settings.RendererWord = null;
+        store.Settings.Backend = GraphicsBackend.Vulkan;
+        store.Save();
+        Assert.Contains("gfxrenderer vulkan\n", SavedLines(installation));
+        Assert.False(store.UnreadableValues().ContainsKey("gfxrenderer"));
+    }
+
+    [Theory]
+    [InlineData(GraphicsBackend.Vulkan, "vulkan")]
+    [InlineData(GraphicsBackend.OpenGL, "default")]
+    public void A_chosen_renderer_is_saved_as_the_simulator_reads_it(GraphicsBackend backend, string saved)
+    {
+        // utilities/Globals.cpp knows default (OpenGL 4.6) and vulkan; the words of the renderers it no longer has
+        // it reads as default.
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "gfxrenderer simpleshader\n"));
         installation.SettingsStore.Load();
-        installation.SettingsStore.Settings.RenderEngine = engine == 1 ? 0 : engine;
+        installation.SettingsStore.Settings.Backend = backend == GraphicsBackend.Vulkan ? GraphicsBackend.OpenGL : GraphicsBackend.Vulkan;
         installation.SettingsStore.Save();
 
-        installation.SettingsStore.Settings.RenderEngine = engine;
+        installation.SettingsStore.Settings.Backend = backend;
         installation.SettingsStore.Save();
 
         Assert.Contains($"gfxrenderer {saved}\n", SavedLines(installation));
     }
 
     [Theory]
-    [InlineData("full", 0)]
-    [InlineData("gl46", 0)]
-    [InlineData("opengl", 0)]
-    [InlineData("vulkan", 4)]
-    [InlineData("VULKAN14", 4)]
-    [InlineData("simpleshader", 1)]
-    public void A_renderer_word_stands_where_the_simulator_reads_it(string word, int engine)
+    [InlineData("full", GraphicsBackend.OpenGL)]
+    [InlineData("gl46", GraphicsBackend.OpenGL)]
+    [InlineData("opengl", GraphicsBackend.OpenGL)]
+    [InlineData("default", GraphicsBackend.OpenGL)]
+    [InlineData("vulkan", GraphicsBackend.Vulkan)]
+    [InlineData("VULKAN14", GraphicsBackend.Vulkan)]
+    [InlineData("whatever", GraphicsBackend.OpenGL)]
+    [InlineData("experimental", GraphicsBackend.OpenGL)]
+    [InlineData("simpleshader", GraphicsBackend.OpenGL)]
+    public void A_renderer_word_stands_where_the_simulator_reads_it(string word, GraphicsBackend backend)
     {
-        Assert.Equal(engine, SimulatorSettings.RenderEngineOf(word));
+        Assert.Equal(backend, SimulatorSettings.BackendOf(word));
     }
 
     [Fact]
-    public void The_buffer_is_written_for_old_and_new_simulators()
+    public void The_buffer_is_written_as_the_simulator_reads_it()
     {
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "width 1000\nheight 500\n"));
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni,
+            "width 1000\nheight 500\ngfx.framebuffer.width 1000\ngfx.framebuffer.height 500\n"));
         installation.SettingsStore.Load();
         installation.SettingsStore.Settings.BufferScalePercent = 50;
 
         installation.SettingsStore.Save();
 
         string saved = SavedLines(installation);
-        Assert.Contains("gfx.buffer.percent 50\n", saved);
-        Assert.Contains("gfx.framebuffer.width 500\n", saved);
-        Assert.Contains("gfx.framebuffer.height 250\n", saved);
+        Assert.Contains("gfx.buffer.percent 0.5\n", saved);
+        Assert.DoesNotContain("\ngfx.framebuffer.width", saved);
+        Assert.DoesNotContain("\ngfx.framebuffer.height", saved);
     }
 
     [Theory]
-    [InlineData("gfx.buffer.percent 0.5\n", 50)]
-    [InlineData("gfx.buffer.percent 75\n", 75)]
-    [InlineData("gfx.buffer.percent 10\n", 25)]
-    [InlineData("gfx.buffer.percent 300\n", 200)]
+    [InlineData("width 1000\ngfx.framebuffer.width 500\n", 50)]
+    [InlineData("width 1000\ngfx.framebuffer.width 100\n", 25)]
+    [InlineData("width 1000\ngfx.framebuffer.width 3000\n", 100)]
+    [InlineData("gfx.framebuffer.width 500\n", 100)]
     [InlineData("starter.bufferscale 60\n", 60)]
-    [InlineData("starter.bufferscale 60\ngfx.buffer.percent 80\n", 80)]
-    public void The_buffer_is_read_from_the_key_the_new_simulator_goes_by(string ini, int percent)
+    [InlineData("starter.bufferscale 60\nwidth 1000\ngfx.framebuffer.width 800\n", 60)]
+    [InlineData("gfx.buffer.percent 0.5\n", 50)]
+    [InlineData("gfx.buffer.percent 0.6\nstarter.bufferscale 80\n", 60)]
+    public void The_buffer_is_read_from_the_simulators_key_or_what_an_older_starter_left(string ini, int percent)
     {
         var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, ini));
 
         installation.SettingsStore.Load();
 
         Assert.Equal(percent, installation.SettingsStore.Settings.BufferScalePercent);
-    }
-
-    [Fact]
-    public void The_two_anti_aliasing_keys_untouched_keep_their_order()
-    {
-        // Moving them would change which of the two the simulator goes by.
-        const string ini = "gfx.antialiasing taa\nwidth 800\nmultisampling 2\n";
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, ini));
-        installation.SettingsStore.Load();
-
-        installation.SettingsStore.Save();
-
-        string saved = SavedLines(installation);
-        Assert.True(saved.IndexOf("gfx.antialiasing taa", StringComparison.Ordinal) < saved.IndexOf("multisampling 2", StringComparison.Ordinal), saved);
-    }
-
-    [Fact]
-    public void A_chosen_anti_aliasing_is_saved_below_multisampling_for_the_later_line_to_count()
-    {
-        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, "gfx.antialiasing msaax4\nwidth 800\nmultisampling 2\n"));
-        installation.SettingsStore.Load();
-
-        installation.SettingsStore.Settings.AntiAliasing = AntiAliasingMode.Taa;
-        installation.SettingsStore.Save();
-
-        string saved = SavedLines(installation);
-        Assert.True(saved.IndexOf("multisampling ", StringComparison.Ordinal) < saved.IndexOf("gfx.antialiasing taa", StringComparison.Ordinal), saved);
-        var again = WithHome(installation.Files);
-        again.SettingsStore.Load();
-        Assert.Equal(AntiAliasingMode.Taa, again.SettingsStore.Settings.AntiAliasing);
     }
 
     [Fact]
@@ -1194,6 +1284,25 @@ public class SettingsStoreTests
         Assert.Equal(1024, reset.MaxTextureSize);
         // The settings themselves wait for the screen's save.
         Assert.Equal(60, store.Settings.FieldOfView);
+    }
+
+    // The render scale put back is the whole window, whichever way the file had it.
+    [Theory]
+    [InlineData("width 1920\nheight 1080\ngfx.buffer.percent 0.5\n")]
+    [InlineData("width 1920\nheight 1080\nstarter.bufferscale 50\n")]
+    [InlineData("width 1920\nheight 1080\ngfx.framebuffer.width 960\ngfx.framebuffer.height 540\n")]
+    public void The_render_scale_put_back_is_the_whole_window(string ini)
+    {
+        var installation = WithHome(new InMemoryFileSystem().WithFile(UserIni, ini));
+        var store = installation.SettingsStore;
+        store.Load();
+        Assert.Equal(50, store.Settings.BufferScalePercent);
+
+        var reset = store.WithDefaults(store.Settings, new[] { "gfx.buffer.percent" });
+
+        Assert.Equal(100, reset.BufferScalePercent);
+        Assert.Equal(1920, reset.Width);
+        Assert.Equal("1", store.Render(reset)["gfx.buffer.percent"]);
     }
 
     // ── What the screen shows otherwise ──────────────────────────────────────
@@ -1451,6 +1560,56 @@ public class SettingsStoreTests
         Assert.Equal(physicsLog, installation.SettingsStore.Settings.PhysicsLog);
         Assert.False(installation.SettingsStore.Settings.PhysicsLogTrains);
     }
+
+    // An older file says "standard no": taken in, it would move the player again on the next
+    // start, and its "advanced yes" would open the advanced mode past the warning.
+    private const string OlderModeLines = "starter.settings.standard no\nstarter.settings.advanced yes\nfieldofview 50\n";
+
+    [Fact]
+    public void An_imported_ini_leaves_the_mode_as_this_installation_has_it()
+    {
+        string backup = Path.Combine("/home/kolejarz", "backup", "eu07.ini");
+        var files = new InMemoryFileSystem()
+            .WithFile(UserIni, "starter.settings.standard yes\nstarter.settings.advanced no\n")
+            .WithFile(backup, OlderModeLines);
+        var store = WithHome(files).SettingsStore;
+        store.Load();
+
+        Assert.True(store.ImportFrom(backup));
+        store.Save();
+
+        Assert.Equal(50, store.Settings.FieldOfView);
+        Assert.True(store.Settings.MovedToStandard);
+        Assert.False(store.Settings.AdvancedSettings);
+        string written = files.ReadAllText(UserIni, System.Text.Encoding.UTF8);
+        Assert.Contains("starter.settings.standard yes", written);
+        Assert.Contains("starter.settings.advanced no", written);
+    }
+
+    [Fact]
+    public void A_profile_leaves_the_mode_as_this_installation_has_it()
+    {
+        var files = new InMemoryFileSystem()
+            .WithFile(UserIni, "starter.settings.standard yes\nstarter.settings.advanced no\n")
+            .WithFile(Profile, OlderModeLines);
+        var store = WithHome(files).SettingsStore;
+        store.Load();
+
+        Assert.True(store.TryLoadProfile(Profile));
+        store.Save();
+
+        Assert.Equal(50, store.Settings.FieldOfView);
+        Assert.True(store.Settings.MovedToStandard);
+        Assert.False(store.Settings.AdvancedSettings);
+        string written = files.ReadAllText(UserIni, System.Text.Encoding.UTF8);
+        Assert.Contains("starter.settings.standard yes", written);
+        Assert.Contains("starter.settings.advanced no", written);
+    }
+
+    [Theory]
+    [InlineData("starter.gpu")]
+    public void The_move_to_the_standard_mode_keeps_what_lets_a_machine_run_the_simulator(string key) =>
+        Assert.Contains(key, StarterNG.Application.SettingsStore.KeptOnMoveToStandard);
 
     [Fact]
     public void An_imported_ini_from_before_the_tapes_of_the_trains_is_moved_as_a_profile_is()

@@ -10,7 +10,7 @@ needed on the target machine. The commands below are the same ones CI runs, see
 
 Requirements:
 
-- .NET SDK 9
+- .NET SDK 10
 - Linux: a native toolchain and zlib headers — `sudo apt install clang zlib1g-dev`
   (Debian/Ubuntu) or `sudo dnf install clang zlib-devel` (Fedora)
 - Windows: the Visual Studio C++ build tools (Desktop development with C++)
@@ -46,3 +46,17 @@ the packaged artifacts — tagged `latest` for `main` and `staging` for `staging
 ```sh
 dotnet build StarterNG/StarterNG.csproj
 ```
+
+## Translations
+
+The texts are in `StarterNG/startercfg/lang/<code>.xml`; `en.xml` is the reference.
+The tests require every language to have every key of `en.xml` except the optional
+ones (ending in `Desc`, starting with `Cmd.`), which fall back to English. After a
+change to `en.xml`, or before merging a translation made from an older one:
+
+```sh
+python tools/sync_lang.py --check   # lists what is missing or no longer used
+python tools/sync_lang.py           # adds missing keys in English, removes the unused ones
+```
+
+Added keys are marked `<!-- untranslated -->` for the translator.

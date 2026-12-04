@@ -58,6 +58,28 @@ public sealed class SimulatorAftermath
         }
     }
 
+    private string SimulatorLogPath => _paths.FromRoot("log.txt");
+
+    private bool LogWrittenSince(string path, DateTime startedUtc) =>
+        _files.FileExists(path) && _files.GetLastWriteTimeUtc(path) >= startedUtc - StartSlack;
+
+    /// <summary>
+    /// Whether the simulator ran at all since <paramref name="startedUtc"/>: it opens its log
+    /// first thing, so one not written since is the session before's.
+    /// </summary>
+    public bool SimulatorRanSince(DateTime startedUtc)
+    {
+        try
+        {
+            return LogWrittenSince(SimulatorLogPath, startedUtc);
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"reading {SimulatorLogPath}", ex);
+            return true;
+        }
+    }
+
     /// <summary>
     /// The end of the simulator's own log, for when it died without a word on its
     /// error stream. A log not written since the start is the session before's, the
@@ -65,10 +87,10 @@ public sealed class SimulatorAftermath
     /// </summary>
     public IReadOnlyList<string> SimulatorLogTail(int count, DateTime startedUtc)
     {
-        string path = _paths.FromRoot("log.txt");
+        string path = SimulatorLogPath;
         try
         {
-            if (!_files.FileExists(path) || _files.GetLastWriteTimeUtc(path) < startedUtc - StartSlack)
+            if (!LogWrittenSince(path, startedUtc))
                 return Array.Empty<string>();
 
             var lines = LegacyText.Decode(_files.ReadAllBytes(path))

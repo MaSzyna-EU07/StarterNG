@@ -8,11 +8,13 @@ public enum ConsistReadyOverride { Scenery = 0, AlwaysCold = 1, AlwaysReady = 2 
 
 public enum ExeProblem { None, NotFound, NotExecutable, WrongPlatform, NotAProgram }
 
-// gfxrenderer: the OpenGL renderer ("full", read by every build) or the Vulkan 1.4 one.
-public enum GraphicsBackend { OpenGL = 0, Vulkan = 1 }
+// gfx.antialiasing (and the older multisampling, 0 off, then 2, 4 and 8 samples). Dlss and Dlaa are the Vulkan
+// renderer's only, on an NVIDIA RTX card with a build that has DLSS; the simulator falls back to TAA elsewhere.
+public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Msaa16, Taa, Dlss, Dlaa }
 
-// gfx.antialiasing. Dlss and Dlaa are the Vulkan renderer's only; the simulator falls back to TAA elsewhere.
-public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Taa, Dlss, Dlaa }
+// gfxrenderer: the Vulkan 1.4 renderer, which the simulator leaves for the OpenGL one where it cannot run, or the
+// OpenGL 4.6 one ("default").
+public enum GraphicsBackend { Vulkan, OpenGL }
 
 public sealed class SimulatorSettings
 {
@@ -34,7 +36,8 @@ public sealed class SimulatorSettings
     public bool InvertMouseHorizontal;
     public bool InvertMouseVertical;
 
-    public bool IgnoreGamepad;
+    /// <summary>input.gamepad no: the recommended setting, so the starter's default, though the simulator's own is yes.</summary>
+    public bool IgnoreGamepad = true;
     public int FeedbackMode = 1;
     public int FeedbackPort = 888;
     public bool UartEnabled;
@@ -54,19 +57,24 @@ public sealed class SimulatorSettings
     public bool VirtualShunting = true;
     public bool LogMissingVehicleFiles;
 
-    public int RenderEngine;
-    public GraphicsBackend Backend => RenderEngine == VulkanEngine ? GraphicsBackend.Vulkan : GraphicsBackend.OpenGL;
-    public string VulkanDevice = "";
+    /// <summary>The renderer: Vulkan unless the advanced mode chose OpenGL.</summary>
+    public GraphicsBackend Backend = GraphicsBackend.Vulkan;
+
+    /// <summary>
+    /// The file's gfxrenderer word where it is none the starter knows - "null" of the test runs, or one of a
+    /// newer simulator: written back as it is until another renderer is chosen.
+    /// </summary>
+    public string? RendererWord;
+
     public int Width = 1280;
     public int Height = 720;
+
+    /// <summary>gfx.buffer.percent, in percent: the part of the window the picture is drawn at, then stretched to it.</summary>
     public int BufferScalePercent = 100;
     public int MaxTextureSize = 4096;
     public int MaxCabTextureSize = 4096;
     public double TextureFiltering = 8;
     public AntiAliasingMode AntiAliasing = AntiAliasingMode.Msaa4;
-    public string DlssPreset = "default";
-    public int FrameGeneration = 1;
-    public int Reflex;
     public int DynamicLights = 7;
     public double DrawRangeFactor = 3.0;
     public bool VSync;
@@ -77,41 +85,6 @@ public sealed class SimulatorSettings
     public bool ExtraEffects = true;
     public bool EnvMap = true;
     public bool RenderShadows = true;
-    public bool ShadowSdsm;
-    public int LightShadows = 2;
-    public int ContactShadows;
-    public bool LightsClustered = true;
-    public int AmbientOcclusion = 2;
-    public int AoSlices = 3;
-    public int AoSteps = 4;
-    public bool AoLighting = true;
-    public int CabProbe = 2;
-    public int CabProbeInterval = 4;
-    public double CabProbeBounce = 1.0;
-    public bool CabProbeReflections = true;
-
-    // Read from eu07.ini only, for the dependencies shown: the starter offers no switch for them.
-    public bool CabLampLight { get; internal set; } = true;
-    public bool DepthPrepassScene { get; internal set; }
-    public int Ssr = 2;
-    public bool RayTracing;
-    public int RayTracingRange = 500;
-    public bool VolumetricFog = true;
-    public int FogQuality = 2;
-    public int Clouds = 2;
-    public bool CloudShadows = true;
-    public bool Grass = true;
-    public int GrassDistance = 60;
-    public double GrassDensity = 1.0;
-    public int PrecipitationParticles = 65536;
-    public bool Bloom = true;
-    public bool AutoExposure = true;
-
-    // Only the older simulators read these.
-    public bool UseVbo = true;
-    public bool RenderAngleVulkan;
-    public bool UseGLES;
-    public int CabShadowsRange;
 
     /// <summary>Updates of the reflections a second; the simulator's own is one in five minutes.</summary>
     public double ReflectionsFramerate = 1 / 300.0;
@@ -119,7 +92,7 @@ public sealed class SimulatorSettings
     /// <summary>The third number of shadowtune; the second and fourth go unread.</summary>
     public int ShadowProjectionRange = 250;
     public int ShadowRankCutoff = 3;
-    public int ReflectionsFidelity;
+    public int ReflectionsFidelity = 2;
     public int FieldOfView = 45;
     public bool PythonScreens = true;
     public bool PythonThreadedUpload = true;
@@ -127,6 +100,8 @@ public sealed class SimulatorSettings
     public double FpsLimit = 30;
     public double ShadowAngleLimit = 0.2;
     public bool FullscreenWindowed;
+    /// <summary>fullscreenmonitor: the monitor a full screen opens on, as "name:x,y"; empty for the primary one.</summary>
+    public string FullscreenMonitor = "";
 
     public int SplineFidelity = 1;
     public bool FullPhysics = true;
@@ -203,6 +178,28 @@ public sealed class SimulatorSettings
     public bool LargeThumbnails;
     public bool AutoExpandSceneryTree;
 
+    /// <summary>
+    /// Every setting on show, the ones a player can break the game with too. Off, the standard
+    /// mode keeps the settings, the consists and the scenario to what a driver needs.
+    /// </summary>
+    public bool AdvancedSettings;
+
+    /// <summary>
+    /// The settings were brought into the standard mode once, on the first start of this
+    /// starter: the advanced ones to their defaults, the sliders into their ranges.
+    /// </summary>
+    public bool MovedToStandard;
+
+    /// <summary>
+    /// starter.settings.revision: the layout of the settings this file was last brought to. Below
+    /// <see cref="CurrentRevision"/>, a player in the standard mode is moved to it once: the renderer and what
+    /// only the developer tab shows at the starter's own values, the fast ones.
+    /// </summary>
+    public int Revision;
+
+    /// <summary>The layout of this starter: the standard mode on Vulkan, the rest in the developer tab.</summary>
+    public const int CurrentRevision = 2;
+
     /// <summary>Warn at start when the processor cannot run the official simulator builds.</summary>
     public bool CpuNotice = true;
 
@@ -235,26 +232,20 @@ public sealed class SimulatorSettings
     }
 
     /// <summary>
-    /// The gfxrenderer words the simulator tells apart (application.cpp): every
-    /// other word - the "simpleshader" and "off" older starters offered among them -
-    /// gets the legacy renderer. A simulator with the OpenGL 4.6 and Vulkan 1.4
-    /// renderers runs everything but "vulkan" as the first, and "vulkan" too when
-    /// it was built without it or the card cannot run it.
+    /// The gfxrenderer words the simulator knows (utilities/Globals.cpp): the Vulkan ones, the OpenGL ones and
+    /// those of the renderers it no longer has, which it reads as OpenGL. Any other word is kept as
+    /// <see cref="RendererWord"/>.
     /// </summary>
-    public static readonly string[] RenderEngines = { "full", "legacy", "simple", "experimental", "vulkan" };
+    public static bool KnownRendererWord(string? word) =>
+        word?.Trim().ToLowerInvariant() is "vulkan" or "vulkan14" or "default" or "full" or "opengl" or "gl46"
+            or "legacy" or "simple" or "simpleshader" or "off" or "experimental";
 
-    /// <summary>Where "vulkan" stands among <see cref="RenderEngines"/>.</summary>
-    public const int VulkanEngine = 4;
+    /// <summary>The renderer <paramref name="word"/> picks, as the simulator reads it.</summary>
+    public static GraphicsBackend BackendOf(string word) =>
+        word.Trim().ToLowerInvariant() is "vulkan" or "vulkan14" ? GraphicsBackend.Vulkan : GraphicsBackend.OpenGL;
 
-    /// <summary>Where <paramref name="word"/> stands among <see cref="RenderEngines"/>, as the simulator reads it.</summary>
-    public static int RenderEngineOf(string word) => word.Trim().ToLowerInvariant() switch
-    {
-        "full" or "default" or "opengl" or "gl46" => 0,
-        "simple" => 2,
-        "experimental" => 3,
-        "vulkan" or "vulkan14" => 4,
-        _ => 1
-    };
+    /// <summary>The gfxrenderer word of <paramref name="backend"/>.</summary>
+    public static string WordOf(GraphicsBackend backend) => backend == GraphicsBackend.Vulkan ? "vulkan" : "default";
 
     /// <summary>
     /// The least shadow range the simulator keeps for a map size: a map above
@@ -263,23 +254,42 @@ public sealed class SimulatorSettings
     public static int ShadowRangeFloor(int mapSize) => mapSize <= 2048 ? 75 : 75 * mapSize / 2048;
 
     /// <summary>
-    /// How far shadows actually reach. The full renderer's cascades stretch with a
-    /// map above 2048 px (opengl33renderer.cpp), on top of the floor; the legacy
-    /// one draws a single map out to the range itself.
+    /// How far shadows actually reach: the cascades stretch with a map above 2048 px
+    /// (rendering/common/shadowfit.cpp), on top of the floor.
     /// </summary>
-    public static int ShadowReach(int range, int mapSize, bool legacyRenderer)
+    public static int ShadowReach(int range, int mapSize)
     {
         int reach = Math.Max(range, ShadowRangeFloor(mapSize));
-        return legacyRenderer || mapSize <= 2048 ? reach : reach * (mapSize / 2048);
+        return mapSize <= 2048 ? reach : reach * (mapSize / 2048);
     }
 
     /// <summary>
-    /// The file's own first mousescale number. The slider takes whole steps: this
-    /// stands for as long as <see cref="CursorSensitivity"/> is the step nearest it.
+    /// The first mousescale number of each level of <see cref="CursorSensitivity"/>, 1 to 4, as
+    /// the old starter wrote them (MaSzyna-EU07/Starter, src/uSettings.pas): low, standard, high
+    /// and very high, negative with <see cref="InvertMouseHorizontal"/>. Whatever else the file
+    /// has there goes on the next save.
     /// </summary>
-    internal double MouseScaleXMagnitude { get; set; } = 2;
+    internal static readonly double[] MouseScales = { 1.0, 1.5, 2.3, 3.2 };
 
-    internal double MouseScaleYMagnitude { get; set; } = 0.2;
+    /// <summary>The first mousescale number <paramref name="level"/> stands for.</summary>
+    internal static double MouseScaleOf(int level) => MouseScales[Math.Clamp(level, 1, MouseScales.Length) - 1];
+
+    /// <summary>
+    /// The level the old starter showed for a first mousescale number: low below 1.3, high
+    /// above 1.9, very high above 2.7 and standard between, whatever its sign.
+    /// </summary>
+    internal static int MouseLevelOf(double scale)
+    {
+        double size = Math.Abs(scale);
+        return size > 2.7 ? 4 : size > 1.9 ? 3 : size < 1.3 ? 1 : 2;
+    }
+
+    /// <summary>
+    /// The second mousescale number, as the old starter always wrote it: 0.5, or
+    /// -0.5 with <see cref="InvertMouseVertical"/>. Whatever else the file has there
+    /// goes on the next save.
+    /// </summary>
+    internal const double MouseScaleY = 0.5;
 
     /// <summary>The numbers of shadowtune the simulator skips, kept as the file has them.</summary>
     internal string[] ShadowTuneUnused { get; set; } = { "250", "300" };

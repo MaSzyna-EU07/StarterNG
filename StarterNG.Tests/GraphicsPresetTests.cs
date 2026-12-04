@@ -13,108 +13,199 @@ public class GraphicsPresetTests
         return installation.SettingsStore.Settings;
     }
 
-    private static SimulatorSettings AtHigh()
+    private static SimulatorSettings At(GraphicsPreset preset)
     {
         var settings = Defaults().Copy();
-        GraphicsPreset.High.ApplyTo(settings);
+        preset.ApplyTo(settings);
         return settings;
     }
 
+    private static SimulatorSettings AtHigh() => At(GraphicsPreset.High);
+
+    /// <summary>The keys two renderings give different values, a key one leaves out at its default.</summary>
+    private static IEnumerable<string> Differing(IReadOnlyDictionary<string, string> one, IReadOnlyDictionary<string, string> other)
+    {
+        string? Value(IReadOnlyDictionary<string, string> keys, string key) =>
+            keys.TryGetValue(key, out string? value) ? value : SimulatorKeys.All.FirstOrDefault(k => k.Key == key)?.Default;
+        return one.Keys.Union(other.Keys).Where(key => Value(one, key) != Value(other, key));
+    }
+
     [Fact]
-    public void The_keys_named_are_the_keys_a_level_sets()
+    public void A_level_sets_no_key_but_those_it_names()
     {
         var store = new TestInstallation().SettingsStore;
-        var low = Defaults().Copy();
-        var top = Defaults().Copy();
-        // Ray tracing is one of them, and only Vulkan has it.
-        low.RenderEngine = top.RenderEngine = SimulatorSettings.VulkanEngine;
-        (GraphicsPreset.Minimal with { Extras = null }).ApplyTo(low);
-        (GraphicsPreset.Ultra with { Extras = null, Top = null }).ApplyTo(top);
+        var own = store.Render(Defaults());
+        foreach (var preset in GraphicsPreset.All)
+            Assert.Empty(Differing(own, store.Render(At(preset))).Except(GraphicsPreset.AllKeys));
+    }
 
-        var lowKeys = store.Render(low);
-        var topKeys = store.Render(top);
-        var differing = lowKeys.Keys.Union(topKeys.Keys)
-            .Where(key => lowKeys.GetValueOrDefault(key) != topKeys.GetValueOrDefault(key))
-            .Where(key => !key.StartsWith("gfx.framebuffer", StringComparison.Ordinal));
+    [Fact]
+    public void Every_key_of_a_level_belongs_to_one_part_or_to_the_anti_aliasing()
+    {
+        var inGroups = GraphicsGroup.All.SelectMany(group => group.Keys).ToList();
 
-        Assert.Equal(GraphicsPreset.Keys.OrderBy(k => k), differing.OrderBy(k => k));
+        Assert.Equal(inGroups.Distinct(), inGroups);
+        Assert.Empty(GraphicsPreset.All.SelectMany(preset => preset.Keys.Keys).Except(inGroups));
     }
 
     // ── The scale ────────────────────────────────────────────────────────────
 
-    private static void Climbs(Func<GraphicsPreset, double> value, int repeatsAllowed)
+    private static void Climbs(Func<GraphicsPreset, double> value)
     {
         var values = GraphicsPreset.All.Select(value).ToList();
-
         Assert.Equal(values.OrderBy(v => v), values);
-        Assert.True(values.Count - values.Distinct().Count() <= repeatsAllowed, string.Join(", ", values));
     }
 
     [Fact]
-    public void Every_slider_moves_from_level_to_level_as_far_as_it_has_steps_for_six()
+    public void Every_part_of_the_picture_gets_better_or_stays_from_level_to_level()
     {
-        // Sizes and filtering run out of steps above High.
-        Climbs(p => p.TextureSize, 1);
-        Climbs(p => p.CabTextureSize, 1);
-        Climbs(p => p.Anisotropy, 1);
+        Climbs(p => p.TextureSize);
+        Climbs(p => p.CabTextureSize);
+        Climbs(p => p.Anisotropy);
+        Climbs(p => p.ShadowMap);
+        Climbs(p => p.ShadowRange);
+        Climbs(p => p.ShadowRank);
+        Climbs(p => p.ReflectionsFidelity);
+        Climbs(p => p.ReflectionsRate);
+        Climbs(p => p.SplineFidelity);
+        Climbs(p => p.DrawRangeFactor);
+        Climbs(p => p.SmokeFidelity);
 
-        // Four steps or three for six levels.
-        Climbs(p => (int)p.AntiAliasing, 2);
-        Climbs(p => p.SmokeFidelity, 2);
-        Climbs(p => p.SplineFidelity, 2);
-        Climbs(p => p.ReflectionsFidelity, 3);
-        Climbs(p => p.ShadowRank, 3);
-
-        // The simulator takes no more than its own 7 lights, and draws no less than 2 km.
-        Climbs(p => p.DynamicLights, 2);
-        Climbs(p => p.DrawRange, 1);
-        Climbs(p => p.DrawRangeFactor, 2);
-        Climbs(p => p.CabShadowsRange, 1);
-
-        Climbs(p => p.ShadowMap, 1);
-        Climbs(p => p.ShadowRange, 0);
-        Climbs(p => p.ReflectionsRate, 0);
-        Climbs(p => p.DistanceFactor, 0);
-        Climbs(p => p.BufferScale, 0);
-        Climbs(p => p.SleeperDistance, 0);
-        Climbs(p => p.ReflectedInstances, 0);
-        Climbs(p => p.ReflectedVehicles, 0);
-    }
-
-    [Fact]
-    public void No_step_up_a_scale_is_more_than_a_few_steps_of_its_slider()
-    {
-        // In steps of what the screen offers, so Ultra does not jump to the top from far below.
-        var rates = GraphicsPreset.All.Select(p => Steps.IndexOf(Steps.ReflectionUpdates, p.ReflectionsRate)).ToList();
-        Assert.All(rates.Zip(rates.Skip(1)), step => Assert.InRange(step.Second - step.First, 1, 4));
-
-        foreach (Func<GraphicsPreset, int> fidelity in new Func<GraphicsPreset, int>[] { p => p.SmokeFidelity, p => p.SplineFidelity })
+        foreach (string name in GraphicsPreset.Low.Keys.Keys)
         {
-            var levels = GraphicsPreset.All.Select(fidelity).ToList();
-            Assert.All(levels.Zip(levels.Skip(1)), step => Assert.InRange(step.Second - step.First, 0, 1));
+            var key = SimulatorKeys.Named(name);
+            Climbs(p => key.Kind switch
+            {
+                SimulatorKeyKind.Choice => key.ChoiceIndex(p.Keys[name]),
+                SimulatorKeyKind.Toggle => SimulatorKey.ParseToggle(p.Keys[name]) ? 1 : 0,
+                _ => key.ParseNumber(p.Keys[name])
+            });
         }
     }
 
     [Fact]
-    public void High_is_the_simulators_own_but_where_that_is_the_bottom_of_a_scale()
+    public void Every_level_sets_the_same_keys()
     {
-        var store = new TestInstallation().SettingsStore;
-        var own = store.Render(Defaults());
-        var high = store.Render(AtHigh());
-
-        var differing = own.Keys.Union(high.Keys)
-            .Where(key => own.GetValueOrDefault(key) != high.GetValueOrDefault(key))
-            .Where(key => !GraphicsPreset.RowKeys.Contains(key))
-            .Where(key => !key.StartsWith("gfx.framebuffer", StringComparison.Ordinal) && key != "gfx.buffer.percent");
-
-        Assert.Equal(new[] { "gfx.reflections.fidelity", "gfx.reflections.framerate", "gfx.shadows.cab.range",
-                             "gfx.smoke.fidelity", "splinefidelity" }, differing.OrderBy(k => k));
-        Assert.Equal(1, Defaults().SmokeFidelity);
-        Assert.Equal(1, Defaults().SplineFidelity);
+        foreach (var preset in GraphicsPreset.All)
+            Assert.Equal(GraphicsPreset.High.Keys.Keys.OrderBy(k => k), preset.Keys.Keys.OrderBy(k => k));
     }
 
     [Fact]
-    public void A_player_with_no_settings_of_their_own_starts_at_high()
+    public void Every_value_of_a_level_is_one_its_row_offers()
+    {
+        foreach (var preset in GraphicsPreset.All)
+            foreach (var (name, value) in preset.Keys)
+            {
+                var key = SimulatorKeys.Named(name);
+                switch (key.Kind)
+                {
+                    case SimulatorKeyKind.Choice:
+                        Assert.True(key.ChoiceIndex(value) >= 0, $"{preset.NameKey} {name} {value}");
+                        break;
+                    case SimulatorKeyKind.Number:
+                        Assert.InRange(key.ParseNumber(value), key.Minimum, key.Maximum);
+                        break;
+                }
+            }
+    }
+
+    [Fact]
+    public void High_is_the_simulators_own_but_for_the_smoke_and_the_track_curves()
+    {
+        var store = new TestInstallation().SettingsStore;
+
+        var differing = Differing(store.Render(Defaults()), store.Render(AtHigh()));
+
+        Assert.Equal(new[] { "gfx.smoke.fidelity", "splinefidelity" }, differing.OrderBy(k => k, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void Very_high_is_not_everything_at_its_top()
+    {
+        var top = GraphicsPreset.VeryHigh;
+
+        Assert.True(top.AntiAliasing <= AntiAliasingMode.Msaa4);
+        Assert.True(top.ShadowMap <= 4096);
+        Assert.False(top.Keys.ContainsKey("gfx.raytracing"));
+        Assert.NotEqual("ultra", top.Keys["gfx.clouds"]);
+        Assert.NotEqual("ultra", top.Keys["gfx.fog.quality"]);
+    }
+
+    [Fact]
+    public void Low_draws_no_screen_space_effects()
+    {
+        Assert.Equal(AntiAliasingMode.Off, GraphicsPreset.Low.AntiAliasing);
+        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.ssr"]);
+        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.postfx.ao"]);
+        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.contactshadows"]);
+    }
+
+    [Fact]
+    public void Every_level_sits_on_the_steps_the_screen_offers()
+    {
+        foreach (var preset in GraphicsPreset.All)
+        {
+            Assert.True(Steps.IndexOf(Steps.Anisotropy, preset.Anisotropy) >= 0, preset.NameKey);
+            Assert.True(Steps.IndexOf(SliderRanges.ReflectionUpdates, preset.ReflectionsRate) >= 0, preset.NameKey);
+            Assert.True(Steps.IndexOf(SliderRanges.DrawRangeFactors, preset.DrawRangeFactor) >= 0, preset.NameKey);
+            foreach (int size in new[] { preset.TextureSize, preset.CabTextureSize, preset.ShadowMap })
+                Assert.True(size is >= 512 and <= 8192 && (size & (size - 1)) == 0, preset.NameKey);
+            Assert.True(preset.CabTextureSize <= GraphicsRules.MaxCabTextureSize, preset.NameKey);
+            Assert.True(preset.ShadowRange >= SimulatorSettings.ShadowRangeFloor(preset.ShadowMap), preset.NameKey);
+            Assert.True(preset.ShadowRange <= GraphicsRules.MaxShadowRange, preset.NameKey);
+        }
+    }
+
+    [Fact]
+    public void A_level_leaves_the_screen_and_the_matters_of_taste_as_they_are()
+    {
+        var settings = Defaults().Copy();
+        settings.MotionBlur = false;
+        settings.ChromaticAberration = false;
+        settings.Smoke = false;
+        settings.PythonScreens = false;
+        settings.FieldOfView = 60;
+        settings.BufferScalePercent = 75;
+        settings.Backend = GraphicsBackend.OpenGL;
+
+        GraphicsPreset.VeryHigh.ApplyTo(settings);
+
+        Assert.False(settings.MotionBlur);
+        Assert.False(settings.ChromaticAberration);
+        Assert.False(settings.Smoke);
+        Assert.False(settings.PythonScreens);
+        Assert.Equal(60, settings.FieldOfView);
+        Assert.Equal(75, settings.BufferScalePercent);
+        Assert.Equal(GraphicsBackend.OpenGL, settings.Backend);
+    }
+
+    [Fact]
+    public void A_level_applied_is_recognised_until_one_value_moves()
+    {
+        foreach (var preset in GraphicsPreset.All)
+        {
+            var settings = At(preset);
+            Assert.Same(preset, GraphicsPreset.Matching(settings));
+
+            settings.Extra["gfx.ssr"] = preset.Keys["gfx.ssr"] == "high" ? "low" : "high";
+            Assert.Null(GraphicsPreset.Matching(settings));
+        }
+    }
+
+    [Fact]
+    public void A_level_is_recognised_with_its_words_written_as_numbers()
+    {
+        var settings = AtHigh();
+        settings.Extra["gfx.ssr"] = "2";
+        settings.Extra["gfx.lights.shadows"] = "2";
+
+        Assert.Same(GraphicsPreset.High, GraphicsPreset.Matching(settings));
+    }
+
+    // ── The first start ──────────────────────────────────────────────────────
+
+    [Fact]
+    public void A_player_with_no_settings_of_their_own_starts_at_high_on_vulkan()
     {
         var installation = new TestInstallation();
         var store = installation.SettingsStore;
@@ -128,6 +219,10 @@ public class GraphicsPresetTests
         var again = new TestInstallation(installation.Files).SettingsStore;
         again.Load();
         Assert.Same(GraphicsPreset.High, GraphicsPreset.Matching(again.Settings));
+        Assert.Equal(GraphicsBackend.Vulkan, again.Settings.Backend);
+        // Nothing of an older starter to bring into the standard mode, nor of an older layout.
+        Assert.True(again.Settings.MovedToStandard);
+        Assert.Equal(SimulatorSettings.CurrentRevision, again.Settings.Revision);
     }
 
     [Fact]
@@ -144,502 +239,84 @@ public class GraphicsPresetTests
         again.StartAtHighWithoutOwnSettings();
 
         Assert.Same(GraphicsPreset.Low, GraphicsPreset.Matching(again.Settings));
+        Assert.False(again.Settings.MovedToStandard);
     }
 
     [Fact]
-    public void High_is_what_the_new_simulator_does_with_nothing_set()
+    public void A_copy_of_the_file_is_kept_once_and_not_written_over()
     {
-        Assert.Equal(GraphicsPreset.High.NewRenderer, GraphicsNewRenderer.Of(Defaults()));
+        var installation = new TestInstallation();
+        var store = installation.SettingsStore;
+        store.Load();
+        store.Settings.FieldOfView = 50;
+        store.Save();
+        string copy = store.SavePath + ".before-standard";
+
+        store.KeepCopy(".before-standard");
+        string first = installation.Files.ReadAllText(copy);
+        Assert.Equal(installation.Files.ReadAllText(store.SavePath), first);
+
+        store.Settings.FieldOfView = 60;
+        store.Save();
+        store.KeepCopy(".before-standard");
+        Assert.Equal(first, installation.Files.ReadAllText(copy));
+    }
+
+    // ── Ray tracing ──────────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("no", "500", RayTracing.Off)]
+    [InlineData("no", "123", RayTracing.Off)]
+    [InlineData("yes", "250", 0)]
+    [InlineData("yes", "500", 1)]
+    [InlineData("yes", "1000", 2)]
+    [InlineData("yes", "2000", 3)]
+    public void Ray_tracing_is_off_or_at_the_level_of_its_reach(string enabled, string range, int level) =>
+        Assert.Equal(level, RayTracing.LevelOf(enabled, range));
+
+    [Fact]
+    public void Ray_tracing_at_a_reach_no_level_has_is_at_none()
+    {
+        Assert.Null(RayTracing.LevelOf("yes", "750"));
     }
 
     [Fact]
-    public void The_new_renderers_scales_never_go_down()
+    public void Ray_tracing_is_off_by_default_and_its_levels_reach_further_one_by_one()
     {
-        void NeverDown(Func<GraphicsNewRenderer, double> value) => Climbs(p => value(p.NewRenderer), 5);
-
-        void TurnsOn(Func<GraphicsNewRenderer, bool> on)
-        {
-            var values = GraphicsPreset.All.Select(p => on(p.NewRenderer)).ToList();
-            Assert.Equal(values.OrderBy(value => value), values);
-        }
-
-        NeverDown(r => r.LampShadows);
-        NeverDown(r => r.ContactShadows);
-        NeverDown(r => r.Occlusion);
-        NeverDown(r => r.OcclusionSlices);
-        NeverDown(r => r.OcclusionSteps);
-        NeverDown(r => r.CabProbe);
-        NeverDown(r => r.ScreenReflections);
-        NeverDown(r => r.FogQuality);
-        NeverDown(r => r.Clouds);
-
-        TurnsOn(r => r.OcclusionLighting);
-        TurnsOn(r => r.CabProbeReflections);
-        TurnsOn(r => r.RayTracing);
-        TurnsOn(r => r.VolumetricFog);
-        TurnsOn(r => r.CloudShadows);
-        TurnsOn(r => r.Grass);
-        TurnsOn(r => r.Bloom);
-
-        Climbs(p => p.NewRenderer.GrassDistance, 0);
-        Climbs(p => p.NewRenderer.GrassDensity, 0);
-        Climbs(p => p.NewRenderer.Precipitation, 1);
-        // Frames between refreshes, so the dearer the fewer.
-        Climbs(p => -p.NewRenderer.CabProbeInterval, 2);
+        Assert.Equal(RayTracing.Off, RayTracing.LevelOf(Defaults()));
+        var ranges = RayTracing.Levels.Select(level => level.Range).ToList();
+        Assert.Equal(ranges.OrderBy(r => r).Distinct(), ranges);
+        var key = SimulatorKeys.Named(RayTracing.RangeKey);
+        Assert.All(ranges, range => Assert.InRange(range, key.Minimum, key.Maximum));
     }
 
     [Fact]
-    public void Ultra_is_the_top_of_the_new_renderers_scales()
+    public void Turned_off_ray_tracing_keeps_its_reach_for_the_next_time()
     {
-        var ultra = GraphicsPreset.Ultra.NewRenderer;
+        var settings = Defaults().Copy();
+        RayTracing.Apply(settings, 3);
+        RayTracing.Apply(settings, RayTracing.Off);
 
-        Assert.Equal(3, ultra.LampShadows);
-        Assert.Equal(3, ultra.ContactShadows);
-        Assert.Equal(2, ultra.Occlusion);
-        Assert.Equal((6, 8), (ultra.OcclusionSlices, ultra.OcclusionSteps));
-        Assert.Equal(3, ultra.CabProbe);
-        Assert.Equal(3, ultra.ScreenReflections);
-        Assert.True(ultra.RayTracing && ultra.VolumetricFog);
-        Assert.Equal(4, ultra.FogQuality);
-        Assert.Equal(4, ultra.Clouds);
-        Assert.Equal(300, ultra.GrassDistance);
-        Assert.Equal(2.0, ultra.GrassDensity);
-        Assert.Equal(262144, ultra.Precipitation);
+        Assert.Equal("no", settings.Extra[RayTracing.Key]);
+        Assert.Equal("2000", settings.Extra[RayTracing.RangeKey]);
     }
 
     [Fact]
-    public void Grass_fades_out_beyond_where_it_is_drawn_in_full()
+    public void No_level_of_detail_turns_ray_tracing_on_or_off()
     {
-        var store = new TestInstallation().SettingsStore;
         foreach (var preset in GraphicsPreset.All)
         {
             var settings = Defaults().Copy();
+            RayTracing.Apply(settings, 2);
             preset.ApplyTo(settings);
-
-            Assert.True(int.Parse(store.Render(settings)["gfx.grass.fadedistance"]) > preset.NewRenderer.GrassDistance, preset.NameKey);
-        }
-    }
-
-    [Fact]
-    public void A_level_set_in_the_new_renderers_rows_is_told_from_the_others()
-    {
-        var settings = Defaults().Copy();
-        GraphicsPreset.Medium.ApplyTo(settings);
-        Assert.Same(GraphicsPreset.Medium, GraphicsPreset.Matching(settings));
-
-        settings.FogQuality = 4;
-
-        Assert.Null(GraphicsPreset.Matching(settings));
-    }
-
-    [Fact]
-    public void What_is_left_to_the_player_stays_through_a_level()
-    {
-        var settings = Defaults().Copy();
-        settings.RenderEngine = SimulatorSettings.VulkanEngine;
-        settings.AntiAliasing = AntiAliasingMode.Dlss;
-        settings.FrameGeneration = 2;
-        settings.VulkanDevice = "RTX";
-
-        foreach (var preset in GraphicsPreset.All)
-        {
-            preset.ApplyTo(settings);
-
+            Assert.Equal(2, RayTracing.LevelOf(settings));
             Assert.Same(preset, GraphicsPreset.Matching(settings));
-            Assert.Equal(AntiAliasingMode.Dlss, settings.AntiAliasing);
-            Assert.Equal(2, settings.FrameGeneration);
-            Assert.Equal("RTX", settings.VulkanDevice);
-        }
-    }
-
-    [Fact]
-    public void Ultra_is_the_top_of_everything_the_screen_offers()
-    {
-        var ultra = GraphicsPreset.Ultra;
-        double Top(string key) => SimulatorKeys.Named(key).Maximum;
-
-        Assert.Equal(8192, ultra.TextureSize);
-        Assert.Equal(8192, ultra.CabTextureSize);
-        Assert.Equal(8192, ultra.ShadowMap);
-        Assert.Equal(600, ultra.ShadowRange);
-        Assert.Equal(Steps.Anisotropy.Max(), ultra.Anisotropy);
-        Assert.Equal(AntiAliasingMode.Msaa8, ultra.AntiAliasing);
-        Assert.Equal(Steps.ReflectionUpdates.Max(), ultra.ReflectionsRate);
-        Assert.Equal(4, ultra.SmokeFidelity);
-        Assert.Equal(4, ultra.SplineFidelity);
-        Assert.Equal(200, ultra.BufferScale);
-        Assert.Equal(Top(GraphicsPreset.DrawRangeKey), ultra.DrawRange);
-        Assert.Equal(Top(GraphicsPreset.DistanceFactorKey), ultra.DistanceFactor);
-        Assert.Equal(Top(GraphicsPreset.SleeperKey), ultra.SleeperDistance);
-        Assert.Equal(Steps.DrawRangeFactors.Max(), ultra.DrawRangeFactor);
-        Assert.Equal(Top(GraphicsPreset.ReflectedInstancesKey), ultra.ReflectedInstances);
-        Assert.Equal(Top(GraphicsPreset.ReflectedVehiclesKey), ultra.ReflectedVehicles);
-        Assert.Equal(100, ultra.CabShadowsRange);
-
-        var extras = ultra.Extras!;
-        Assert.Equal(200, extras.PythonUpdateMs);
-        Assert.True(extras.MotionBlur && extras.ChromaticAberration && extras.Smoke);
-
-        var top = ultra.Top!;
-        Assert.Equal(Top(GraphicsTop.ScreenWindowFpsKey), top.ScreenWindowFps);
-        Assert.True(top.Screens && top.ScreenMipmaps && top.Sky && top.Cab && top.AirCouplers && top.SmoothTraction);
-    }
-
-    [Fact]
-    public void At_ultra_what_would_only_take_away_is_off()
-    {
-        var top = GraphicsPreset.Ultra.Top!;
-
-        // The longest shadows, the bottom of that scale.
-        Assert.Equal(0.2, top.ShadowAngleLimit);
-        Assert.Equal(0, top.TargetFps);
-        Assert.Equal(0, top.TextureRelease);
-        Assert.False(top.CompressTextures);
-        Assert.False(top.SkipDecor);
-    }
-
-    [Fact]
-    public void Ultra_undoes_what_was_moved_earlier()
-    {
-        var settings = Defaults().Copy();
-        settings.ShadowAngleLimit = 0.8;
-        settings.IgnoreIrrelevantTrains = true;
-        settings.Extra[GraphicsTop.TargetFpsKey] = "60";
-        settings.Extra[GraphicsTop.TextureReleaseKey] = "2";
-
-        GraphicsPreset.Ultra.ApplyTo(settings);
-
-        Assert.Same(GraphicsPreset.Ultra, GraphicsPreset.Matching(settings));
-        Assert.Equal(0.2, settings.ShadowAngleLimit);
-        Assert.False(settings.IgnoreIrrelevantTrains);
-        Assert.Equal("0", settings.Extra[GraphicsTop.TargetFpsKey]);
-        Assert.Equal("0", settings.Extra[GraphicsTop.TextureReleaseKey]);
-    }
-
-    [Fact]
-    public void Ultra_leaves_the_screens_in_their_own_windows_to_the_player()
-    {
-        var settings = Defaults().Copy();
-        settings.Extra["python.displaywindows"] = "yes";
-
-        GraphicsPreset.Ultra.ApplyTo(settings);
-
-        Assert.Equal("yes", settings.Extra["python.displaywindows"]);
-        Assert.Same(GraphicsPreset.Ultra, GraphicsPreset.Matching(settings));
-    }
-
-    [Fact]
-    public void The_other_levels_leave_what_only_ultra_sets()
-    {
-        foreach (var preset in GraphicsPreset.All.Where(preset => preset != GraphicsPreset.Ultra))
-        {
-            var settings = Defaults().Copy();
-            settings.IgnoreIrrelevantTrains = true;
-            settings.Extra[GraphicsTop.TargetFpsKey] = "60";
-
-            preset.ApplyTo(settings);
-
-            Assert.True(settings.IgnoreIrrelevantTrains, preset.NameKey);
-            Assert.Equal("60", settings.Extra[GraphicsTop.TargetFpsKey]);
-            Assert.Same(preset, GraphicsPreset.Matching(settings));
-        }
-    }
-
-    [Fact]
-    public void Ultra_is_not_recognised_with_one_of_its_values_moved()
-    {
-        var settings = Defaults().Copy();
-        GraphicsPreset.Ultra.ApplyTo(settings);
-        Assert.Same(GraphicsPreset.Ultra, GraphicsPreset.Matching(settings));
-
-        settings.Extra[GraphicsPreset.ReflectedVehiclesKey] = "250";
-
-        Assert.Null(GraphicsPreset.Matching(settings));
-    }
-
-    [Fact]
-    public void No_level_asks_for_a_range_the_renderer_would_raise_anyway()
-    {
-        Assert.All(GraphicsPreset.All, preset => Assert.True(preset.DrawRange >= 2000, preset.NameKey));
-    }
-
-    [Fact]
-    public void The_view_only_shortens_going_down_the_levels()
-    {
-        var factors = GraphicsPreset.All.Select(preset => preset.DistanceFactor).ToList();
-
-        Assert.Equal(factors.OrderBy(factor => factor), factors);
-        Assert.Equal(1, GraphicsPreset.High.DistanceFactor);
-    }
-
-    [Fact]
-    public void Shadows_reach_further_with_every_level_that_has_them()
-    {
-        static double Reach(GraphicsPreset preset) =>
-            SimulatorSettings.ShadowReach(preset.ShadowRange, preset.ShadowMap, legacyRenderer: false);
-
-        var reaches = GraphicsPreset.All.Where(preset => preset.Shadows).Select(Reach).ToList();
-
-        Assert.Equal(reaches.Distinct().OrderBy(reach => reach), reaches);
-        Assert.Equal(250, Reach(GraphicsPreset.High));
-        Assert.Equal(800, Reach(GraphicsPreset.VeryHigh));
-    }
-
-    [Fact]
-    public void Without_extras_the_settings_are_what_the_simulator_goes_by()
-    {
-        Assert.Equal(GraphicsExtras.None, GraphicsExtras.Of(Defaults()));
-        Assert.Equal(GraphicsTop.None, GraphicsTop.Of(Defaults()));
-    }
-
-    [Fact]
-    public void A_level_leaves_what_only_the_lowest_one_sets()
-    {
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-
-        GraphicsPreset.Low.ApplyTo(settings);
-
-        Assert.False(settings.MotionBlur);
-        Assert.Same(GraphicsPreset.Low, GraphicsPreset.Matching(settings));
-    }
-
-    [Fact]
-    public void Every_level_sets_the_buffer_and_is_not_recognised_with_another()
-    {
-        foreach (var preset in GraphicsPreset.All)
-        {
-            var settings = Defaults().Copy();
-            settings.BufferScalePercent = 120;
-
-            preset.ApplyTo(settings);
-            Assert.Equal(preset.BufferScale, settings.BufferScalePercent);
-
-            settings.BufferScalePercent = 120;
-            Assert.Null(GraphicsPreset.Matching(settings));
-        }
-    }
-
-    [Fact]
-    public void The_buffer_is_the_screen_at_high_and_climbs_through_it()
-    {
-        Assert.Equal(100, GraphicsPreset.High.BufferScale);
-        Assert.Equal(200, GraphicsPreset.Ultra.BufferScale);
-        Assert.InRange(GraphicsPreset.Minimal.BufferScale, 50, 100);
-    }
-
-    [Fact]
-    public void The_lowest_level_is_not_recognised_with_one_of_its_extras_undone()
-    {
-        var settings = Defaults().Copy();
-        GraphicsPreset.Minimal.ApplyTo(settings);
-
-        settings.Smoke = true;
-
-        Assert.Null(GraphicsPreset.Matching(settings));
-    }
-
-    [Fact]
-    public void The_extras_sit_on_the_steps_the_screen_offers()
-    {
-        foreach (var extras in new[] { GraphicsPreset.Minimal.Extras!, GraphicsPreset.Ultra.Extras! })
-            Assert.Contains(extras.PythonUpdateMs, new[] { 200, 400, 800, 1600 });
-    }
-
-    // ── Leaving an end of the scale ──────────────────────────────────────────
-
-    [Fact]
-    public void A_level_between_the_ends_chooses_only_its_own_keys()
-    {
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-        settings.Extra[GraphicsTop.TargetFpsKey] = "60";
-
-        var applied = new GraphicsPresetMemory().Apply(GraphicsPreset.Medium, settings);
-
-        Assert.Same(GraphicsPreset.Medium, GraphicsPreset.Matching(settings));
-        Assert.False(settings.MotionBlur);
-        Assert.Equal("60", settings.Extra[GraphicsTop.TargetFpsKey]);
-        Assert.Equal(GraphicsPreset.RowKeys, applied.RowKeys);
-        Assert.Equal(GraphicsPreset.Keys, applied.ChosenKeys);
-    }
-
-    [Fact]
-    public void Leaving_the_lowest_level_brings_back_what_was_there_before_it()
-    {
-        var memory = new GraphicsPresetMemory();
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-        var before = GraphicsExtras.Of(settings);
-
-        var entering = memory.Apply(GraphicsPreset.Minimal, settings);
-        Assert.Equal(GraphicsPreset.Minimal.Extras, GraphicsExtras.Of(settings));
-        Assert.Equal(GraphicsPreset.RowKeys, entering.RowKeys);
-        Assert.Equal(GraphicsPreset.Keys.Concat(GraphicsExtras.Keys), entering.ChosenKeys);
-
-        var leaving = memory.Apply(GraphicsPreset.Medium, settings);
-
-        Assert.Equal(before, GraphicsExtras.Of(settings));
-        Assert.Same(GraphicsPreset.Medium, GraphicsPreset.Matching(settings));
-        Assert.Equal(GraphicsPreset.RowKeys, leaving.RowKeys);
-        Assert.Equal(GraphicsPreset.Keys.Concat(GraphicsExtras.Keys), leaving.ChosenKeys);
-    }
-
-    [Fact]
-    public void Leaving_ultra_brings_back_what_was_there_before_it()
-    {
-        var memory = new GraphicsPresetMemory();
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-        settings.ShadowAngleLimit = 0.8;
-        settings.Extra[GraphicsTop.TargetFpsKey] = "60";
-        var extras = GraphicsExtras.Of(settings);
-        var top = GraphicsTop.Of(settings);
-
-        memory.Apply(GraphicsPreset.Ultra, settings);
-        var applied = memory.Apply(GraphicsPreset.VeryHigh, settings);
-
-        Assert.Equal(extras, GraphicsExtras.Of(settings));
-        Assert.Equal(top, GraphicsTop.Of(settings));
-        Assert.Same(GraphicsPreset.VeryHigh, GraphicsPreset.Matching(settings));
-        Assert.Equal(GraphicsPreset.RowKeys.Concat(GraphicsTop.RowKeys), applied.RowKeys);
-        Assert.Equal(GraphicsPreset.Keys.Concat(GraphicsExtras.Keys).Concat(GraphicsTop.Keys), applied.ChosenKeys);
-    }
-
-    [Fact]
-    public void Leaving_an_end_chosen_before_this_run_gives_the_simulators_own_values()
-    {
-        var settings = Defaults().Copy();
-        GraphicsPreset.Ultra.ApplyTo(settings);
-
-        var applied = new GraphicsPresetMemory().Apply(GraphicsPreset.Low, settings);
-
-        Assert.Equal(GraphicsExtras.None, GraphicsExtras.Of(settings));
-        Assert.Equal(GraphicsTop.None, GraphicsTop.Of(settings));
-        Assert.Same(GraphicsPreset.Low, GraphicsPreset.Matching(settings));
-        Assert.Equal(GraphicsPreset.RowKeys.Concat(GraphicsTop.RowKeys), applied.RowKeys);
-    }
-
-    [Fact]
-    public void One_end_to_the_other_keeps_what_was_there_before_either()
-    {
-        var memory = new GraphicsPresetMemory();
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-        var extras = GraphicsExtras.Of(settings);
-        var top = GraphicsTop.Of(settings);
-
-        memory.Apply(GraphicsPreset.Minimal, settings);
-        var toUltra = memory.Apply(GraphicsPreset.Ultra, settings);
-        Assert.Same(GraphicsPreset.Ultra, GraphicsPreset.Matching(settings));
-        Assert.Equal(GraphicsPreset.RowKeys.Concat(GraphicsTop.RowKeys), toUltra.RowKeys);
-
-        var toMinimal = memory.Apply(GraphicsPreset.Minimal, settings);
-        Assert.Same(GraphicsPreset.Minimal, GraphicsPreset.Matching(settings));
-        // Ultra's own values go, Minimal has no say over them.
-        Assert.Equal(top, GraphicsTop.Of(settings));
-        Assert.Equal(GraphicsPreset.RowKeys.Concat(GraphicsTop.RowKeys), toMinimal.RowKeys);
-
-        memory.Apply(GraphicsPreset.Medium, settings);
-        Assert.Equal(extras, GraphicsExtras.Of(settings));
-    }
-
-    [Fact]
-    public void What_was_remembered_comes_back_only_once()
-    {
-        var memory = new GraphicsPresetMemory();
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-
-        memory.Apply(GraphicsPreset.Minimal, settings);
-        memory.Apply(GraphicsPreset.Medium, settings);
-        Assert.False(settings.MotionBlur);
-
-        // Moved since, and no end left behind this time: it stays as moved.
-        settings.MotionBlur = true;
-        var applied = memory.Apply(GraphicsPreset.High, settings);
-
-        Assert.True(settings.MotionBlur);
-        Assert.Equal(GraphicsPreset.RowKeys, applied.RowKeys);
-        Assert.Equal(GraphicsPreset.Keys, applied.ChosenKeys);
-    }
-
-    [Fact]
-    public void A_level_applied_twice_at_an_end_remembers_what_came_before_the_first()
-    {
-        var memory = new GraphicsPresetMemory();
-        var settings = Defaults().Copy();
-        settings.MotionBlur = false;
-        var before = GraphicsExtras.Of(settings);
-
-        memory.Apply(GraphicsPreset.Minimal, settings);
-        memory.Apply(GraphicsPreset.Minimal, settings);
-        memory.Apply(GraphicsPreset.Low, settings);
-
-        Assert.Equal(before, GraphicsExtras.Of(settings));
-    }
-
-    [Fact]
-    public void A_level_applied_is_recognised_until_one_value_moves()
-    {
-        foreach (var preset in GraphicsPreset.All)
-        {
-            var settings = Defaults().Copy();
-            preset.ApplyTo(settings);
-            Assert.Same(preset, GraphicsPreset.Matching(settings));
-
-            settings.DynamicLights = 6;
-            Assert.Null(GraphicsPreset.Matching(settings));
-        }
-    }
-
-    [Fact]
-    public void Every_level_sits_on_the_steps_the_screen_offers()
-    {
-        void OnSteps(double value, string name)
-        {
-            var key = SimulatorKeys.Named(name);
-            Assert.InRange(value, key.Minimum, key.Maximum);
-            double steps = value / key.Step;
-            Assert.Equal(Math.Round(steps), steps, 6);
-        }
-
-        foreach (var preset in GraphicsPreset.All)
-        {
-            OnSteps(preset.DistanceFactor, GraphicsPreset.DistanceFactorKey);
-            OnSteps(preset.DrawRange, GraphicsPreset.DrawRangeKey);
-            OnSteps(preset.SleeperDistance, GraphicsPreset.SleeperKey);
-            OnSteps(preset.ReflectedInstances, GraphicsPreset.ReflectedInstancesKey);
-            OnSteps(preset.ReflectedVehicles, GraphicsPreset.ReflectedVehiclesKey);
-            Assert.InRange(preset.NewRenderer.CabProbeInterval, 1, 120);
-            Assert.InRange(preset.NewRenderer.GrassDistance, 20, 300);
-            Assert.Equal(0, preset.NewRenderer.GrassDistance % 10);
-            Assert.Equal(0, preset.NewRenderer.GrassDensity % 0.25);
-            Assert.Contains(preset.NewRenderer.Precipitation, new[] { 16384, 32768, 65536, 131072, 262144 });
-            Assert.True(Steps.IndexOf(Steps.Anisotropy, preset.Anisotropy) >= 0, preset.NameKey);
-            Assert.True(Steps.IndexOf(Steps.ReflectionUpdates, preset.ReflectionsRate) >= 0, preset.NameKey);
-            Assert.True(Steps.IndexOf(Steps.DrawRangeFactors, preset.DrawRangeFactor) >= 0, preset.NameKey);
-            foreach (int size in new[] { preset.TextureSize, preset.CabTextureSize, preset.ShadowMap })
-                Assert.True(size is >= 512 and <= 8192 && (size & (size - 1)) == 0, preset.NameKey);
-            Assert.True(preset.ShadowRange >= SimulatorSettings.ShadowRangeFloor(preset.ShadowMap), preset.NameKey);
-            Assert.Equal(0, preset.CabShadowsRange % 10);
         }
     }
 
     // ── A level for one part ─────────────────────────────────────────────────
 
     private static GraphicsGroupLevels Groups() => new(new TestInstallation().SettingsStore);
-
-    [Fact]
-    public void Every_key_a_level_sets_but_those_of_the_whole_belongs_to_one_part()
-    {
-        var inGroups = GraphicsGroup.All.SelectMany(group => group.Keys).ToList();
-
-        Assert.Equal(inGroups.Distinct(), inGroups);
-        Assert.Empty(inGroups.Except(GraphicsPreset.Keys).Except(GraphicsExtras.Keys).Except(GraphicsTop.Keys));
-        Assert.Equal(new[] { "gfx.antialiasing", "gfx.buffer.percent", "gfx.extraeffects", "gfx.postfx.bloom", "multisampling", "starter.bufferscale" },
-                     GraphicsPreset.Keys.Except(inGroups).OrderBy(key => key, StringComparer.Ordinal));
-    }
 
     [Fact]
     public void One_part_moves_alone()
@@ -652,9 +329,10 @@ public class GraphicsPresetTests
         Assert.Equal(GraphicsPreset.Low.ShadowMap, moved.ShadowMapResolution);
         Assert.Equal(GraphicsPreset.Low.ShadowRange, moved.ShadowProjectionRange);
         Assert.Equal(GraphicsPreset.Low.ShadowRank, moved.ShadowRankCutoff);
+        Assert.Equal("low", moved.Extra["gfx.lights.shadows"]);
         Assert.Equal(settings.MaxTextureSize, moved.MaxTextureSize);
-        Assert.Equal(settings.DynamicLights, moved.DynamicLights);
-        Assert.Equal(settings.BufferScalePercent, moved.BufferScalePercent);
+        Assert.Equal(settings.Extra["gfx.ssr"], moved.Extra["gfx.ssr"]);
+        Assert.Equal(settings.AntiAliasing, moved.AntiAliasing);
 
         var levels = groups.LevelsOf(moved);
         Assert.Same(GraphicsPreset.Low, levels[GraphicsGroup.Shadows]);
@@ -663,41 +341,33 @@ public class GraphicsPresetTests
     }
 
     [Fact]
-    public void Every_part_shows_ultra_when_the_whole_is_at_ultra()
+    public void Every_part_shows_the_level_the_whole_is_at()
     {
-        var settings = Defaults().Copy();
-        GraphicsPreset.Ultra.ApplyTo(settings);
-
-        Assert.All(Groups().LevelsOf(settings).Values, level => Assert.Same(GraphicsPreset.Ultra, level));
-
-        // The row of a key at the simulator's own value leaves it out of the file.
-        settings.Extra.Remove(GraphicsTop.TextureReleaseKey);
-
-        Assert.Same(GraphicsPreset.Ultra, Groups().LevelsOf(settings)[GraphicsGroup.Textures]);
+        foreach (var preset in GraphicsPreset.All)
+            Assert.All(Groups().LevelsOf(At(preset)).Values, level => Assert.Same(preset, level));
     }
 
     [Fact]
     public void A_part_moved_by_hand_is_at_no_level_and_the_others_keep_theirs()
     {
         var settings = AtHigh();
-        settings.DynamicLights = 6;
+        settings.ReflectionsFidelity = 0;
 
         var levels = Groups().LevelsOf(settings);
 
-        Assert.Null(levels[GraphicsGroup.Lights]);
+        Assert.Null(levels[GraphicsGroup.Reflections]);
         Assert.Same(GraphicsPreset.High, levels[GraphicsGroup.Shadows]);
     }
 
     [Fact]
-    public void Every_part_at_a_level_and_the_buffer_with_it_is_that_level()
+    public void Every_part_at_a_level_and_the_anti_aliasing_with_it_is_that_level()
     {
         var groups = Groups();
-        foreach (var level in GraphicsPreset.All.Where(level => level.Extras is null))
+        foreach (var level in GraphicsPreset.All)
         {
             var settings = Defaults().Copy();
             foreach (var group in GraphicsGroup.All)
                 settings = groups.Apply(group, level, settings);
-            settings.BufferScalePercent = level.BufferScale;
             settings.AntiAliasing = level.AntiAliasing;
 
             Assert.Same(level, GraphicsPreset.Matching(settings));
@@ -711,33 +381,5 @@ public class GraphicsPresetTests
         foreach (var group in GraphicsGroup.All)
             foreach (var level in GraphicsPreset.All)
                 Assert.Same(level, groups.LevelsOf(groups.Apply(group, level, Defaults()))[group]);
-    }
-
-    [Fact]
-    public void Leaving_an_end_in_a_part_gives_the_simulators_own_for_what_only_the_end_sets()
-    {
-        var groups = Groups();
-        var settings = AtHigh();
-
-        var ultra = groups.Apply(GraphicsGroup.Textures, GraphicsPreset.Ultra, settings);
-        Assert.False(ultra.CompressTextures);
-        Assert.Same(GraphicsPreset.Ultra, groups.LevelsOf(ultra)[GraphicsGroup.Textures]);
-
-        var back = groups.Apply(GraphicsGroup.Textures, GraphicsPreset.High, ultra);
-        Assert.Equal(GraphicsTop.None.CompressTextures, back.CompressTextures);
-        Assert.Same(GraphicsPreset.High, groups.LevelsOf(back)[GraphicsGroup.Textures]);
-    }
-
-    [Fact]
-    public void A_level_in_a_part_between_the_ends_leaves_what_only_an_end_sets()
-    {
-        var settings = AtHigh();
-        settings.MotionBlur = false;
-
-        settings.Smoke = false;
-
-        var nature = Groups().Apply(GraphicsGroup.Nature, GraphicsPreset.VeryHigh, settings);
-        Assert.False(nature.Smoke);
-        Assert.Equal(GraphicsPreset.VeryHigh.SmokeFidelity, nature.SmokeFidelity);
     }
 }

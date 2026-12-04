@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
 using StarterNG.Classes;
 using StarterNG.Domain.Settings;
+using StarterNG.Infrastructure.Adapters;
 
 namespace StarterNG.Infrastructure.Settings;
 
@@ -24,16 +26,6 @@ public sealed class SettingsSerializer
         s.PhysicsLog = false;
     }
 
-    private readonly bool _dlssPlatform;
-
-    /// <param name="dlssPlatform">Whether the simulator can have DLSS here at all (not on macOS).</param>
-    public SettingsSerializer(bool dlssPlatform = true)
-    {
-        _dlssPlatform = dlssPlatform;
-    }
-
-    public bool DlssPlatform => _dlssPlatform;
-
     public void Read(SimulatorSettings s, ConfigFile c)
     {
         s.LanguageWasSet = c.Has("lang");
@@ -45,20 +37,19 @@ public sealed class SettingsSerializer
         s.FpsAverage = c.GetDouble("fpsaverage", 0);
         s.PauseOnStart = c.GetBool("pause", false);
 
+        // As the old starter read it (src/uSettings.pas): of X its level and its sign, of Y
+        // only the sign. Both are written as that starter wrote them, one of its four speeds
+        // and 0.5, whatever the file had. A number that cannot be read leaves the standard level.
         var mouse = c.GetTokens("mousescale");
-        if (mouse.Length >= 1 && double.TryParse(mouse[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double mx))
+        if (mouse.Length >= 1 && TryParseMouseScale(mouse[0], out double mx))
         {
             s.InvertMouseHorizontal = mx < 0;
-            s.MouseScaleXMagnitude = Math.Abs(mx);
-            s.CursorSensitivity = SensitivityStep(mx);
+            s.CursorSensitivity = SimulatorSettings.MouseLevelOf(mx);
         }
-        if (mouse.Length >= 2 && double.TryParse(mouse[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double my))
-        {
-            s.InvertMouseVertical = my < 0;
-            s.MouseScaleYMagnitude = Math.Abs(my);
-        }
+        if (mouse.Length >= 1)
+            s.InvertMouseVertical = mouse.Length >= 2 && TryParseMouseScale(mouse[1], out double my) && my < 0;
 
-        s.IgnoreGamepad = !c.GetBool("input.gamepad", true);
+        s.IgnoreGamepad = !c.GetBool("input.gamepad", false);
         s.FeedbackMode = Clamp(c.GetInt("feedbackmode", 1), 0, 5);
         s.FeedbackPort = c.GetInt("feedbackport", 888);
         s.UartEnabled = c.Has("uart");
@@ -91,8 +82,10 @@ public sealed class SettingsSerializer
         s.VirtualShunting = c.GetBool("ai.trainman", true);
         s.LogMissingVehicleFiles = c.GetBool("starter.logmissingvehicles", false);
 
-        s.RenderEngine = SimulatorSettings.RenderEngineOf(c.GetString("gfxrenderer", "full"));
-        s.VulkanDevice = c.GetString("gfx.vulkan.device", "");
+        // Vulkan unless the file says otherwise: the simulator's own is OpenGL, so the starter always writes it.
+        string renderer = c.GetString("gfxrenderer", SimulatorSettings.WordOf(GraphicsBackend.Vulkan)).Trim();
+        s.Backend = SimulatorSettings.BackendOf(renderer);
+        s.RendererWord = renderer.Length > 0 && !SimulatorSettings.KnownRendererWord(renderer) ? renderer : null;
         s.Width = c.GetInt("width", 1280);
         s.Height = c.GetInt("height", 720);
         s.BufferScalePercent = ReadBufferScale(c);
@@ -100,9 +93,6 @@ public sealed class SettingsSerializer
         s.MaxCabTextureSize = c.GetInt("maxcabtexturesize", 4096);
         s.TextureFiltering = Math.Max(1, c.GetDouble("anisotropicfiltering", 8));
         s.AntiAliasing = ReadAntiAliasing(c);
-        s.DlssPreset = c.GetString("gfx.dlss.preset", "default").ToLowerInvariant();
-        s.FrameGeneration = ParseFrameGeneration(FirstToken(c, "gfx.framegeneration"));
-        s.Reflex = ParseReflex(FirstToken(c, "gfx.reflex"));
         s.DynamicLights = Clamp(c.GetInt("dynamiclights", 7), 0, 7);
         s.DrawRangeFactor = c.GetDouble("gfx.drawrange.factor.max", 3.0);
         s.VSync = c.GetBool("vsync", false);
@@ -112,36 +102,7 @@ public sealed class SettingsSerializer
         s.MotionBlur = c.GetBool("gfx.postfx.motionblur.enabled", true);
         s.ExtraEffects = c.GetBool("gfx.extraeffects", true);
         s.EnvMap = c.GetBool("gfx.envmap.enabled", true);
-        s.UseVbo = c.GetBool("usevbo", true);
-        s.RenderShadows = c.GetBool("shadows", true);
-        s.ShadowSdsm = c.GetBool("gfx.shadow.sdsm", false);
-        s.LightShadows = ParseLevel(FirstToken(c, "gfx.lights.shadows"), 2, 3);
-        s.ContactShadows = ParseLevel(FirstToken(c, "gfx.contactshadows"), 0, 3);
-        s.LightsClustered = c.GetBool("gfx.lights.clustered", true);
-        s.AmbientOcclusion = ParseAmbientOcclusion(FirstToken(c, "gfx.postfx.ao"));
-        var aoQuality = c.GetTokens("gfx.postfx.ao.quality");
-        s.AoSlices = aoQuality.Length >= 1 ? ParseInt(aoQuality[0], 3) : 3;
-        s.AoSteps = aoQuality.Length >= 2 ? ParseInt(aoQuality[1], 4) : 4;
-        s.AoLighting = c.GetBool("gfx.postfx.ao.lighting", true);
-        s.CabProbe = ParseCabProbe(FirstToken(c, "gfx.cabprobe"));
-        s.CabProbeInterval = c.GetInt("gfx.cabprobe.interval", 4);
-        s.CabProbeBounce = c.GetDouble("gfx.cabprobe.bounce", 1.0);
-        s.CabProbeReflections = c.GetBool("gfx.cabprobe.reflections", true);
-        s.CabLampLight = c.GetBool("gfx.lights.cab", true);
-        s.DepthPrepassScene = c.GetBool("gfx.depthprepass.scene", false);
-        s.Ssr = ParseLevel(FirstToken(c, "gfx.ssr"), 2, 3);
-        s.RayTracing = c.GetBool("gfx.raytracing", false);
-        s.RayTracingRange = (int)Math.Round(c.GetDouble("gfx.raytracing.range", 500));
-        s.VolumetricFog = ParseVolumetricFog(FirstToken(c, "gfx.fog"));
-        s.FogQuality = ParseFogQuality(FirstToken(c, "gfx.fog.quality"));
-        s.Clouds = ParseLevel(FirstToken(c, "gfx.clouds"), 2, 4);
-        s.CloudShadows = c.GetBool("gfx.clouds.shadows", true);
-        s.Grass = c.GetBool("gfx.grass", true);
-        s.GrassDistance = (int)Math.Round(c.GetDouble("gfx.grass.distance", 60));
-        s.GrassDensity = c.GetDouble("gfx.grass.density", 1.0);
-        s.PrecipitationParticles = c.GetInt("gfx.precipitation.particles", 65536);
-        s.Bloom = c.GetBool("gfx.postfx.bloom", true);
-        s.AutoExposure = c.GetBool("gfx.postfx.autoexposure", true);
+        s.RenderShadows = c.GetBool("gfx.shadowmap.enabled", true);
         // A negative rate counts as its size; none at all, as never.
         double reflections = Math.Abs(c.GetDouble("gfx.reflections.framerate", 1 / 300.0));
         s.ReflectionsFramerate = reflections > 0 ? reflections : 1 / 300.0;
@@ -153,9 +114,9 @@ public sealed class SettingsSerializer
         if (shadowTune.Length >= 2) s.ShadowTuneUnused[0] = shadowTune[1];
         if (shadowTune.Length >= 4) s.ShadowTuneUnused[1] = shadowTune[3];
 
-        s.CabShadowsRange = (int)Math.Round(c.GetDouble("gfx.shadows.cab.range", 0));
         s.ShadowRankCutoff = c.GetInt("gfx.shadow.rank.cutoff", 3);
-        s.ReflectionsFidelity = Clamp(c.GetInt("gfx.reflections.fidelity", 0), 0, 2);
+        // the simulator's own: track sections, models and vehicles (Globals.h)
+        s.ReflectionsFidelity = Clamp(c.GetInt("gfx.reflections.fidelity", 2), 0, 2);
         s.FieldOfView = Clamp((int)Math.Round(c.GetDouble("fieldofview", 45)), 10, 75);
         s.PythonScreens = c.GetBool("python.enabled", true);
         s.PythonThreadedUpload = c.GetBool("python.threadedupload", true);
@@ -165,7 +126,7 @@ public sealed class SettingsSerializer
         if (s.FpsLimitEnabled) s.FpsLimit = fpsLimit;
         s.ShadowAngleLimit = c.GetDouble("gfx.shadow.angle.min", 0.2);
         s.FullscreenWindowed = c.GetBool("fullscreenwindowed", false);
-        s.RenderAngleVulkan = string.Equals(c.GetString("gfx.angleplatform", ""), "vulkan", StringComparison.OrdinalIgnoreCase);
+        s.FullscreenMonitor = LegacyText.Utf8From1250(c.GetString("fullscreenmonitor", "").Trim());
 
         s.SplineFidelity = Clamp(c.GetInt("splinefidelity", 1), 1, 4);
         s.FullPhysics = c.GetBool("fullphysics", true);
@@ -202,7 +163,6 @@ public sealed class SettingsSerializer
 
         s.CompressTextures = c.GetBool("compresstex", true);
         s.ScaleSpeculars = c.GetBool("scalespeculars", true);
-        s.UseGLES = c.GetBool("gfx.usegles", false);
         s.ShaderGamma = c.GetBool("gfx.shadergamma", false);
         s.ScreenMipmaps = c.GetBool("python.mipmaps", true);
         s.ExtendedModelConversion = c.GetInt("convertmodels", 0) != 0;
@@ -214,6 +174,9 @@ public sealed class SettingsSerializer
         s.AutoCloseStarter = c.GetBool("starter.autoclose", false);
         s.LargeThumbnails = c.GetBool("starter.largethumbnails", false);
         s.AutoExpandSceneryTree = c.GetBool("starter.expandtree", false);
+        s.AdvancedSettings = c.GetBool("starter.settings.advanced", false);
+        s.MovedToStandard = c.GetBool("starter.settings.standard", false);
+        s.Revision = c.GetInt("starter.settings.revision", 0);
         s.CpuNotice = c.GetBool("starter.cpunotice", true);
         s.Gpu = string.Equals(c.GetString("starter.gpu", "discrete"), "system", StringComparison.OrdinalIgnoreCase)
             ? GpuPreference.System
@@ -237,8 +200,11 @@ public sealed class SettingsSerializer
         foreach (var key in SimulatorKeys.All)
             if (c.Has(key.Key))
                 s.Extra[key.Key] = c.GetRaw(key.Key) ?? string.Empty;
+            // the faster choice the simulator's own default is not: written whether or not the file had it
+            else if (key.Writes)
+                s.Extra[key.Key] = key.Default;
 
-        GraphicsRules.Normalize(s, _dlssPlatform);
+        GraphicsRules.Normalize(s);
     }
 
     /// <summary>
@@ -248,14 +214,36 @@ public sealed class SettingsSerializer
     /// </summary>
     public static readonly string[] FixedLengthKeys = { "uart", "uarttune", "uartfeature" };
 
-    /// <summary>Keys written only when they say something, besides those of <see cref="SimulatorKeys"/>.</summary>
-    public static readonly string[] OptionalKeys = { "fpslimit", "gfx.angleplatform", "gfx.vulkan.device" };
+    /// <summary>
+    /// Keys the simulator takes more than one line of (utilities/Globals.cpp), each adding one more: of these a
+    /// line again is no duplicate.
+    /// </summary>
+    public static readonly string[] RepeatableKeys = { "network.server", "python.viewport", "extraviewport", "test.vehicle" };
 
-    /// <summary>Keys no simulator reads any more, taken out of the file on a save.</summary>
+    /// <summary>Keys written only when they say something, besides those of <see cref="SimulatorKeys"/>.</summary>
+    public static readonly string[] OptionalKeys = { "fpslimit", "fullscreenmonitor" };
+
+    /// <summary>
+    /// Keys the simulator no longer goes by, taken out of the file on a save: those of the renderers it has no more,
+    /// which it logs as unsupported (usevbo, gfx.usegles, gfx.angleplatform, the frame buffer's size in pixels in
+    /// place of gfx.buffer.percent), those it reads and does nothing with, and the starter's own of before.
+    /// </summary>
     public static readonly string[] ObsoleteKeys =
     {
         "gfx.postfx.tonemapping",
         "starter.developertools",
+        "usevbo",
+        "gfx.usegles",
+        "gfx.angleplatform",
+        "gfx.framebuffer.width",
+        "gfx.framebuffer.height",
+        "starter.bufferscale",
+        "shadows",
+        "gfx.shadows.cab.range",
+        "smoothtraction",
+        "skyenabled",
+        "hideconsole",
+        "slowmotion",
     };
 
     /// <summary>
@@ -265,7 +253,7 @@ public sealed class SettingsSerializer
     public void Write(SimulatorSettings settings, ConfigFile c)
     {
         var s = settings.Copy();
-        GraphicsRules.Normalize(s, _dlssPlatform);
+        GraphicsRules.Normalize(s);
 
         c.Set("lang", string.IsNullOrWhiteSpace(s.LanguageCode)
             ? "en"
@@ -274,14 +262,11 @@ public sealed class SettingsSerializer
         c.SetBool("inactivepause", s.PauseWhenInactive);
         c.SetBool("pause", s.PauseOnStart);
 
-        double magnitude = SensitivityStep(s.MouseScaleXMagnitude) == s.CursorSensitivity
-            ? s.MouseScaleXMagnitude
-            : s.CursorSensitivity;
-        double mx = magnitude * (s.InvertMouseHorizontal ? -1 : 1);
-        double my = s.MouseScaleYMagnitude * (s.InvertMouseVertical ? -1 : 1);
+        double mx = SimulatorSettings.MouseScaleOf(s.CursorSensitivity) * (s.InvertMouseHorizontal ? -1 : 1);
+        double my = SimulatorSettings.MouseScaleY * (s.InvertMouseVertical ? -1 : 1);
         c.Set("mousescale",
-            $"{mx.ToString("R", CultureInfo.InvariantCulture)} " +
-            $"{my.ToString("R", CultureInfo.InvariantCulture)}");
+            $"{mx.ToString("0.0", CultureInfo.InvariantCulture)} " +
+            $"{my.ToString("0.0", CultureInfo.InvariantCulture)}");
 
         c.SetBool("input.gamepad", !s.IgnoreGamepad);
         c.SetInt("feedbackmode", s.FeedbackMode);
@@ -312,27 +297,18 @@ public sealed class SettingsSerializer
         c.SetBool("ai.trainman", s.VirtualShunting);
         c.SetBool("starter.logmissingvehicles", s.LogMissingVehicleFiles);
 
-        c.Set("gfxrenderer", SimulatorSettings.RenderEngines[Clamp(s.RenderEngine, 0, SimulatorSettings.RenderEngines.Length - 1)]);
-        if (!string.IsNullOrWhiteSpace(s.VulkanDevice)) c.Set("gfx.vulkan.device", s.VulkanDevice.Trim());
+        c.Set("gfxrenderer", s.RendererWord ?? SimulatorSettings.WordOf(s.Backend));
         c.SetInt("width", s.Width);
         c.SetInt("height", s.Height);
-        c.SetInt("starter.bufferscale", s.BufferScalePercent);
-        int fbw = (int)Math.Round(s.Width * s.BufferScalePercent / 100.0);
-        int fbh = (int)Math.Round(s.Height * s.BufferScalePercent / 100.0);
-        // The size for the simulators before gfx.buffer.percent, which pass that one over and the other way round.
-        c.SetInt("gfx.framebuffer.width", fbw);
-        c.SetInt("gfx.framebuffer.height", fbh);
-        c.SetInt("gfx.buffer.percent", s.BufferScalePercent);
+        // The simulator draws at this part of the window and stretches it to the window.
+        c.SetDouble("gfx.buffer.percent", s.BufferScalePercent / 100.0);
         c.SetInt("maxtexturesize", s.MaxTextureSize);
         c.SetInt("maxcabtexturesize", s.MaxCabTextureSize);
         c.SetDouble("anisotropicfiltering", s.TextureFiltering);
-        // multisampling is what older simulators read; gfx.antialiasing overrides it in the new ones, but only from
-        // a later line, since each key sets the mode as it is read.
+        // The older key for the simulators before gfx.antialiasing; of the two, the simulator heeds the one further
+        // down, which SettingsStore keeps gfx.antialiasing.
         c.SetInt("multisampling", MultisamplingLevel(s.AntiAliasing));
-        c.Set("gfx.antialiasing", AntiAliasingToken(s.AntiAliasing));
-        c.Set("gfx.dlss.preset", s.DlssPreset);
-        c.Set("gfx.framegeneration", s.FrameGeneration > 1 ? $"x{s.FrameGeneration}" : "off");
-        c.Set("gfx.reflex", s.Reflex switch { 1 => "on", 2 => "boost", _ => "off" });
+        c.Set("gfx.antialiasing", AntiAliasingWord(s.AntiAliasing));
         c.SetInt("dynamiclights", s.DynamicLights);
         c.SetDouble("gfx.drawrange.factor.max", s.DrawRangeFactor);
         c.SetBool("vsync", s.VSync);
@@ -342,40 +318,11 @@ public sealed class SettingsSerializer
         c.SetBool("gfx.postfx.motionblur.enabled", s.MotionBlur);
         c.SetBool("gfx.extraeffects", s.ExtraEffects);
         c.SetBool("gfx.envmap.enabled", s.EnvMap);
-        c.SetBool("usevbo", s.UseVbo);
-        c.SetBool("shadows", s.RenderShadows);
         c.SetBool("gfx.shadowmap.enabled", s.RenderShadows);
-        c.SetBool("gfx.shadow.sdsm", s.ShadowSdsm);
-        c.Set("gfx.lights.shadows", LevelToken(s.LightShadows));
-        c.Set("gfx.contactshadows", LevelToken(s.ContactShadows));
-        c.SetBool("gfx.lights.clustered", s.LightsClustered);
-        c.Set("gfx.postfx.ao", s.AmbientOcclusion switch { 1 => "ssao", 2 => "gtao", _ => "no" });
-        c.Set("gfx.postfx.ao.quality", $"{s.AoSlices} {s.AoSteps}");
-        c.SetBool("gfx.postfx.ao.lighting", s.AoLighting);
-        c.Set("gfx.cabprobe", LevelToken(s.CabProbe));
-        c.SetInt("gfx.cabprobe.interval", s.CabProbeInterval);
-        c.SetDouble("gfx.cabprobe.bounce", s.CabProbeBounce);
-        c.SetBool("gfx.cabprobe.reflections", s.CabProbeReflections);
-        c.Set("gfx.ssr", LevelToken(s.Ssr));
-        c.SetBool("gfx.raytracing", s.RayTracing);
-        c.SetInt("gfx.raytracing.range", s.RayTracingRange);
-        c.Set("gfx.fog", s.VolumetricFog ? "yes" : "analytic");
-        c.Set("gfx.fog.quality", LevelToken(s.FogQuality));
-        c.Set("gfx.clouds", LevelToken(s.Clouds));
-        c.SetBool("gfx.clouds.shadows", s.CloudShadows);
-        c.SetBool("gfx.grass", s.Grass);
-        c.SetInt("gfx.grass.distance", s.GrassDistance);
-        // The grass thins out past its distance; the simulator's own default keeps a sixth of it for that.
-        c.SetInt("gfx.grass.fadedistance", Math.Min(600, s.GrassDistance + Math.Max(10, s.GrassDistance / 6)));
-        c.SetDouble("gfx.grass.density", s.GrassDensity);
-        c.SetInt("gfx.precipitation.particles", s.PrecipitationParticles);
-        c.SetBool("gfx.postfx.bloom", s.Bloom);
-        c.SetBool("gfx.postfx.autoexposure", s.AutoExposure);
         c.Set("gfx.reflections.framerate", s.ReflectionsFramerate.ToString("0.######", CultureInfo.InvariantCulture));
         c.Set("shadowtune",
             $"{s.ShadowMapResolution} {s.ShadowTuneUnused[0]} " +
             $"{s.ShadowProjectionRange} {s.ShadowTuneUnused[1]}");
-        c.SetInt("gfx.shadows.cab.range", s.CabShadowsRange);
         c.SetInt("gfx.shadow.rank.cutoff", s.ShadowRankCutoff);
         c.SetInt("gfx.reflections.fidelity", s.ReflectionsFidelity);
         c.SetInt("fieldofview", s.FieldOfView);
@@ -384,7 +331,9 @@ public sealed class SettingsSerializer
         if (s.FpsLimitEnabled) c.SetDouble("fpslimit", s.FpsLimit);
         c.SetDouble("gfx.shadow.angle.min", s.ShadowAngleLimit);
         c.SetBool("fullscreenwindowed", s.FullscreenWindowed);
-        if (s.RenderAngleVulkan) c.Set("gfx.angleplatform", "vulkan");
+        // The simulator compares the word with GLFW's name of the monitor, which is UTF-8.
+        if (!string.IsNullOrWhiteSpace(s.FullscreenMonitor))
+            c.Set("fullscreenmonitor", LegacyText.Utf8As1250(s.FullscreenMonitor.Trim()));
 
         c.SetInt("splinefidelity", s.SplineFidelity);
         c.SetBool("fullphysics", s.FullPhysics);
@@ -419,7 +368,6 @@ public sealed class SettingsSerializer
 
         c.SetBool("compresstex", s.CompressTextures);
         c.SetBool("scalespeculars", s.ScaleSpeculars);
-        c.SetBool("gfx.usegles", s.UseGLES);
         c.SetBool("gfx.shadergamma", s.ShaderGamma);
         c.SetBool("python.mipmaps", s.ScreenMipmaps);
         c.Set("convertmodels", s.ExtendedModelConversion ? "143" : "0");
@@ -431,6 +379,9 @@ public sealed class SettingsSerializer
         c.SetBool("starter.autoclose", s.AutoCloseStarter);
         c.SetBool("starter.largethumbnails", s.LargeThumbnails);
         c.SetBool("starter.expandtree", s.AutoExpandSceneryTree);
+        c.SetBool("starter.settings.advanced", s.AdvancedSettings);
+        c.SetBool("starter.settings.standard", s.MovedToStandard);
+        c.SetInt("starter.settings.revision", s.Revision);
         c.SetBool("starter.cpunotice", s.CpuNotice);
         c.Set("starter.gpu", s.Gpu == GpuPreference.System ? "system" : "discrete");
         c.SetInt("starter.batterydefault", (int)s.ReadyOverride);
@@ -449,14 +400,17 @@ public sealed class SettingsSerializer
                 c.Set(key.Key, value.Trim());
     }
 
-    // What the simulator goes by: up to 4 a part of the window, above it percents.
-    private static int ReadBufferScale(ConfigFile c)
+    /// <summary>
+    /// <paramref name="keys"/> with the keys that say the same setting along with them: the anti-aliasing is
+    /// written in two keys, the older for the simulators before the newer one.
+    /// </summary>
+    public static IReadOnlyCollection<string> WithCompanions(IReadOnlyCollection<string> keys)
     {
-        if (!c.Has("gfx.buffer.percent"))
-            return Clamp(c.GetInt("starter.bufferscale", 100), 25, 200);
-
-        double value = c.GetDouble("gfx.buffer.percent", 100);
-        return Clamp((int)Math.Round(value > 4 ? value : value * 100), 25, 200);
+        if (!keys.Intersect(GraphicsGroup.AntiAliasingKeys, StringComparer.OrdinalIgnoreCase).Any())
+            return keys;
+        var all = new HashSet<string>(keys, StringComparer.OrdinalIgnoreCase);
+        all.UnionWith(GraphicsGroup.AntiAliasingKeys);
+        return all;
     }
 
     // The OpenAL Soft options. The names (devices, HRTF data sets, resamplers) can hold spaces, so
@@ -524,40 +478,83 @@ public sealed class SettingsSerializer
         return tokens.Length > 0 ? tokens[0].ToLowerInvariant() : string.Empty;
     }
 
-    // The names the simulator takes for Vulkan; every other word is OpenGL to the screen, and stays in the file until changed.
-    // Whichever of the two keys comes later in the file decides, as each sets the mode when the simulator reads it.
+    private static int ReadBufferScale(ConfigFile c) =>
+        Clamp(BufferScaleIn(c), 25, GraphicsRules.MaxBufferScale);
+
+    /// <summary>
+    /// The render scale in percent: gfx.buffer.percent as the simulator reads it (a fraction, or above 4 a percent),
+    /// else what a starter of before left - its own percent, or the frame buffer the file set against its window.
+    /// </summary>
+    private static int BufferScaleIn(ConfigFile c)
+    {
+        if (c.Has("gfx.buffer.percent"))
+        {
+            double part = c.GetDouble("gfx.buffer.percent", 1);
+            return (int)Math.Round(part > 4 ? part : part * 100);
+        }
+        if (c.Has("starter.bufferscale"))
+            return c.GetInt("starter.bufferscale", 100);
+        int width = c.GetInt("width", 0);
+        int framebuffer = c.GetInt("gfx.framebuffer.width", 0);
+        return width > 0 && framebuffer > 0 ? (int)Math.Round(framebuffer * 100.0 / width) : 100;
+    }
+
+    /// <summary>
+    /// The keys of <paramref name="c"/> set above what the starter lets them go to
+    /// (<see cref="GraphicsRules"/>): the next save brings them down.
+    /// </summary>
+    public static IReadOnlySet<string> OverCapKeys(ConfigFile c)
+    {
+        var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (c.GetInt("maxcabtexturesize", 0) > GraphicsRules.MaxCabTextureSize)
+            keys.Add("maxcabtexturesize");
+        var shadowTune = c.GetTokens("shadowtune");
+        if (shadowTune.Length >= 3 && ParseDouble(shadowTune[2], 0) > GraphicsRules.MaxShadowRange)
+            keys.Add("shadowtune");
+        if (BufferScaleIn(c) > GraphicsRules.MaxBufferScale)
+            keys.Add("gfx.buffer.percent");
+        return keys;
+    }
+
+    /// <summary>
+    /// The anti-aliasing as the simulator reads it: of gfx.antialiasing and the older multisampling, the one further
+    /// down the file, and with neither its own MSAA x4.
+    /// </summary>
     private static AntiAliasingMode ReadAntiAliasing(ConfigFile c)
     {
-        var fromMultisampling = c.GetInt("multisampling", 2) switch
+        if (c.Has("gfx.antialiasing") && c.LineOf("gfx.antialiasing") > c.LineOf("multisampling") &&
+            AntiAliasingOfWord(c.GetString("gfx.antialiasing", "")) is { } mode)
+            return mode;
+        return c.GetInt("multisampling", 2) switch
         {
             <= 0 => AntiAliasingMode.Off,
             1 => AntiAliasingMode.Msaa2,
             2 => AntiAliasingMode.Msaa4,
-            _ => AntiAliasingMode.Msaa8
-        };
-
-        if (!c.Has("gfx.antialiasing") ||
-            (c.Has("multisampling") && c.LineOf("multisampling") > c.LineOf("gfx.antialiasing")))
-            return fromMultisampling;
-
-        return FirstToken(c, "gfx.antialiasing") switch
-        {
-            "off" or "no" or "none" or "0" => AntiAliasingMode.Off,
-            "msaax2" => AntiAliasingMode.Msaa2,
-            "msaax4" => AntiAliasingMode.Msaa4,
-            "msaax8" or "msaax16" => AntiAliasingMode.Msaa8,
-            "taa" => AntiAliasingMode.Taa,
-            "dlss" => AntiAliasingMode.Dlss,
-            "dlaa" => AntiAliasingMode.Dlaa,
-            _ => fromMultisampling
+            3 => AntiAliasingMode.Msaa8,
+            _ => AntiAliasingMode.Msaa16
         };
     }
 
-    private static string AntiAliasingToken(AntiAliasingMode mode) => mode switch
+    /// <summary>The mode of a gfx.antialiasing word; null for one the simulator does not know.</summary>
+    private static AntiAliasingMode? AntiAliasingOfWord(string word) => word.Trim().ToLowerInvariant() switch
+    {
+        "off" or "no" or "none" or "0" => AntiAliasingMode.Off,
+        "msaax2" => AntiAliasingMode.Msaa2,
+        "msaax4" => AntiAliasingMode.Msaa4,
+        "msaax8" => AntiAliasingMode.Msaa8,
+        "msaax16" => AntiAliasingMode.Msaa16,
+        "taa" => AntiAliasingMode.Taa,
+        "dlss" => AntiAliasingMode.Dlss,
+        "dlaa" => AntiAliasingMode.Dlaa,
+        _ => null
+    };
+
+    public static string AntiAliasingWord(AntiAliasingMode mode) => mode switch
     {
         AntiAliasingMode.Msaa2 => "msaax2",
         AntiAliasingMode.Msaa4 => "msaax4",
         AntiAliasingMode.Msaa8 => "msaax8",
+        AntiAliasingMode.Msaa16 => "msaax16",
         AntiAliasingMode.Taa => "taa",
         AntiAliasingMode.Dlss => "dlss",
         AntiAliasingMode.Dlaa => "dlaa",
@@ -569,82 +566,30 @@ public sealed class SettingsSerializer
         AntiAliasingMode.Msaa2 => 1,
         AntiAliasingMode.Msaa4 => 2,
         AntiAliasingMode.Msaa8 => 3,
+        AntiAliasingMode.Msaa16 => 4,
         _ => 0
-    };
-
-    private static int ParseFrameGeneration(string value) => value switch
-    {
-        "x2" or "on" or "yes" or "2" => 2,
-        "x3" or "3" => 3,
-        "x4" or "4" => 4,
-        _ => 1
-    };
-
-    private static int ParseReflex(string value) => value switch
-    {
-        "on" or "yes" or "1" => 1,
-        "boost" or "2" => 2,
-        _ => 0
-    };
-
-    // no/low/medium/high(/ultra) or the number of the level; an absent key keeps the simulator's default.
-    private static int ParseLevel(string value, int fallback, int max)
-    {
-        if (value.Length == 0)
-            return fallback;
-        int level = value switch
-        {
-            "low" or "1" => 1,
-            "medium" or "yes" or "true" or "2" => 2,
-            "high" or "3" => 3,
-            "ultra" or "4" => 4,
-            _ => 0
-        };
-        return Math.Min(level, max);
-    }
-
-    private static string LevelToken(int level) => level switch
-    {
-        1 => "low",
-        2 => "medium",
-        3 => "high",
-        4 => "ultra",
-        _ => "no"
-    };
-
-    // As the simulator reads it, but a value it does not know keeps its default (medium) rather than turning the probe off.
-    private static int ParseCabProbe(string value) => value switch
-    {
-        "no" or "false" or "off" or "0" => 0,
-        "low" or "1" => 1,
-        "high" or "3" => 3,
-        _ => 2
-    };
-
-    private static int ParseAmbientOcclusion(string value) => value switch
-    {
-        "" => 2,
-        "yes" or "true" or "1" or "gtao" => 2,
-        "ssao" => 1,
-        _ => 0
-    };
-
-    private static bool ParseVolumetricFog(string value) =>
-        value is not ("analytic" or "old" or "no" or "false" or "0");
-
-    private static int ParseFogQuality(string value) => value switch
-    {
-        "low" or "1" => 1,
-        "high" or "3" => 3,
-        "ultra" or "4" => 4,
-        _ => 2
     };
 
     private static int Clamp(int v, int lo, int hi) => v < lo ? lo : (v > hi ? hi : v);
 
-    private static int SensitivityStep(double mouseScale) =>
-        (int)Math.Clamp(Math.Round(Math.Abs(mouseScale)), 1, 5);
+    /// <summary>
+    /// Whether the file's own mousescale can stay as it is: one of the old starter's four
+    /// speeds, and 0.5 or -0.5 after it. Otherwise a save writes the one the starter holds,
+    /// as every save of the old starter did.
+    /// </summary>
+    public static bool MouseScaleStands(string? raw)
+    {
+        string[] tokens = (raw ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return tokens.Length >= 2 &&
+               TryParseMouseScale(tokens[0], out double x) &&
+               Math.Abs(Math.Abs(x) - SimulatorSettings.MouseScaleOf(SimulatorSettings.MouseLevelOf(x))) < 1e-9 &&
+               TryParseMouseScale(tokens[1], out double y) &&
+               Math.Abs(Math.Abs(y) - SimulatorSettings.MouseScaleY) < 1e-9;
+    }
 
+    private static bool TryParseMouseScale(string token, out double scale) =>
+        double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out scale) &&
+        double.IsFinite(scale);
     private static double ParseDouble(string s, double fallback) =>
         double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) ? d : fallback;
 

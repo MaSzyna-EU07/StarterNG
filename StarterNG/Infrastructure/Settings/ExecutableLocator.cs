@@ -56,6 +56,19 @@ public sealed class ExecutableLocator
     public string CanonicalName => _environment.IsWindows ? "eu07.exe" : "eu07";
 
     /// <summary>
+    /// The simulator's own starter on Windows, built beside eu07.exe: it checks the processor and the
+    /// libraries first, explains a start the system refuses with a bare code, writes the minidump of a
+    /// crash from outside, passes the arguments on and returns the simulator's exit code.
+    /// </summary>
+    public const string WindowsStarterName = "eu07_starter.exe";
+
+    // Picked ahead of the simulator next to it on Windows alone: under Wine neither its checks nor its
+    // minidumps are of any use.
+    private bool IsWindowsStarter(string path) =>
+        _environment.IsWindows &&
+        string.Equals(Path.GetFileName(path), WindowsStarterName, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// The simulator to start: the one picked in the settings, or the best one in
     /// the installation. A pick that is not there - the settings live per user and
     /// are shared by every installation, so it may come from another one - gives
@@ -95,6 +108,7 @@ public sealed class ExecutableLocator
                 .Where(IsCandidate)
                 .OrderBy(Rank)
                 .ThenByDescending(path => _lacksAvx2 && IsNoAvx2(path) ? _files.GetLastWriteTimeUtc(path) : DateTime.MinValue)
+                .ThenBy(path => IsWindowsStarter(path) ? 0 : 1)
                 .ThenBy(path => string.Equals(Path.GetFileName(path), CanonicalName,
                                               StringComparison.OrdinalIgnoreCase) ? 0 : 1)
                 .ThenBy(path => Path.GetFileName(path).Length);
@@ -301,33 +315,6 @@ public sealed class ExecutableLocator
 
         return extension.Length == 0 || extension is ".exe" or ".x86_64" or ".run" or ".appimage";
     }
-
-    /// <summary>Whether the DLSS and frame generation libraries lie next to the simulator: without them it cannot use either.</summary>
-    public (bool Dlss, bool FrameGeneration) DlssLibraries(string executable)
-    {
-        try
-        {
-            // Resolve hands back either a path of its own search or the bare name of the pick.
-            string full = _files.FileExists(executable) ? executable : FullPath(executable);
-            string? directory = Path.GetDirectoryName(full);
-            if (string.IsNullOrEmpty(directory) || !_files.DirectoryExists(directory))
-                return (false, false);
-
-            bool windowsBuild = _files.FileExists(full)
-                ? Format(full) == BinaryFormat.PortableExecutable
-                : _environment.IsWindows;
-
-            return windowsBuild
-                ? (Has(directory, "nvngx_dlss.dll"), Has(directory, "nvngx_dlssg.dll"))
-                : (Has(directory, "libnvidia-ngx-dlss.so*"), Has(directory, "libnvidia-ngx-dlssg.so*"));
-        }
-        catch (Exception)
-        {
-            return (false, false);
-        }
-    }
-
-    private bool Has(string directory, string pattern) => _files.GetFiles(directory, pattern).Count > 0;
 
     /// <summary>A path as <see cref="Resolve"/> gives it, which may be relative to the installation, made whole.</summary>
     public string FullPath(string path) =>

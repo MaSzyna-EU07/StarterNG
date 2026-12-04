@@ -18,6 +18,7 @@ using StarterNG.Infrastructure;
 using StarterNG.Views;
 using StarterNG.Application;
 using StarterNG.Application.Abstractions;
+using StarterNG.Domain;
 using StarterNG.Domain.Settings;
 
 namespace StarterNG;
@@ -56,6 +57,9 @@ public partial class MainWindow : Window
         ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
 
         FitToScreen();
+        // Gamescope does not maximize a window: it would stretch the first size over the screen.
+        if (GamescopeWindows.Active)
+            GamescopeWindows.FillScreen(this);
         // Ahead of the layout a new size starts: changed during it, the bar keeps the old width.
         Resized += (_, e) => FitTopBar(e.ClientSize.Width);
         Opened += (_, _) => FitTopBar(ClientSize.Width);
@@ -103,6 +107,9 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnTabWithNothingFocused, RoutingStrategies.Tunnel);
 
         AppServices.Current.State.Changed += UpdateStartButton;
+        Views.Settings.AdvancedModeChanged += UpdateStartButton;
+        // Settings an older starter left are brought into the standard mode, once.
+        SettingsView.MoveToStandardOnce();
         Opened += (_, _) =>
         {
 
@@ -428,7 +435,7 @@ public partial class MainWindow : Window
     private bool wantsMaximized()
     {
         // make sure the window fills the whole screen on gamescope sessions
-        if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
+        if (GamescopeWindows.Active)
             return true;
 
         // catch being launched via Steam Big Picture mode as well
@@ -504,6 +511,15 @@ public partial class MainWindow : Window
             startButton.Content = App.Loc["StartFreeFly"];
             ToolTip.SetTip(startButton, null);
             startButton.IsEnabled = true;
+            return;
+        }
+
+        // The standard mode edits every consist but starts only in one the player drives.
+        if (!TrainsetDisplay.StartableIn(trainset, AppServices.Current.Settings))
+        {
+            startButton.Content = App.Loc[trainset.Decor ? "StartDecor" : "StartAi"];
+            ToolTip.SetTip(startButton, null);
+            startButton.IsEnabled = false;
             return;
         }
 
@@ -632,6 +648,9 @@ public partial class MainWindow : Window
         // A second press while the first is still on its way, or right after it,
         // would start a second simulator.
         if (_starting || DateTime.UtcNow - _startedUtc < StartCooldown)
+            return;
+        // A shortcut starts the same way the button does, and only where the button may.
+        if (!freeFly && !startButton.IsEnabled)
             return;
 
         _starting = true;
@@ -794,6 +813,16 @@ public partial class MainWindow : Window
         if (!exit.Failed)
             return;
 
+        bool throughStarter = string.Equals(Path.GetFileName(executable),
+                                            Infrastructure.Settings.ExecutableLocator.WindowsStarterName,
+                                            StringComparison.OrdinalIgnoreCase);
+        if (exit.AlreadyExplained(throughStarter, AppServices.Current.Aftermath.SimulatorRanSince(startedUtc)))
+        {
+            Diagnostics.Log($"The simulator ended with {exit.DescribeCode()}, already explained to the player" +
+                            (throughStarter ? $" (started through {Path.GetFileName(executable)})" : ""));
+            return;
+        }
+
         var words = exit.CleanErrors.Count > 0
             ? exit.CleanErrors
             : AppServices.Current.Aftermath.SimulatorLogTail(12, startedUtc);
@@ -829,7 +858,7 @@ public partial class MainWindow : Window
     {
         if (_askingAboutSettings || (DateTime.UtcNow - _openedUtc).TotalSeconds < 3)
             return;
-        if (!AppServices.Current.SettingsStore.IsConfigNewerOnDisk())
+        if (!AppServices.Current.SettingsStore.HasChangeOnDiskToAskAbout())
             return;
 
         _askingAboutSettings = true;
@@ -846,7 +875,7 @@ public partial class MainWindow : Window
                 SettingsView?.ReloadFromSettings();
             }
             else
-                AppServices.Current.SettingsStore.TouchConfigAge();
+                AppServices.Current.SettingsStore.LeaveChangeOnDisk();
         }
         finally
         {
