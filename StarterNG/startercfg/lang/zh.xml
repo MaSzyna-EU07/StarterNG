@@ -548,6 +548,26 @@
     <String key="VehiclesVolume">车辆音量</String>
     <String key="PositionedSoundsVolume">定位声音音量</String>
     <String key="AmbientVolume">环境音量</String>
+    <String key="SoundDevice">声音设备与效果</String>
+    <String key="SoundOutputDevice">输出设备</String>
+    <String key="SoundSystemDefault">系统默认</String>
+    <String key="SoundOutputMode">扬声器布局</String>
+    <String key="SoundAutomatic">自动</String>
+    <String key="SoundStereoBasic">立体声（简单声像）</String>
+    <String key="SoundStereoUhj">立体声（UHJ，更宽）</String>
+    <String key="SoundHeadphones">耳机（HRTF）</String>
+    <String key="SoundOn">开</String>
+    <String key="SoundOff">关</String>
+    <String key="SoundHrtfProfile">HRTF 数据集</String>
+    <String key="SoundLibraryChoice">由库选择</String>
+    <String key="SoundResampler">重采样器</String>
+    <String key="SoundLibraryDefault">库默认值</String>
+    <String key="SoundLimiter">输出限幅器</String>
+    <String key="SoundFrequency">混音采样率</String>
+    <String key="SoundDeviceRate">设备采样率</String>
+    <String key="SoundDoppler">多普勒效应</String>
+    <String key="SoundLowpass">驾驶室外的声音变闷</String>
+    <String key="SoundAirAbsorption">空气吸收</String>
 
     <String key="Advanced">高级</String>
     <String key="AdvancedMode">Advanced mode</String> <!-- untranslated -->

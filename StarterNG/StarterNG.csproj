@@ -6,6 +6,8 @@
         <IsAotCompatible>true</IsAotCompatible>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
+        <!-- function pointers into the OpenAL library of the simulator (Infrastructure/OpenAlProbe.cs) -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
         <!-- DXGI is asked through function pointers, which NativeAOT compiles without reflection. -->
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
