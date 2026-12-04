@@ -723,9 +723,9 @@
     <String key="StartFreeFly">Uruchom bez pojazdu</String>
     <String key="StartEditorShort">Edytor scenerii</String>
     <String key="StartEditorWizard">Utwórz nową scenerię</String>
-    <String key="StartEditorWizardTip">Kreator nowej scenerii w edytorze symulatora. Edytor mają tylko niektóre wersje.</String>
+    <String key="StartEditorWizardTip">Kreator nowej scenerii w edytorze symulatora.</String>
     <String key="StartEditor">Uruchom edytor scenerii</String>
-    <String key="StartEditorWarning">Edytor scenerii (eu07 -edit) mają tylko niektóre wersje symulatora. Jeśli wybrany plik symulatora go nie obsługuje, edytor się nie otworzy. Edytor pracuje na samym pliku {0}, a nie na kopii przygotowanej przez starter, więc zapisane zmiany trafią do scenerii. Uruchomić?</String>
+    <String key="StartEditorWarning">Edytor pracuje na samym pliku {0}, a nie na kopii przygotowanej przez starter, więc zapisane zmiany trafią do scenerii. Uruchomić?</String>
     <String key="DebugLogVisible">Log w konsoli</String>
     <String key="PyScreenPriority">Odświeżanie ekranów dodatkowych</String>
     <String key="PyScreenPriorityDesc">Jak często odświeżać ekrany w kabinie. Rzadziej to więcej FPS.</String>

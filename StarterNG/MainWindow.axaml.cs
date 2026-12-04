@@ -701,10 +701,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The scenery editor, which only some simulator builds have - said up front,
-    /// since one without it simply does not open it, and it writes to the scenery
-    /// itself. With none selected there is nothing to write to: the simulator's
-    /// wizard makes a new one.
+    /// The scenery editor, which writes to the scenery itself - said up front. With
+    /// none selected there is nothing to write to: the simulator's wizard makes a
+    /// new one.
     /// </summary>
     private async Task LaunchEditorAsync()
     {
