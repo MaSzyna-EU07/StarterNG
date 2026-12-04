@@ -48,12 +48,13 @@
     <String key="SeasonWinter">Tél</String>
     <String key="OvercastRandom">Véletlenszerű</String>
     <String key="OvercastClear">Derült</String>
-    <String key="OvercastFair">Gyengén felhős</String>
     <String key="OvercastLight">Kevés felhő</String>
     <String key="OvercastModerate">Közepes felhőzet</String>
-    <String key="OvercastHeavy">Erős felhőzet</String>
     <String key="OvercastCloudy">Borult</String>
-    <String key="OvercastStorm">Vihar</String>
+    <String key="OvercastRainLight">Gyenge eső</String>
+    <String key="OvercastRain">Eső</String>
+    <String key="OvercastSnowLight">Gyenge havazás</String>
+    <String key="OvercastSnow">Havazás</String>
     <String key="WeatherDateTime">Dátum és idő</String>
     <String key="WeatherConditions">Időjárási viszonyok</String>
     <String key="Consist">Szerelvény</String>
