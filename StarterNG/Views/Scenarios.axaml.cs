@@ -831,6 +831,7 @@ public partial class Scenarios : UserControl
         weatherTemp.ValueText = weatherTempLabel.Text;
         weatherFog.ValueText = weatherFogLabel.Text;
         weatherDayDate.Text = string.Format(LanguageCulture, App.Loc["DayOfYear"], SelectedDayOfYear());
+        weatherPrecipitationLight.Snow = weatherPrecipitation.Snow = SceneryWeather.Snows(weatherTemp.Value);
 
         weatherRestore.IsEnabled = _currentScenery?.Weather.Changed ?? false;
     }

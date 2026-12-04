@@ -48,12 +48,13 @@
     <String key="SeasonWinter">Winter</String>
     <String key="OvercastRandom">Random</String>
     <String key="OvercastClear">Clear</String>
-    <String key="OvercastFair">Fair</String>
     <String key="OvercastLight">Light clouds</String>
     <String key="OvercastModerate">Moderate clouds</String>
-    <String key="OvercastHeavy">Heavy clouds</String>
     <String key="OvercastCloudy">Cloudy</String>
-    <String key="OvercastStorm">Storm</String>
+    <String key="OvercastRainLight">Light rain</String>
+    <String key="OvercastRain">Rain</String>
+    <String key="OvercastSnowLight">Light snow</String>
+    <String key="OvercastSnow">Snow</String>
     <String key="WeatherDateTime">Date and time</String>
     <String key="WeatherConditions">Conditions</String>
     <String key="Consist">Consist</String>

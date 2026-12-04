@@ -48,12 +48,13 @@
     <String key="SeasonWinter">Zima</String>
     <String key="OvercastRandom">Náhodné</String>
     <String key="OvercastClear">Jasno</String>
-    <String key="OvercastFair">Skoro jasno</String>
     <String key="OvercastLight">Slabá oblačnost</String>
     <String key="OvercastModerate">Mírná oblačnost</String>
-    <String key="OvercastHeavy">Silná oblačnost</String>
     <String key="OvercastCloudy">Zataženo</String>
-    <String key="OvercastStorm">Bouřka</String>
+    <String key="OvercastRainLight">Slabý déšť</String>
+    <String key="OvercastRain">Déšť</String>
+    <String key="OvercastSnowLight">Slabé sněžení</String>
+    <String key="OvercastSnow">Sněžení</String>
     <String key="WeatherDateTime">Datum a čas</String>
     <String key="WeatherConditions">Povětrnostní podmínky</String>
     <String key="Consist">Souprava</String>

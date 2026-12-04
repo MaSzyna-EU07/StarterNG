@@ -48,12 +48,13 @@
     <String key="SeasonWinter">Зима</String>
     <String key="OvercastRandom">Случайно</String>
     <String key="OvercastClear">Ясно</String>
-    <String key="OvercastFair">Малооблачно</String>
     <String key="OvercastLight">Лёгкая облачность</String>
     <String key="OvercastModerate">Умеренная облачность</String>
-    <String key="OvercastHeavy">Сильная облачность</String>
     <String key="OvercastCloudy">Пасмурно</String>
-    <String key="OvercastStorm">Гроза</String>
+    <String key="OvercastRainLight">Небольшой дождь</String>
+    <String key="OvercastRain">Дождь</String>
+    <String key="OvercastSnowLight">Небольшой снег</String>
+    <String key="OvercastSnow">Снег</String>
     <String key="WeatherDateTime">Дата и время</String>
     <String key="WeatherConditions">Погодные условия</String>
     <String key="Consist">Состав</String>

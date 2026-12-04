@@ -6,8 +6,15 @@ using Avalonia;
 namespace StarterNG.Infrastructure;
 
 /// <summary>
-/// Drawn by the processor instead of the graphics card, for a machine on which the
-/// window comes up empty. Each platform reads only its own options, so both are given.
+/// On Windows the processor draws the starter's windows, and each frame is copied into its window
+/// by GDI. Every way of the graphics card's failed on some machine: Avalonia's WinUI composition
+/// visual left windows black on Windows 11 25H2, the Steam overlay drew its frame counter over a
+/// window's own swap chain, and with DirectComposition the starter vanished a few seconds after its
+/// window came up on a Windows 10 machine with a GTX 1650, without a word in its log. A frame copied
+/// by GDI has no swap chain for an overlay to hook, and lists, text and pictures are no work for the
+/// processor.
+/// On X11 the graphics card draws, unless <see cref="Switch"/> asks the processor, for a machine on
+/// which the window comes up empty. Each platform reads only its own options.
 /// </summary>
 public static class SoftwareRender
 {
@@ -27,6 +34,9 @@ public static class SoftwareRender
         RenderingMode = new[] { X11RenderingMode.Software }
     };
 
-    public static AppBuilder ApplyTo(AppBuilder builder) =>
-        builder.With(Win32Options).With(X11Options);
+    public static AppBuilder ApplyTo(AppBuilder builder, IEnumerable<string> args)
+    {
+        builder.With(Win32Options);
+        return AskedIn(args) ? builder.With(X11Options) : builder;
+    }
 }
