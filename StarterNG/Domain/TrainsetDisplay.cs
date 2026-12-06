@@ -32,18 +32,21 @@ public static class TrainsetDisplay
         trainset.Description.TrimStart().StartsWith("-", StringComparison.Ordinal);
 
     /// <summary>Whether a list of the scenery's consists shows it, under the filters those lists have.</summary>
-    public static bool ListedIn(Trainset trainset, bool showAi, bool drivableOnly, Trainset? current) =>
-        (showAi || !IsAi(trainset)) && (!drivableOnly || ListedAsDrivable(trainset, current));
+    public static bool ListedIn(Trainset trainset, bool showAi, bool showDecor, bool drivableOnly, Trainset? current) =>
+        (showAi || !IsAi(trainset)) && (showDecor || !trainset.Decor) &&
+        (!drivableOnly || ListedAsDrivable(trainset, current));
 
     /// <summary>
-    /// Whether a list of the scenery's consists shows it: in the advanced mode under the filters
-    /// the settings hold; in the standard mode, which has no filters, every consist with vehicles
-    /// on it, and one emptied here, so it can be filled again or saved.
+    /// Whether a list of the scenery's consists shows it, the simulator's own consists and the
+    /// decorations hidden in both modes when the settings say so. In the advanced mode under the
+    /// drivable-only filter too; in the standard mode, which has not that one, every consist with
+    /// vehicles on it, and one emptied here, so it can be filled again or saved.
     /// </summary>
     public static bool ListedIn(Trainset trainset, SimulatorSettings settings, Trainset? current) =>
         settings.AdvancedSettings
-            ? ListedIn(trainset, settings.ShowAiVehicles, settings.DrivableOnly, current)
-            : !IsEmpty(trainset) || SceneryTrainsetText.IsModified(trainset);
+            ? ListedIn(trainset, settings.ShowAiVehicles, settings.ShowDecorVehicles, settings.DrivableOnly, current)
+            : ListedIn(trainset, settings.ShowAiVehicles, settings.ShowDecorVehicles, drivableOnly: false, current) &&
+              (!IsEmpty(trainset) || SceneryTrainsetText.IsModified(trainset));
 
     /// <summary>
     /// Whether the simulator may start with the player in it: in the standard mode not in one

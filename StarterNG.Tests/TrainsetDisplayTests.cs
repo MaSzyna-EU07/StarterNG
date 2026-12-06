@@ -29,8 +29,8 @@ public class TrainsetDisplayTests
     {
         var ai = Consist(description: "-ai");
 
-        Assert.False(TrainsetDisplay.ListedIn(ai, showAi: false, drivableOnly: false, current: null));
-        Assert.True(TrainsetDisplay.ListedIn(ai, showAi: true, drivableOnly: false, current: null));
+        Assert.False(TrainsetDisplay.ListedIn(ai, showAi: false, showDecor: true, drivableOnly: false, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(ai, showAi: true, showDecor: true, drivableOnly: false, current: null));
     }
 
     [Fact]
@@ -38,9 +38,9 @@ public class TrainsetDisplayTests
     {
         var empty = Consist(driver: "nobody");
 
-        Assert.False(TrainsetDisplay.ListedIn(empty, showAi: true, drivableOnly: true, current: null));
-        Assert.True(TrainsetDisplay.ListedIn(empty, showAi: true, drivableOnly: false, current: null));
-        Assert.True(TrainsetDisplay.ListedIn(Consist(), showAi: true, drivableOnly: true, current: null));
+        Assert.False(TrainsetDisplay.ListedIn(empty, showAi: true, showDecor: true, drivableOnly: true, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(empty, showAi: true, showDecor: true, drivableOnly: false, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(Consist(), showAi: true, showDecor: true, drivableOnly: true, current: null));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class TrainsetDisplayTests
     {
         var picked = Consist(driver: "nobody");
 
-        Assert.True(TrainsetDisplay.ListedIn(picked, showAi: true, drivableOnly: true, current: picked));
+        Assert.True(TrainsetDisplay.ListedIn(picked, showAi: true, showDecor: true, drivableOnly: true, current: picked));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class TrainsetDisplayTests
     {
         var picked = Consist(description: "-ai");
 
-        Assert.False(TrainsetDisplay.ListedIn(picked, showAi: false, drivableOnly: true, current: picked));
+        Assert.False(TrainsetDisplay.ListedIn(picked, showAi: false, showDecor: true, drivableOnly: true, current: picked));
     }
 
     private static SimulatorSettings Mode(bool advanced) =>
@@ -107,15 +107,36 @@ public class TrainsetDisplayTests
     }
 
     [Fact]
-    public void The_standard_mode_has_no_filters_and_leaves_out_empty_consists()
+    public void The_standard_mode_has_no_drivable_only_filter_and_leaves_out_empty_consists()
     {
-        var standard = new SimulatorSettings { AdvancedSettings = false, ShowAiVehicles = false, DrivableOnly = true };
+        var standard = new SimulatorSettings { AdvancedSettings = false, ShowAiVehicles = true, DrivableOnly = true };
         var empty = new Trainset("trainset a tor 0 0\nendtrainset");
 
         Assert.True(TrainsetDisplay.ListedIn(Consist(description: "-ai"), standard, current: null));
         Assert.True(TrainsetDisplay.ListedIn(Consist(driver: "nobody"), standard, current: null));
         Assert.False(TrainsetDisplay.ListedIn(empty, standard, current: null));
         Assert.False(TrainsetDisplay.ListedIn(empty, standard, current: empty));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_ai_consists_and_the_decorations_can_be_hidden_in_either_mode(bool advanced)
+    {
+        var settings = Mode(advanced);
+        var decor = new Trainset("trainset a tor 0 0 //$decor\nnode -1 0 v1 dynamic d s m 0 headdriver 3 0 enddynamic\nendtrainset");
+        var ai = Consist(description: "-ai");
+
+        Assert.True(TrainsetDisplay.ListedIn(ai, settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(decor, settings, current: null));
+
+        settings.ShowAiVehicles = false;
+        Assert.False(TrainsetDisplay.ListedIn(ai, settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(decor, settings, current: null));
+
+        settings.ShowDecorVehicles = false;
+        Assert.False(TrainsetDisplay.ListedIn(decor, settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(Consist(), settings, current: null));
     }
 
     [Fact]

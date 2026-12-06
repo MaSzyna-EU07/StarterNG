@@ -334,9 +334,11 @@ public partial class Scenarios : UserControl
     {
         vehicleList.Items.Clear();
 
+        var state = AppServices.Current.State;
         var settings = AppServices.Current.Settings;
-        var current = AppServices.Current.State.CurrentTrainset;
+        var current = state.CurrentTrainset;
         ListBoxItem? currentRow = null;
+        ListBoxItem? firstPickable = null;
 
         for (int i = 0; i < scn.Trainsets.Count; i++)
         {
@@ -344,28 +346,54 @@ public partial class Scenarios : UserControl
 
             if (!TrainsetDisplay.ListedIn(trainset, settings, current)) continue;
 
+            // In the standard mode the simulator's own consists and the decorations are shown
+            // greyed out and cannot be picked here: the player does not start in them.
+            bool pickable = TrainsetDisplay.StartableIn(trainset, settings);
             var listItem = new ListBoxItem
             {
                 Content = TrainsetListContent(trainset),
-                Tag = i
+                Tag = i,
+                IsEnabled = pickable
             };
 
-            listItem.ContextMenu = ConsistContextMenu.Build(
-                listItem,
-                () => trainset,
-                vehicles => ApplyConsist(trainset, vehicles, listItem),
-                removeAll: () => ApplyConsist(trainset, new List<Dynamic>(), listItem));
+            if (pickable)
+            {
+                listItem.ContextMenu = ConsistContextMenu.Build(
+                    listItem,
+                    () => trainset,
+                    vehicles => ApplyConsist(trainset, vehicles, listItem),
+                    removeAll: () => ApplyConsist(trainset, new List<Dynamic>(), listItem));
+                firstPickable ??= listItem;
+                if (ReferenceEquals(trainset, current))
+                    currentRow = listItem;
+            }
+            else
+            {
+                listItem.Opacity = LockedRowOpacity;
+                ToolTip.SetTip(listItem, App.Loc[trainset.Decor ? "LockedDecorConsist" : "LockedAiConsist"]);
+                ToolTip.SetShowOnDisabled(listItem, true);
+            }
             vehicleList.Items.Add(listItem);
-
-            if (ReferenceEquals(trainset, current))
-                currentRow = listItem;
         }
 
-        if (vehicleList.Items.Count > 0)
-            vehicleList.SelectedItem = currentRow ?? vehicleList.Items[0];
-        else
-            ClearConsistStrip();
+        if ((currentRow ?? firstPickable) is { } row)
+        {
+            vehicleList.SelectedItem = row;
+            return;
+        }
+
+        ClearConsistStrip();
+        // Nothing here to start in: a consist of this scenery left picked from the depot,
+        // one the player may not drive, gives way to the free camera.
+        if (current is not null && scn.Trainsets.Contains(current) && !TrainsetDisplay.StartableIn(current, settings))
+        {
+            state.CurrentTrainset = null;
+            state.StartingVehicleName = null;
+        }
     }
+
+    /// <summary>How faint a consist the standard mode does not start in stands in the list.</summary>
+    private const double LockedRowOpacity = 0.7;
 
     /// <summary>No consist to show: what the scenery before had listed is not left standing.</summary>
     private void ClearConsistStrip()

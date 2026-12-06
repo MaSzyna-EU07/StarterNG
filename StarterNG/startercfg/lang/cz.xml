@@ -21,6 +21,7 @@
     <String key="Sceneries">Scenérie</String>
     <String key="Vehicles">Vozidla</String>
     <String key="ShowAiVehicles">Vozidla AI</String>
+    <String key="ShowDecorVehicles">Dekorační soupravy</String>
     <String key="ShowDrivableOnly">Jen řiditelné</String>
     <String key="ShowArchival">Archivní scenérie</String>
     <String key="ScenarioDescription">Popis scénáře</String>
@@ -64,6 +65,8 @@
     <String key="StartNoStaff">Bez osádky / cestujícího</String>
     <String key="StartDecor">Dekorační souprava</String>
     <String key="StartAi">Souprava AI</String>
+    <String key="LockedAiConsist">Souprava řízená počítačem – ve standardním režimu v ní nelze začít.</String>
+    <String key="LockedDecorConsist">Dekorační souprava – ve standardním režimu v ní nelze začít.</String>
     <String key="StartNoStaffTitle">Souprava bez osádky</String>
     <String key="StartNoStaffConfirm">Tato souprava nemá osádku ani cestujícího — nebude co řídit. Přesto spustit?</String>
     <String key="RestoreWeather">Obnovit počasí</String>

@@ -137,16 +137,20 @@
                                 HorizontalContentAlignment="Center"
                                 Click="AddToWarehouseButton_OnClick"
                                 Content="{Binding [AddToWarehouse], Source={x:Static starterNg:App.Loc}}" />
-                        <!-- The advanced mode's own: the standard mode lists every consist with vehicles. -->
-                        <StackPanel Name="consistFilters" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16"
-                                    Margin="2,6,0,0">
+                        <!-- Drivable only is the advanced mode's own; the AI consists and the decorations
+                             can be hidden in either. -->
+                        <WrapPanel Name="consistFilters" DockPanel.Dock="Bottom" Orientation="Horizontal"
+                                   ItemSpacing="16" Margin="2,6,0,0">
                             <CheckBox Name="depotDrivableOnlyCheck" FontSize="12"
                                       IsCheckedChanged="ConsistFilter_OnChanged"
                                       Content="{Binding [ShowDrivableOnly], Source={x:Static starterNg:App.Loc}}" />
                             <CheckBox Name="depotShowAiCheck" FontSize="12"
                                       IsCheckedChanged="ConsistFilter_OnChanged"
                                       Content="{Binding [ShowAiVehicles], Source={x:Static starterNg:App.Loc}}" />
-                        </StackPanel>
+                            <CheckBox Name="depotShowDecorCheck" FontSize="12"
+                                      IsCheckedChanged="ConsistFilter_OnChanged"
+                                      Content="{Binding [ShowDecorVehicles], Source={x:Static starterNg:App.Loc}}" />
+                        </WrapPanel>
                         <ListBox Name="sceneryConsistList" Classes="Compact"
                                  AutomationProperties.Name="{Binding [SceneryConsists], Source={x:Static starterNg:App.Loc}}"
                                  SelectionChanged="SceneryConsistList_OnSelectionChanged"

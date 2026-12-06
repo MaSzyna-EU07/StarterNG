@@ -21,6 +21,7 @@
     <String key="Sceneries">Сценерии</String>
     <String key="Vehicles">Подвижной состав</String>
     <String key="ShowAiVehicles">Составы ИИ</String>
+    <String key="ShowDecorVehicles">Декоративные составы</String>
     <String key="ShowDrivableOnly">Только управляемые</String>
     <String key="ShowArchival">Архивные сценерии</String>
     <String key="ScenarioDescription">Описание сценария</String>
@@ -64,6 +65,8 @@
     <String key="StartNoStaff">Нет бригады / пассажира</String>
     <String key="StartDecor">Декоративный состав</String>
     <String key="StartAi">Состав ИИ</String>
+    <String key="LockedAiConsist">Состав, которым управляет компьютер – в стандартном режиме в нём нельзя начать.</String>
+    <String key="LockedDecorConsist">Декоративный состав – в стандартном режиме в нём нельзя начать.</String>
     <String key="StartNoStaffTitle">Состав без бригады</String>
     <String key="StartNoStaffConfirm">В этом составе нет ни бригады, ни пассажира — управлять будет нечем. Всё равно запустить?</String>
     <String key="RestoreWeather">Восстановить погоду</String>
