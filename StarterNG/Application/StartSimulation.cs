@@ -92,6 +92,20 @@ public sealed class StartSimulation
         return trainset.Vehicles.Any(CanStart);
     }
 
+    /// <summary>
+    /// The consist the player drives: the one picked, when the vehicle started in has a driver's
+    /// place. From a passenger's seat, or with the free camera, the computer drives every consist.
+    /// </summary>
+    private static Trainset? ConsistDrivenByPlayer(Trainset? trainset, string? vehicle)
+    {
+        if (trainset is null || string.IsNullOrEmpty(vehicle))
+            return null;
+
+        bool takesTheDriversPlace = trainset.Vehicles.Any(candidate =>
+            candidate.HasDriver && string.Equals(candidate.Name, vehicle, StringComparison.OrdinalIgnoreCase));
+        return takesTheDriversPlace ? trainset : null;
+    }
+
     public SimulationStartResult Execute(bool freeFly, bool saveSettings)
     {
         var scenery = _state.CurrentScenery;
@@ -132,7 +146,8 @@ public sealed class StartSimulation
         try
         {
             _files.WriteAllBytes(exportPath,
-                                 scenery.BuildExportBytes(_settings.Settings.IgnoreIrrelevantTrains, _random));
+                                 scenery.BuildExportBytes(_settings.Settings.IgnoreIrrelevantTrains, _random,
+                                                          ConsistDrivenByPlayer(trainset, freeFly ? null : vehicle)));
         }
         catch (Exception ex)
         {

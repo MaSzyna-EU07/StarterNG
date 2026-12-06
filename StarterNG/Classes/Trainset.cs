@@ -196,6 +196,22 @@ public class Trainset
     public string ToSceneryEntry() =>
         Parsed ? GetTrainsetEntry() + "endtrainset\n" : RawEntry;
 
+    /// <summary>
+    /// The entry for the copy of the scenery the simulator is started on. Cold is the speed 0,
+    /// and the simulator sends the driver of a consist with no speed to sleep until an event of
+    /// the scenery wakes him (OrdersInit, vehicle/ai/orders.cpp). A cold consist whose driver the
+    /// player does not take over would never be prepared (eu07/maszyna#568), so it goes out with
+    /// the speed of the scenery; when that is 0 too, the author meant it to wait.
+    /// </summary>
+    public string ToLaunchEntry(bool drivenByPlayer)
+    {
+        if (!Parsed)
+            return RawEntry;
+
+        bool driverWouldSleep = !drivenByPlayer && !ReadyToGo && Vehicles.Any(vehicle => vehicle.HasDriver);
+        return GetTrainsetEntry(driverWouldSleep ? OriginalVelocity : Velocity) + "endtrainset\n";
+    }
+
     /// <summary>No vehicles, in the export too: an entry that could not be read goes out as its raw text.</summary>
     public void RemoveVehicles()
     {
@@ -204,7 +220,9 @@ public class Trainset
             RawEntry = string.Empty;
     }
 
-    public string GetTrainsetEntry()
+    public string GetTrainsetEntry() => GetTrainsetEntry(Velocity);
+
+    private string GetTrainsetEntry(float velocity)
     {
 
         var sb = new StringBuilder();
@@ -221,7 +239,7 @@ public class Trainset
         sb.Append(Name).Append(' ');
         sb.Append(Track).Append(' ');
         sb.Append(Offset.ToString(CultureInfo.InvariantCulture)).Append(' ');
-        sb.Append(Velocity.ToString(CultureInfo.InvariantCulture));
+        sb.Append(velocity.ToString(CultureInfo.InvariantCulture));
         if (Reversed)
             sb.Append(" reversed");
         sb.Append('\n');
@@ -241,6 +259,9 @@ public class Dynamic
     public string PathName;
     public float Offset;
     public eDriverType DriverType;
+
+    /// <summary>A driver's place: the simulator seats a driver for these two alone, a passenger is nobody to it.</summary>
+    public bool HasDriver => DriverType is eDriverType.Headdriver or eDriverType.Reardriver;
 
     public Coupling Coupling = new();
 
