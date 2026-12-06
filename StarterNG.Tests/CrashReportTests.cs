@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -176,6 +177,95 @@ public class CrashReportTests
         Assert.Equal(UploadStatus.Failed, outbox.State(folder)!.Status);
     }
 
+    private const string Second = "game/crashdumps/crash_20261203_061200_MSZ-CCCCC-DDDDD";
+    private const string Third = "game/crashdumps/crash_20261203_071200_MSZ-EEEEE-FFFFF";
+
+    private static (FixedClock Clock, CrashReportOutbox Outbox) ThreeQueued()
+    {
+        var (files, clock, outbox) = Setup();
+        files.WithFile(Second + "/crash.json", Report.Replace("5f0c2c7e", "6f0c2c7e")).WithFile(Second + "/crash.dmp", "MDMP")
+             .WithFile(Third + "/crash.json", Report.Replace("5f0c2c7e", "7f0c2c7e")).WithFile(Third + "/crash.dmp", "MDMP");
+        foreach (string folder in outbox.Unanswered())
+            outbox.Queue(folder, CrashReportConsent.Always);
+        return (clock, outbox);
+    }
+
+    [Fact]
+    public async Task The_servers_limit_stops_the_pass_and_is_not_counted_as_an_attempt()
+    {
+        var (clock, outbox) = ThreeQueued();
+        var transport = new Transport();
+        transport.Answers.Enqueue(new CrashSendResult(CrashSendOutcome.Accepted, "MSZ-1"));
+        transport.Answers.Enqueue(new CrashSendResult(CrashSendOutcome.Throttled, "429 too many reports"));
+
+        Assert.Equal(1, await outbox.SendDueAsync(transport, CancellationToken.None));
+
+        // the first went, the second met the limit, the third wasn't tried
+        Assert.Equal(2, transport.Sent.Count);
+        var held = outbox.Reports().Select(outbox.State).Where(s => s!.Status == UploadStatus.Queued).ToList();
+        Assert.Equal(2, held.Count);
+        Assert.All(held, s => Assert.Equal(0, s!.Attempts));
+        Assert.Contains(held, s => s!.NextUtc == clock.UtcNow + CrashReportOutbox.ThrottledWait);
+    }
+
+    [Fact]
+    public async Task A_report_held_back_by_the_limit_is_ended_only_by_the_30_days()
+    {
+        var (_, clock, outbox) = Setup();
+        var transport = new Transport();
+        string folder = outbox.Unanswered()[0];
+        outbox.Queue(folder, CrashReportConsent.Always);
+
+        for (int i = 0; i < CrashReportOutbox.MaxAttempts * 2; i++)
+        {
+            transport.Answers.Enqueue(new CrashSendResult(CrashSendOutcome.Throttled, "429"));
+            await outbox.SendDueAsync(transport, CancellationToken.None);
+            clock.Now = clock.Now.AddDays(1);
+        }
+        Assert.Equal((UploadStatus.Queued, 0), (outbox.State(folder)!.Status, outbox.State(folder)!.Attempts));
+
+        clock.Now = clock.Now + CrashReportOutbox.GiveUpAfter;
+        await outbox.SendDueAsync(transport, CancellationToken.None);
+        Assert.Equal(UploadStatus.Failed, outbox.State(folder)!.Status);
+    }
+
+    [Theory]
+    [InlineData(CrashSendOutcome.Throttled, 300, 300)]
+    [InlineData(CrashSendOutcome.RetryLater, 7200, 7200)]
+    [InlineData(CrashSendOutcome.Throttled, 5, 60)]
+    [InlineData(CrashSendOutcome.RetryLater, 30 * 86400, 86400)]
+    public async Task The_wait_the_server_asks_for_is_kept_within_a_minute_and_a_day(CrashSendOutcome outcome, int askedSeconds, int waitSeconds)
+    {
+        var (_, clock, outbox) = Setup();
+        var transport = new Transport();
+        string folder = outbox.Unanswered()[0];
+        outbox.Queue(folder, CrashReportConsent.Always);
+        transport.Answers.Enqueue(new CrashSendResult(outcome, "busy", TimeSpan.FromSeconds(askedSeconds)));
+
+        await outbox.SendDueAsync(transport, CancellationToken.None);
+
+        Assert.Equal(clock.UtcNow + TimeSpan.FromSeconds(waitSeconds), outbox.State(folder)!.NextUtc);
+    }
+
+    [Fact]
+    public void Retry_after_is_read_in_seconds_or_as_a_date()
+    {
+        var now = new DateTimeOffset(2026, 12, 6, 12, 0, 0, TimeSpan.Zero);
+        Assert.Null(IngestTransport.WaitAsked(null, now));
+        Assert.Equal(TimeSpan.FromSeconds(120), IngestTransport.WaitAsked(new RetryConditionHeaderValue(TimeSpan.FromSeconds(120)), now));
+        Assert.Equal(TimeSpan.FromMinutes(5), IngestTransport.WaitAsked(new RetryConditionHeaderValue(now.AddMinutes(5)), now));
+        Assert.Equal(TimeSpan.Zero, IngestTransport.WaitAsked(new RetryConditionHeaderValue(now.AddMinutes(-5)), now));
+    }
+
+    [Fact]
+    public void The_wait_asked_goes_with_a_429_and_a_503_but_not_with_a_refusal()
+    {
+        var wait = TimeSpan.FromMinutes(4);
+        Assert.Equal(wait, IngestTransport.Judge(HttpStatusCode.TooManyRequests, "{}", wait).RetryAfter);
+        Assert.Equal(wait, IngestTransport.Judge(HttpStatusCode.ServiceUnavailable, "{}", wait).RetryAfter);
+        Assert.Null(IngestTransport.Judge(HttpStatusCode.BadRequest, "{}", wait).RetryAfter);
+    }
+
     [Theory]
     [InlineData("{\"schema\":\"eu07.crash/1\",\"crash_id\":12345}")]
     [InlineData("{\"schema\":\"eu07.crash/1\",\"crash_id\":{\"id\":\"x\"}}")]
@@ -266,7 +356,8 @@ public class CrashReportTests
     [Theory]
     [InlineData(HttpStatusCode.Created, CrashSendOutcome.Accepted)]
     [InlineData(HttpStatusCode.OK, CrashSendOutcome.Accepted)]
-    [InlineData(HttpStatusCode.TooManyRequests, CrashSendOutcome.RetryLater)]
+    [InlineData(HttpStatusCode.TooManyRequests, CrashSendOutcome.Throttled)]
+    [InlineData(HttpStatusCode.RequestTimeout, CrashSendOutcome.RetryLater)]
     [InlineData(HttpStatusCode.BadGateway, CrashSendOutcome.RetryLater)]
     [InlineData(HttpStatusCode.BadRequest, CrashSendOutcome.Refused)]
     [InlineData(HttpStatusCode.RequestEntityTooLarge, CrashSendOutcome.Refused)]

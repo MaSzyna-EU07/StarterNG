@@ -45,7 +45,7 @@ public sealed class IngestTransport : ICrashTransport
         {
             using var response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
             string body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
-            return Judge(response.StatusCode, body);
+            return Judge(response.StatusCode, body, WaitAsked(response.Headers.RetryAfter, DateTimeOffset.UtcNow));
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
@@ -57,15 +57,30 @@ public sealed class IngestTransport : ICrashTransport
         }
     }
 
-    /// <summary>What an answer of the server means for the report.</summary>
-    public static CrashSendResult Judge(HttpStatusCode status, string body)
+    /// <summary>What an answer of the server means for the report; <paramref name="retryAfter"/> is its Retry-After.</summary>
+    public static CrashSendResult Judge(HttpStatusCode status, string body, TimeSpan? retryAfter = null)
     {
         int code = (int)status;
         if (code is >= 200 and < 300)
             return new CrashSendResult(CrashSendOutcome.Accepted, Field(body, "short_id"));
-        if (status is HttpStatusCode.TooManyRequests or HttpStatusCode.RequestTimeout || code >= 500)
-            return new CrashSendResult(CrashSendOutcome.RetryLater, $"{code} {Field(body, "error")}".TrimEnd());
-        return new CrashSendResult(CrashSendOutcome.Refused, $"{code} {Field(body, "error")}".TrimEnd());
+        string detail = $"{code} {Field(body, "error")}".TrimEnd();
+        if (status == HttpStatusCode.TooManyRequests)
+            return new CrashSendResult(CrashSendOutcome.Throttled, detail, retryAfter);
+        if (status == HttpStatusCode.RequestTimeout || code >= 500)
+            return new CrashSendResult(CrashSendOutcome.RetryLater, detail, retryAfter);
+        return new CrashSendResult(CrashSendOutcome.Refused, detail);
+    }
+
+    /// <summary>
+    /// The wait a Retry-After asks for, given in seconds or as a date; null without one. A date already past is no wait.
+    /// </summary>
+    public static TimeSpan? WaitAsked(RetryConditionHeaderValue? retryAfter, DateTimeOffset now)
+    {
+        if (retryAfter?.Delta is { } delta)
+            return delta < TimeSpan.Zero ? TimeSpan.Zero : delta;
+        if (retryAfter?.Date is { } date)
+            return date > now ? date - now : TimeSpan.Zero;
+        return null;
     }
 
     private static string? Field(string body, string name)

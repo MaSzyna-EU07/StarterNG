@@ -35,6 +35,9 @@ public sealed class CrashReportOutbox
         TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(10), TimeSpan.FromHours(1), TimeSpan.FromHours(6), TimeSpan.FromDays(1)
     };
 
+    /// <summary>The wait after the server's limit when it doesn't say how long (its default is a report in 5 minutes).</summary>
+    public static readonly TimeSpan ThrottledWait = TimeSpan.FromMinutes(10);
+
     private readonly IFileSystem _files;
     private readonly IGamePaths _paths;
     private readonly IClock _clock;
@@ -141,7 +144,10 @@ public sealed class CrashReportOutbox
         }
     }
 
-    /// <summary>The queued reports whose time has come, sent one after another; how many the server took.</summary>
+    /// <summary>
+    /// The queued reports whose time has come, sent one after another; how many the server took. The pass stops at the
+    /// server's limit, since the rest would only meet it too.
+    /// </summary>
     public async Task<int> SendDueAsync(ICrashTransport transport, CancellationToken token)
     {
         if (!await _sending.WaitAsync(0, token).ConfigureAwait(false))
@@ -149,11 +155,16 @@ public sealed class CrashReportOutbox
         try
         {
             int accepted = 0;
-            foreach (string folder in Reports())
+            var outcome = CrashSendOutcome.Accepted;
+            var folders = Reports();
+            for (int i = 0; i < folders.Count && outcome != CrashSendOutcome.Throttled; i++)
             {
                 token.ThrowIfCancellationRequested();
-                if (State(folder) is { Status: UploadStatus.Queued } state && state.NextUtc <= _clock.UtcNow &&
-                    await SendOneAsync(transport, folder, state, token).ConfigureAwait(false))
+                string folder = folders[i];
+                if (State(folder) is not { Status: UploadStatus.Queued } state || state.NextUtc > _clock.UtcNow)
+                    continue;
+                outcome = await SendOneAsync(transport, folder, state, token).ConfigureAwait(false);
+                if (outcome == CrashSendOutcome.Accepted)
                     accepted++;
             }
             return accepted;
@@ -164,12 +175,13 @@ public sealed class CrashReportOutbox
         }
     }
 
-    private async Task<bool> SendOneAsync(ICrashTransport transport, string folder, UploadState state, CancellationToken token)
+    /// <summary>One report sent, and its state saved; what came of it (Refused also for a report that can't go).</summary>
+    private async Task<CrashSendOutcome> SendOneAsync(ICrashTransport transport, string folder, UploadState state, CancellationToken token)
     {
         if (_clock.UtcNow - state.QueuedUtc > GiveUpAfter)
         {
             Save(folder, state with { Status = UploadStatus.Failed, Detail = "not sent within 30 days" });
-            return false;
+            return CrashSendOutcome.Refused;
         }
 
         CrashPackage package;
@@ -183,7 +195,7 @@ public sealed class CrashReportOutbox
         {
             _log.Log($"packing the crash report {folder}", ex);
             Save(folder, state with { Status = UploadStatus.Failed, Detail = "the report can't be read" });
-            return false;
+            return CrashSendOutcome.Refused;
         }
 
         var result = await transport.SendAsync(package, token).ConfigureAwait(false);
@@ -192,17 +204,24 @@ public sealed class CrashReportOutbox
         {
             case CrashSendOutcome.Accepted:
                 Save(folder, state with { Status = UploadStatus.Sent, Attempts = attempts, SentUtc = _clock.UtcNow, Detail = result.Detail });
-                return true;
+                return CrashSendOutcome.Accepted;
+            case CrashSendOutcome.Throttled:
+                Save(folder, state with { NextUtc = _clock.UtcNow + Bounded(result.RetryAfter ?? ThrottledWait), Detail = result.Detail });
+                return CrashSendOutcome.Throttled;
             case CrashSendOutcome.RetryLater when attempts < MaxAttempts:
-                var wait = Backoff[Math.Min(attempts - 1, Backoff.Length - 1)];
+                var wait = result.RetryAfter is { } asked ? Bounded(asked) : Backoff[Math.Min(attempts - 1, Backoff.Length - 1)];
                 Save(folder, state with { Attempts = attempts, NextUtc = _clock.UtcNow + wait, Detail = result.Detail });
-                return false;
+                return CrashSendOutcome.RetryLater;
             default:
                 _log.Log($"crash report {package.ShortId ?? package.CrashId} not sent: {result.Detail}");
                 Save(folder, state with { Status = UploadStatus.Failed, Attempts = attempts, Detail = result.Detail });
-                return false;
+                return CrashSendOutcome.Refused;
         }
     }
+
+    /// <summary>A wait the server asked for, kept between the shortest and the longest of the backoff.</summary>
+    private static TimeSpan Bounded(TimeSpan wait) =>
+        TimeSpan.FromTicks(Math.Clamp(wait.Ticks, Backoff[0].Ticks, Backoff[^1].Ticks));
 
     /// <summary>
     /// The package of a report: report.json (crash.json scrubbed, with the installation's random id and the consent),

@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -11,14 +12,21 @@ public enum CrashSendOutcome
     /// <summary>The server has it (now, or from an attempt before).</summary>
     Accepted,
 
-    /// <summary>Not now: no network, the server busy or down, the limit for the hour reached. Tried again later.</summary>
+    /// <summary>Not now: no network, the server busy or down. Tried again later, and the try counts as an attempt.</summary>
     RetryLater,
 
     /// <summary>The server won't take it, and won't take it sent again either.</summary>
-    Refused
+    Refused,
+
+    /// <summary>
+    /// The server's limit for this address is reached (429). The limit is per address, not per report, so the rest of
+    /// the queue waits too, and the try doesn't count as an attempt: only the 30 days end a report held back by it.
+    /// </summary>
+    Throttled
 }
 
-public sealed record CrashSendResult(CrashSendOutcome Outcome, string? Detail = null);
+/// <param name="RetryAfter">How long the server asked to wait (its Retry-After), when it said.</param>
+public sealed record CrashSendResult(CrashSendOutcome Outcome, string? Detail = null, TimeSpan? RetryAfter = null);
 
 /// <summary>
 /// Where crash reports go. One implementation speaks eu07.ingest/1 (the project's own server, a Python file or a
