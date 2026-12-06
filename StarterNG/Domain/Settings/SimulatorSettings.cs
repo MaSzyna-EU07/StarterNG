@@ -173,8 +173,7 @@ public sealed class SimulatorSettings
 
     public ConsistReadyOverride ReadyOverride = ConsistReadyOverride.Scenery;
 
-    public bool ShowAiVehicles = true;
-    public bool ShowDecorVehicles = true;
+    public bool ShowAiVehicles;
     public bool DrivableOnly = true;
     public bool ShowArchivalSceneries = true;
     public bool HideArchivalVehicles = true;

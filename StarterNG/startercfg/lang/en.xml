@@ -21,7 +21,6 @@
     <String key="Sceneries">Sceneries</String>
     <String key="Vehicles">Vehicles</String>
     <String key="ShowAiVehicles">AI vehicles</String>
-    <String key="ShowDecorVehicles">Decoration consists</String>
     <String key="ShowDrivableOnly">Drivable only</String>
     <String key="ShowArchival">Archival sceneries</String>
     <String key="ScenarioDescription">Scenario description</String>

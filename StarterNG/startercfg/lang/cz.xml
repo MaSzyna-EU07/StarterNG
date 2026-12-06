@@ -21,7 +21,6 @@
     <String key="Sceneries">Scenérie</String>
     <String key="Vehicles">Vozidla</String>
     <String key="ShowAiVehicles">Vozidla AI</String>
-    <String key="ShowDecorVehicles">Dekorační soupravy</String>
     <String key="ShowDrivableOnly">Jen řiditelné</String>
     <String key="ShowArchival">Archivní scenérie</String>
     <String key="ScenarioDescription">Popis scénáře</String>

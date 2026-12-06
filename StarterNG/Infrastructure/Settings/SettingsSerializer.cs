@@ -198,8 +198,7 @@ public sealed class SettingsSerializer
             2 => ConsistReadyOverride.AlwaysReady,
             _ => ConsistReadyOverride.Scenery
         };
-        s.ShowAiVehicles = c.GetBool("starter.show.ai", true);
-        s.ShowDecorVehicles = c.GetBool("starter.show.decor", true);
+        s.ShowAiVehicles = c.GetBool("starter.show.ai", false);
         s.DrivableOnly = c.GetBool("starter.drivableonly", true);
         s.ShowArchivalSceneries = c.GetBool("starter.show.archival", true);
         s.HideArchivalVehicles = c.GetBool("starter.hide.archivalvehicles", true);
@@ -376,7 +375,6 @@ public sealed class SettingsSerializer
         c.Set("starter.gpu", s.Gpu == GpuPreference.System ? "system" : "discrete");
         c.SetInt("starter.batterydefault", (int)s.ReadyOverride);
         c.SetBool("starter.show.ai", s.ShowAiVehicles);
-        c.SetBool("starter.show.decor", s.ShowDecorVehicles);
         c.SetBool("starter.drivableonly", s.DrivableOnly);
         c.SetBool("starter.show.archival", s.ShowArchivalSceneries);
         c.SetBool("starter.hide.archivalvehicles", s.HideArchivalVehicles);

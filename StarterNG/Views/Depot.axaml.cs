@@ -594,7 +594,6 @@ public partial class Depot : UserControl
     {
         if (_suppress) return;
         AppServices.Current.Settings.ShowAiVehicles = depotShowAiCheck.IsChecked == true;
-        AppServices.Current.Settings.ShowDecorVehicles = depotShowDecorCheck.IsChecked == true;
         AppServices.Current.Settings.DrivableOnly = depotDrivableOnlyCheck.IsChecked == true;
         PopulateSceneryConsists();
     }
@@ -605,9 +604,7 @@ public partial class Depot : UserControl
         sceneryConsistList.Items.Clear();
 
         depotShowAiCheck.IsChecked = AppServices.Current.Settings.ShowAiVehicles;
-        depotShowDecorCheck.IsChecked = AppServices.Current.Settings.ShowDecorVehicles;
         depotDrivableOnlyCheck.IsChecked = AppServices.Current.Settings.DrivableOnly;
-        depotDrivableOnlyCheck.IsVisible = AppServices.Current.Settings.AdvancedSettings;
 
         _listScenery = AppServices.Current.State.CurrentScenery ?? _sceneries.FirstOrDefault();
         sceneryConsistsTab.Header = App.Loc["SceneryConsists"];

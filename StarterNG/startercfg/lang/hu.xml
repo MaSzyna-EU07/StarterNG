@@ -21,7 +21,6 @@
     <String key="Sceneries">Pályák</String>
     <String key="Vehicles">Járművek</String>
     <String key="ShowAiVehicles">AI járművek</String>
-    <String key="ShowDecorVehicles">Díszlet szerelvények</String>
     <String key="ShowDrivableOnly">Csak vezethető</String>
     <String key="ShowArchival">Archív pályák</String>
     <String key="ScenarioDescription">Forgatókönyv leírása</String>

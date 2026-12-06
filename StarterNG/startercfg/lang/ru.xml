@@ -21,7 +21,6 @@
     <String key="Sceneries">Сценерии</String>
     <String key="Vehicles">Подвижной состав</String>
     <String key="ShowAiVehicles">Составы ИИ</String>
-    <String key="ShowDecorVehicles">Декоративные составы</String>
     <String key="ShowDrivableOnly">Только управляемые</String>
     <String key="ShowArchival">Архивные сценерии</String>
     <String key="ScenarioDescription">Описание сценария</String>

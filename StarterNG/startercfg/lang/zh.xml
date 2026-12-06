@@ -21,7 +21,6 @@
     <String key="Sceneries">线路</String>
     <String key="Vehicles">车辆</String>
     <String key="ShowAiVehicles">AI 车辆</String>
-    <String key="ShowDecorVehicles">装饰车组</String>
     <String key="ShowDrivableOnly">仅可驾驶</String>
     <String key="ShowArchival">归档线路</String>
     <String key="ScenarioDescription">场景描述</String>

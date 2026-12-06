@@ -21,7 +21,6 @@
     <String key="Sceneries">Scenerie</String>
     <String key="Vehicles">Pojazdy</String>
     <String key="ShowAiVehicles">Pojazdy AI</String>
-    <String key="ShowDecorVehicles">Składy dekoracyjne</String>
     <String key="ShowDrivableOnly">Tylko do prowadzenia</String>
     <String key="ShowArchival">Scenerie archiwalne</String>
     <String key="ScenarioDescription">Opis scenariusza</String>
