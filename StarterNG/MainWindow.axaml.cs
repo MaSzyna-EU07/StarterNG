@@ -701,20 +701,10 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The scenery editor, which only some simulator builds have - said up front,
-    /// since one without it simply does not open it, and it writes to the scenery
-    /// itself. With none selected there is nothing to write to: the simulator's
-    /// wizard makes a new one.
+    /// The scenery editor on the selected scenery; with none selected, the
+    /// simulator's wizard makes a new one.
     /// </summary>
-    private async Task LaunchEditorAsync()
-    {
-        if (AppServices.Current.State.CurrentScenery is { } scenery &&
-            !await MessageBox.Show(this, string.Format(App.Loc["StartEditorWarning"], Path.GetFileName(scenery.Path)),
-                                   App.Loc["StartEditor"], MessageBoxButtons.YesNo))
-            return;
-
-        await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
-    }
+    private Task LaunchEditorAsync() => FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
 
     /// <summary>Reports a start that failed, or steps aside for the simulator that started.</summary>
     /// <param name="start">The start, run again once what stopped it is put right.</param>
