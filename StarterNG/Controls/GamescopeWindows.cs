@@ -45,14 +45,14 @@ public static class GamescopeWindows
             return;
 
         _installed = true;
-        Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => OnOpened(window));
+        OwnedWindows.WhenOpened(OnOpened);
     }
 
     private static void OnOpened(Window window)
     {
-        // The main window has a bar of its own and fills the screen from its constructor;
-        // the splash goes by itself. A window may say twice that it opened.
-        if (!Active || window.Owner is null || window.GetValue(FittedProperty))
+        // The main window, with no owner, has a bar of its own and fills the screen from its
+        // constructor; the splash goes by itself. A window may say twice that it opened.
+        if (!Active || window.GetValue(FittedProperty))
             return;
 
         window.SetValue(FittedProperty, true);

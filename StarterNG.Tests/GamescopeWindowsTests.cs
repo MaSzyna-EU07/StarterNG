@@ -46,9 +46,7 @@ public class GamescopeWindowsTests
         var window = new Window { Title = "Taśmy", Width = 300, Height = 200, Content = content };
         DialogKeyboard.SetEscapeCloses(window, escapeCloses);
         window.Show(owner);
-        // Headless a window says it opened before it is given its owner; it says so again once it has one.
         Assert.Same(owner, window.Owner);
-        window.RaiseEvent(new RoutedEventArgs(Window.WindowOpenedEvent));
         Controls.Settle();
         return (owner, window);
     }
