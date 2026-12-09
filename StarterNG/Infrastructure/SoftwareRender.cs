@@ -15,6 +15,8 @@ namespace StarterNG.Infrastructure;
 /// processor.
 /// On X11 the graphics card draws, unless <see cref="Switch"/> asks the processor, for a machine on
 /// which the window comes up empty. Each platform reads only its own options.
+/// Under gamescope, SteamOS's game mode, X11 also draws popups (tooltips, drop-downs, menus)
+/// inside their window: gamescope showed each as a window of its own, alone over a black screen.
 /// </summary>
 public static class SoftwareRender
 {
@@ -29,14 +31,21 @@ public static class SoftwareRender
         CompositionMode = new[] { Win32CompositionMode.RedirectionSurface }
     };
 
-    public static X11PlatformOptions X11Options => new()
-    {
-        RenderingMode = new[] { X11RenderingMode.Software }
-    };
+    public static X11PlatformOptions X11Options => X11OptionsFor(software: true, gamescope: false);
 
-    public static AppBuilder ApplyTo(AppBuilder builder, IEnumerable<string> args)
+    /// <summary>One set of X11's options for both: a second given to the builder would replace the first.</summary>
+    public static X11PlatformOptions X11OptionsFor(bool software, bool gamescope)
+    {
+        var options = new X11PlatformOptions { OverlayPopups = gamescope };
+        if (software)
+            options.RenderingMode = new[] { X11RenderingMode.Software };
+        return options;
+    }
+
+    public static AppBuilder ApplyTo(AppBuilder builder, IEnumerable<string> args, bool gamescope = false)
     {
         builder.With(Win32Options);
-        return AskedIn(args) ? builder.With(X11Options) : builder;
+        bool software = AskedIn(args);
+        return software || gamescope ? builder.With(X11OptionsFor(software, gamescope)) : builder;
     }
 }
