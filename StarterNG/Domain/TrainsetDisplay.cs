@@ -36,14 +36,13 @@ public static class TrainsetDisplay
         (showAi || !IsAi(trainset)) && (!drivableOnly || ListedAsDrivable(trainset, current));
 
     /// <summary>
-    /// Whether a list of the scenery's consists shows it: in the advanced mode under the filters
-    /// the settings hold; in the standard mode, which has no filters, every consist with vehicles
-    /// on it, and one emptied here, so it can be filled again or saved.
+    /// Whether a list of the scenery's consists shows it, under the filters the settings hold -
+    /// in both modes, as the old starter had them. The standard mode also leaves out a consist
+    /// with nothing on it, but not one emptied here, so it can be filled again or saved.
     /// </summary>
     public static bool ListedIn(Trainset trainset, SimulatorSettings settings, Trainset? current) =>
-        settings.AdvancedSettings
-            ? ListedIn(trainset, settings.ShowAiVehicles, settings.DrivableOnly, current)
-            : !IsEmpty(trainset) || SceneryTrainsetText.IsModified(trainset);
+        ListedIn(trainset, settings.ShowAiVehicles, settings.DrivableOnly, current) &&
+        (settings.AdvancedSettings || !IsEmpty(trainset) || SceneryTrainsetText.IsModified(trainset));
 
     /// <summary>
     /// Whether the simulator may start with the player in it: in the standard mode not in one

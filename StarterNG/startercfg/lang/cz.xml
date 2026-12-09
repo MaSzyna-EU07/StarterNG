@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Bez osádky / cestujícího</String>
     <String key="StartDecor">Dekorační souprava</String>
     <String key="StartAi">Souprava AI</String>
+    <String key="LockedAiConsist">Souprava řízená počítačem – ve standardním režimu v ní nelze začít.</String>
+    <String key="LockedDecorConsist">Dekorační souprava – ve standardním režimu v ní nelze začít.</String>
     <String key="StartNoStaffTitle">Souprava bez osádky</String>
     <String key="StartNoStaffConfirm">Tato souprava nemá osádku ani cestujícího — nebude co řídit. Přesto spustit?</String>
     <String key="RestoreWeather">Obnovit počasí</String>

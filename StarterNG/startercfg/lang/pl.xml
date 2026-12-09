@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Brak obsady / pasażera</String>
     <String key="StartDecor">Skład dekoracyjny</String>
     <String key="StartAi">Skład AI</String>
+    <String key="LockedAiConsist">Skład prowadzony przez komputer – w trybie standardowym nie można w nim wystartować.</String>
+    <String key="LockedDecorConsist">Skład dekoracyjny – w trybie standardowym nie można w nim wystartować.</String>
     <String key="StartNoStaffTitle">Skład bez obsady</String>
     <String key="StartNoStaffConfirm">Skład nie ma obsady ani pasażera — nie będzie czym kierować. Uruchomić mimo to?</String>
     <String key="RestoreWeather">Przywróć pogodę</String>

@@ -64,6 +64,8 @@
     <String key="StartNoStaff">无乘务 / 乘客</String>
     <String key="StartDecor">Decoration consist</String> <!-- untranslated -->
     <String key="StartAi">AI consist</String> <!-- untranslated -->
+    <String key="LockedAiConsist">A consist the computer drives – the standard mode does not start in it.</String> <!-- untranslated -->
+    <String key="LockedDecorConsist">A decoration consist – the standard mode does not start in it.</String> <!-- untranslated -->
     <String key="StartNoStaffTitle">编组没有乘务</String>
     <String key="StartNoStaffConfirm">该编组既没有乘务也没有乘客——将没有可驾驶的对象。仍要开始吗？</String>
     <String key="RestoreWeather">恢复天气</String>

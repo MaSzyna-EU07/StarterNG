@@ -64,6 +64,8 @@
     <String key="StartNoStaff">No crew / passenger</String>
     <String key="StartDecor">Decoration consist</String>
     <String key="StartAi">AI consist</String>
+    <String key="LockedAiConsist">A consist the computer drives – the standard mode does not start in it.</String>
+    <String key="LockedDecorConsist">A decoration consist – the standard mode does not start in it.</String>
     <String key="StartNoStaffTitle">Consist without crew</String>
     <String key="StartNoStaffConfirm">This consist has no crew and no passenger — there will be nothing to drive. Start anyway?</String>
     <String key="RestoreWeather">Restore weather</String>

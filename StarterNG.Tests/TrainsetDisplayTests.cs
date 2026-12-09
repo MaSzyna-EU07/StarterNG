@@ -63,7 +63,7 @@ public class TrainsetDisplayTests
         new() { AdvancedSettings = advanced, ShowAiVehicles = true, DrivableOnly = false };
 
     [Fact]
-    public void The_standard_mode_lists_every_consist_but_starts_only_in_one_a_player_drives()
+    public void With_the_filters_off_the_standard_mode_lists_every_consist_but_starts_only_in_one_a_player_drives()
     {
         var standard = Mode(advanced: false);
         var decor = new Trainset("trainset a tor 0 0 //$decor\nnode -1 0 v1 dynamic d s m 0 headdriver 3 0 enddynamic\nendtrainset");
@@ -93,10 +93,12 @@ public class TrainsetDisplayTests
         Assert.True(TrainsetDisplay.CrewEditableIn(Consist(description: "-ai"), Mode(advanced: true)));
     }
 
-    [Fact]
-    public void The_filters_work_in_the_advanced_mode()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_filters_work_in_either_mode(bool advanced)
     {
-        var settings = Mode(advanced: true);
+        var settings = Mode(advanced);
 
         settings.ShowAiVehicles = false;
         Assert.False(TrainsetDisplay.ListedIn(Consist(description: "-ai"), settings, current: null));
@@ -104,30 +106,26 @@ public class TrainsetDisplayTests
 
         settings.DrivableOnly = true;
         Assert.False(TrainsetDisplay.ListedIn(Consist(driver: "nobody"), settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(Consist(), settings, current: null));
     }
 
     [Fact]
-    public void The_standard_mode_has_no_filters_and_leaves_out_empty_consists()
+    public void The_standard_mode_leaves_out_empty_consists()
     {
-        var standard = new SimulatorSettings { AdvancedSettings = false, ShowAiVehicles = false, DrivableOnly = true };
         var empty = new Trainset("trainset a tor 0 0\nendtrainset");
 
-        Assert.True(TrainsetDisplay.ListedIn(Consist(description: "-ai"), standard, current: null));
-        Assert.True(TrainsetDisplay.ListedIn(Consist(driver: "nobody"), standard, current: null));
-        Assert.False(TrainsetDisplay.ListedIn(empty, standard, current: null));
-        Assert.False(TrainsetDisplay.ListedIn(empty, standard, current: empty));
+        Assert.False(TrainsetDisplay.ListedIn(empty, Mode(advanced: false), current: null));
+        Assert.False(TrainsetDisplay.ListedIn(empty, Mode(advanced: false), current: empty));
+        Assert.True(TrainsetDisplay.ListedIn(empty, Mode(advanced: true), current: null));
     }
 
     [Fact]
-    public void The_advanced_mode_lists_by_its_own_filters()
+    public void The_filters_start_as_the_old_starter_had_them()
     {
-        var advanced = Mode(advanced: true);
+        var settings = new SimulatorSettings();
 
-        Assert.True(TrainsetDisplay.ListedIn(Consist(description: "-ai"), advanced, current: null));
-        Assert.True(TrainsetDisplay.ListedIn(Consist(driver: "nobody"), advanced, current: null));
-
-        advanced.ShowAiVehicles = false;
-        Assert.False(TrainsetDisplay.ListedIn(Consist(description: "-ai"), advanced, current: null));
+        Assert.False(settings.ShowAiVehicles);
+        Assert.True(settings.DrivableOnly);
     }
 
     [Theory]

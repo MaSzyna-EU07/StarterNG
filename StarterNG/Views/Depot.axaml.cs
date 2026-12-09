@@ -605,7 +605,6 @@ public partial class Depot : UserControl
 
         depotShowAiCheck.IsChecked = AppServices.Current.Settings.ShowAiVehicles;
         depotDrivableOnlyCheck.IsChecked = AppServices.Current.Settings.DrivableOnly;
-        consistFilters.IsVisible = AppServices.Current.Settings.AdvancedSettings;
 
         _listScenery = AppServices.Current.State.CurrentScenery ?? _sceneries.FirstOrDefault();
         sceneryConsistsTab.Header = App.Loc["SceneryConsists"];

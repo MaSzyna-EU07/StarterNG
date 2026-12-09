@@ -137,7 +137,7 @@
                                 HorizontalContentAlignment="Center"
                                 Click="AddToWarehouseButton_OnClick"
                                 Content="{Binding [AddToWarehouse], Source={x:Static starterNg:App.Loc}}" />
-                        <!-- The advanced mode's own: the standard mode lists every consist with vehicles. -->
+                        <!-- In both modes, as the old starter had them: drivable only on, AI consists hidden. -->
                         <StackPanel Name="consistFilters" DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="16"
                                     Margin="2,6,0,0">
                             <CheckBox Name="depotDrivableOnlyCheck" FontSize="12"

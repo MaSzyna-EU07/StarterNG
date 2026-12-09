@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Nincs személyzet / utas</String>
     <String key="StartDecor">Díszlet szerelvény</String>
     <String key="StartAi">AI-szerelvény</String>
+    <String key="LockedAiConsist">Számítógép által vezetett szerelvény – szokásos módban nem lehet vele indulni.</String>
+    <String key="LockedDecorConsist">Díszlet szerelvény – szokásos módban nem lehet vele indulni.</String>
     <String key="StartNoStaffTitle">Szerelvény személyzet nélkül</String>
     <String key="StartNoStaffConfirm">Ebben a szerelvényben nincs személyzet és utas sem — nem lesz mit vezetni. Mégis elindítja?</String>
     <String key="RestoreWeather">Időjárás visszaállítása</String>
