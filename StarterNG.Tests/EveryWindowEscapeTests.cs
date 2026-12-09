@@ -42,20 +42,28 @@ public class EveryWindowEscapeTests
         }
     }
 
-    // How the starter opens each of them over its owner.
-    private static readonly Dictionary<string, Action<Window>> Windows = new()
+    // How the starter opens each of them over its owner, and what it waits on there, if anything.
+    private static readonly Dictionary<string, Func<Window, Task?>> Windows = new()
     {
-        [nameof(HaslerTapeWindow)] = owner => new HaslerTapeWindow().Show(owner),
-        [nameof(BlackBoxWindow)] = owner => new BlackBoxWindow(new StarterBlackBoxStrings()) { CanOpenFiles = false }.Show(owner),
-        [nameof(LogAndToolsWindow)] = owner => _ = new LogAndToolsWindow().ShowDialog(owner),
-        [nameof(RulesWindow)] = owner => _ = new RulesWindow().ShowDialog(owner),
-        [nameof(VehicleBaseWindow)] = owner => _ = new VehicleBaseWindow().ShowDialog(owner),
-        ["AboutWindow"] = owner => _ = AboutWindow.Create().ShowDialog(owner),
-        ["ShortcutsWindow"] = owner => _ = ShortcutsWindow.Create().ShowDialog(owner),
-        ["MessageBox"] = owner => _ = MessageBox.Show(owner, "Treść", "Tytuł", MessageBoxButtons.YesNo),
-        ["IniChangesWindow"] = owner => _ = IniChangesWindow.Show(owner, "eu07.ini", Array.Empty<IniChange>(), false),
+        [nameof(HaslerTapeWindow)] = owner =>
+        {
+            new HaslerTapeWindow().Show(owner);
+            return null;
+        },
+        [nameof(BlackBoxWindow)] = owner =>
+        {
+            new BlackBoxWindow(new StarterBlackBoxStrings()) { CanOpenFiles = false }.Show(owner);
+            return null;
+        },
+        [nameof(LogAndToolsWindow)] = owner => new LogAndToolsWindow().ShowDialog(owner),
+        [nameof(RulesWindow)] = owner => new RulesWindow().ShowDialog(owner),
+        [nameof(VehicleBaseWindow)] = owner => new VehicleBaseWindow().ShowDialog(owner),
+        ["AboutWindow"] = owner => AboutWindow.Create().ShowDialog(owner),
+        ["ShortcutsWindow"] = owner => ShortcutsWindow.Create().ShowDialog(owner),
+        ["MessageBox"] = owner => MessageBox.Show(owner, "Treść", "Tytuł", MessageBoxButtons.YesNo),
+        ["IniChangesWindow"] = owner => IniChangesWindow.Show(owner, "eu07.ini", Array.Empty<IniChange>(), false),
         ["TextureRandomizerDialog"] = owner =>
-            _ = new TextureRandomizerDialog(new Cursor(StandardCursorType.Hand)).ShowAsync(owner)
+            new TextureRandomizerDialog(new Cursor(StandardCursorType.Hand)).ShowAsync(owner)
     };
 
     // One test over them all, not a theory: its cases would each run on a thread of their
@@ -75,7 +83,7 @@ public class EveryWindowEscapeTests
         owner.Show();
         try
         {
-            Windows[name](owner);
+            var shown = Windows[name](owner);
             Controls.Settle();
             var window = Assert.Single(owner.OwnedWindows);
             bool closed = false;
@@ -84,6 +92,15 @@ public class EveryWindowEscapeTests
             // Where the key comes in: at what has the focus, or else at the window.
             var at = window.FocusManager?.GetFocusedElement() as Control ?? window;
             Controls.Press(at, Key.Escape);
+            // What waited on the window goes on through the dispatcher once it closed: left
+            // to go on after the test, it ran on another thread and took the controls of
+            // the tests after it with it.
+            if (closed && shown is not null)
+                Assert.True(SpinWait.SpinUntil(() =>
+                {
+                    Controls.Settle();
+                    return shown.IsCompleted;
+                }, TimeSpan.FromSeconds(5)), $"{name} closed, but what waited on it did not go on");
             Controls.Settle();
             return closed;
         }
@@ -106,6 +123,6 @@ public class EveryWindowEscapeTests
                       .Where(t => typeof(Window).IsAssignableFrom(t) && !t.IsAbstract && !own.Contains(t))
                       .Select(t => t.Name);
 
-        Assert.All(classes, c => Assert.Contains(c, (IDictionary<string, Action<Window>>)Windows));
+        Assert.All(classes, c => Assert.Contains(c, (IDictionary<string, Func<Window, Task?>>)Windows));
     }
 }
