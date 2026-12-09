@@ -680,6 +680,7 @@
     <String key="AboutNoChangelog">No changelog file found.</String>
     <String key="About">About</String>
     <String key="Close">Close</String>
+    <String key="ExitStarter">Exit the starter</String>
     <String key="CpuNoAvx2Title">Processor without AVX2</String>
     <String key="CpuNoAvx2">This processor has no AVX2 and the official simulator needs it: it will not start.&#10;&#10;There is a simulator build without AVX2 - its file name ends in _noavx2. Put it in the game folder and the starter will use it. You can also build the simulator yourself (CMake -DENABLE_AVX2=OFF). Instructions:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Open the instructions</String>

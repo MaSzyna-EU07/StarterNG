@@ -654,6 +654,7 @@
     <String key="AboutNoChangelog">Файл со списком изменений не найден.</String>
     <String key="About">О программе</String>
     <String key="Close">Закрыть</String>
+    <String key="ExitStarter">Выйти из стартера</String>
     <String key="CpuNoAvx2Title">Процессор без AVX2</String>
     <String key="CpuNoAvx2">Этот процессор не поддерживает AVX2, а официальному симулятору он нужен: симулятор не запустится.&#10;&#10;Есть версия симулятора без AVX2 - имя её файла оканчивается на _noavx2. Положите её в папку игры, и стартер сам её использует. Симулятор можно также собрать самому (CMake -DENABLE_AVX2=OFF). Инструкция:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Открыть инструкцию</String>

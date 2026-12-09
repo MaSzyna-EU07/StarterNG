@@ -676,6 +676,7 @@
     <String key="AboutNoChangelog">未找到更新日志文件。</String>
     <String key="About">关于</String>
     <String key="Close">关闭</String>
+    <String key="ExitStarter">退出启动器</String>
     <String key="CpuNoAvx2Title">处理器不支持 AVX2</String>
     <String key="CpuNoAvx2">该处理器不支持 AVX2，而官方模拟器需要它：将无法启动。&#10;&#10;你可以在没有 AVX2 的情况下构建模拟器（CMake -DENABLE_AVX2=OFF）。说明：&#10;{0}</String>
     <String key="CpuNoAvx2Open">打开说明</String>

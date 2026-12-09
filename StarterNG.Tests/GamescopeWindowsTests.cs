@@ -99,6 +99,26 @@ public class GamescopeWindowsTests
     }
 
     [Fact]
+    public void The_main_windows_exit_button_closes_it_and_says_what_it_does_in_the_language_chosen()
+    {
+        var main = new Window();
+        main.Show();
+        bool closed = false;
+        main.Closed += (_, _) => closed = true;
+
+        var exit = GamescopeWindows.ExitButton(main, "Wyjdź ze startera");
+        Assert.Equal("Wyjdź ze startera", ToolTip.GetTip(exit));
+        Assert.Equal("Wyjdź ze startera", Avalonia.Automation.AutomationProperties.GetName(exit));
+
+        GamescopeWindows.Relabel(exit, "Exit the starter");
+        Assert.Equal("Exit the starter", ToolTip.GetTip(exit));
+        Assert.Equal("Exit the starter", Avalonia.Automation.AutomationProperties.GetName(exit));
+
+        exit.RaiseEvent(Controls.Click());
+        Assert.True(closed);
+    }
+
+    [Fact]
     public void The_window_shows_what_it_had_first_and_the_bar_after_it_in_tab_order()
     {
         var first = new Button { Content = "Pierwszy" };
