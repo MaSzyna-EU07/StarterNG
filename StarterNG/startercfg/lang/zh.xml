@@ -717,9 +717,8 @@
     <String key="StartFreeFly">不加载车辆直接开始</String>
     <String key="StartEditorShort">线路编辑器</String>
     <String key="StartEditorWizard">创建新线路</String>
-    <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。只有部分版本带有编辑器。</String>
+    <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。</String>
     <String key="StartEditor">打开线路编辑器</String>
-    <String key="StartEditorWarning">只有部分模拟器版本带有线路编辑器（eu07 -edit）。如果所选模拟器没有，编辑器将不会打开。它直接在 {0} 上工作，而不是启动器的副本，因此保存的内容会写入线路。要启动吗？</String>
     <String key="DebugLogVisible">在控制台显示日志</String>
     <String key="PyScreenPriority">额外的屏幕刷新延迟</String>
     <String key="PyScreenPriorityDesc">Python 驾驶室屏幕两次更新之间的最小时间（毫秒）。数值越大更新越少。</String>
