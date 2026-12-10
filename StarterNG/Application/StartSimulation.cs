@@ -107,20 +107,33 @@ public sealed class StartSimulation
         }
         else
         {
-            // The depot checkbox is the consist's own state; this setting is a blanket
-            // override for people who always want the same thing, and it wins.
-            switch (_settings.Settings.ReadyOverride)
-            {
-                case ConsistReadyOverride.AlwaysCold:
-                    trainset.ReadyToGo = false;
-                    break;
-                case ConsistReadyOverride.AlwaysReady:
-                    trainset.ReadyToGo = true;
-                    break;
-            }
-
             vehicle = TrainsetDisplay.UniquifyForLaunch(trainset, scenery, _state.StartingVehicleName, _vehicles);
             _state.StartingVehicleName = vehicle;
+        }
+
+        // The player drives the consist only from a seat of its driver; started in a
+        // wagon or with the free camera, the AI has it like all the others.
+        var driven = !freeFly && trainset?.Vehicles.FirstOrDefault(v =>
+                         string.Equals(v.Name, vehicle, StringComparison.OrdinalIgnoreCase)) is
+                     { DriverType: eDriverType.Headdriver or eDriverType.Reardriver }
+            ? trainset
+            : null;
+
+        // The depot checkbox is the consist's own state; this setting is a blanket
+        // override for people who always want the same thing, and it wins. Both are
+        // for this start only, and only for the consist the player drives.
+        bool? ready = _settings.Settings.ReadyOverride switch
+        {
+            ConsistReadyOverride.AlwaysCold => false,
+            ConsistReadyOverride.AlwaysReady => true,
+            _ => null
+        };
+
+        float VelocityOf(Trainset t)
+        {
+            if (!ReferenceEquals(t, driven))
+                return t.VelocityForAi;
+            return ready is { } r ? t.VelocityWhen(r) : t.Velocity;
         }
 
         scenery.Weather.Dirty = true;
@@ -132,7 +145,8 @@ public sealed class StartSimulation
         try
         {
             _files.WriteAllBytes(exportPath,
-                                 scenery.BuildExportBytes(_settings.Settings.IgnoreIrrelevantTrains, _random));
+                                 scenery.BuildExportBytes(_settings.Settings.IgnoreIrrelevantTrains, _random,
+                                                          VelocityOf));
         }
         catch (Exception ex)
         {

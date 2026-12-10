@@ -35,17 +35,25 @@ public class Trainset
     public bool ReadyToGo
     {
         get => MathF.Abs(Velocity) >= StandingStill;
-        set
-        {
-            if (!value)
-            {
-                Velocity = 0f;
-                return;
-            }
-
-            Velocity = MathF.Abs(OriginalVelocity) < StandingStill ? PreparedCreep : OriginalVelocity;
-        }
+        set => Velocity = VelocityWhen(value);
     }
+
+    /// <summary>The speed that makes the consist start ready or cold, whatever it is set to now.</summary>
+    public float VelocityWhen(bool ready)
+    {
+        if (!ready)
+            return 0f;
+
+        return MathF.Abs(OriginalVelocity) < StandingStill ? PreparedCreep : OriginalVelocity;
+    }
+
+    /// <summary>
+    /// The speed for a start in which the AI drives the consist. Only the player's consist
+    /// starts cold: to the simulator a speed of 0 is a driver asleep until an event of the
+    /// scenery wakes it, and none wakes a consist written to start on the move.
+    /// </summary>
+    public float VelocityForAi => ReadyToGo ? Velocity : OriginalVelocity;
+
     public string Description;
     public List<Dynamic> Vehicles;
 
@@ -193,8 +201,8 @@ public class Trainset
         Layout = (speed, spans, end);
     }
 
-    public string ToSceneryEntry() =>
-        Parsed ? GetTrainsetEntry() + "endtrainset\n" : RawEntry;
+    public string ToSceneryEntry(float? velocity = null) =>
+        Parsed ? GetTrainsetEntry(velocity) + "endtrainset\n" : RawEntry;
 
     /// <summary>No vehicles, in the export too: an entry that could not be read goes out as its raw text.</summary>
     public void RemoveVehicles()
@@ -204,7 +212,7 @@ public class Trainset
             RawEntry = string.Empty;
     }
 
-    public string GetTrainsetEntry()
+    public string GetTrainsetEntry(float? velocity = null)
     {
 
         var sb = new StringBuilder();
@@ -221,7 +229,7 @@ public class Trainset
         sb.Append(Name).Append(' ');
         sb.Append(Track).Append(' ');
         sb.Append(Offset.ToString(CultureInfo.InvariantCulture)).Append(' ');
-        sb.Append(Velocity.ToString(CultureInfo.InvariantCulture));
+        sb.Append((velocity ?? Velocity).ToString(CultureInfo.InvariantCulture));
         if (Reversed)
             sb.Append(" reversed");
         sb.Append('\n');
