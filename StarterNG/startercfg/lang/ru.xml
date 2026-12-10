@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Нет бригады / пассажира</String>
     <String key="StartDecor">Декоративный состав</String>
     <String key="StartAi">Состав ИИ</String>
+    <String key="LockedAiConsist">Состав, которым управляет компьютер – в стандартном режиме в нём нельзя начать.</String>
+    <String key="LockedDecorConsist">Декоративный состав – в стандартном режиме в нём нельзя начать.</String>
     <String key="StartNoStaffTitle">Состав без бригады</String>
     <String key="StartNoStaffConfirm">В этом составе нет ни бригады, ни пассажира — управлять будет нечем. Всё равно запустить?</String>
     <String key="RestoreWeather">Восстановить погоду</String>
@@ -664,6 +666,7 @@
     <String key="AboutNoChangelog">Файл со списком изменений не найден.</String>
     <String key="About">О программе</String>
     <String key="Close">Закрыть</String>
+    <String key="ExitStarter">Выйти из стартера</String>
     <String key="CpuNoAvx2Title">Процессор без AVX2</String>
     <String key="CpuNoAvx2">Этот процессор не поддерживает AVX2, а официальному симулятору он нужен: симулятор не запустится.&#10;&#10;Есть версия симулятора без AVX2 - имя её файла оканчивается на _noavx2. Положите её в папку игры, и стартер сам её использует. Симулятор можно также собрать самому (CMake -DENABLE_AVX2=OFF). Инструкция:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Открыть инструкцию</String>
@@ -709,9 +712,8 @@
     <String key="StartFreeFly">Запустить без транспорта</String>
     <String key="StartEditorShort">Редактор сценария</String>
     <String key="StartEditorWizard">Создать новый сценарий</String>
-    <String key="StartEditorWizardTip">Мастер нового сценария в редакторе симулятора. Редактор есть только в некоторых версиях.</String>
+    <String key="StartEditorWizardTip">Мастер нового сценария в редакторе симулятора.</String>
     <String key="StartEditor">Запустить редактор сценария</String>
-    <String key="StartEditorWarning">Редактор сценария (eu07 -edit) есть только в некоторых версиях симулятора. Если выбранный симулятор его не поддерживает, редактор не откроется. Он работает с самим файлом {0}, а не с копией стартера, поэтому сохранённые изменения попадут в сценарий. Запустить?</String>
     <String key="DebugLogVisible">Показывать ход симуляции</String>
     <String key="PyScreenPriority">Частота обновления дополнительных экранов</String>
     <String key="PyPriorityNormal">Стандартная</String>

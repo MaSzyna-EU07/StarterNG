@@ -28,6 +28,9 @@ public partial class MainWindow : Window
 
     private const int TitleBarHeight = 32;
 
+    /// <summary>Under gamescope only, which draws the window no close button.</summary>
+    private readonly Button? _exit;
+
     // The smallest window the pages are laid out for, as MainWindow.axaml sets it.
     private const double DesignMinWidth = 1010;
     private const double DesignMinHeight = 666;
@@ -59,7 +62,11 @@ public partial class MainWindow : Window
         FitToScreen();
         // Gamescope does not maximize a window: it would stretch the first size over the screen.
         if (GamescopeWindows.Active)
+        {
             GamescopeWindows.FillScreen(this);
+            _exit = GamescopeWindows.ExitButton(this, App.Loc["ExitStarter"]);
+            TopBarRight.Children.Add(_exit);
+        }
         // Ahead of the layout a new size starts: changed during it, the bar keeps the old width.
         Resized += (_, e) => FitTopBar(e.ClientSize.Width);
         Opened += (_, _) => FitTopBar(ClientSize.Width);
@@ -382,6 +389,8 @@ public partial class MainWindow : Window
     private void OnLanguageChanged()
     {
         SelectActiveLanguage();
+        if (_exit is not null)
+            GamescopeWindows.Relabel(_exit, App.Loc["ExitStarter"]);
         ScenariosView?.RebuildAfterLanguageChange();
         DepotView?.RebuildAfterLanguageChange();
         UpdateStartButton();
@@ -703,18 +712,11 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The scenery editor, which only some simulator builds have - said up front,
-    /// since one without it simply does not open it, and it writes to the scenery
-    /// itself. With none selected there is nothing to write to: the simulator's
-    /// wizard makes a new one.
+    /// The scenery editor on the selected scenery; with none selected, the
+    /// simulator's wizard makes a new one.
     /// </summary>
     private async Task LaunchEditorAsync()
     {
-        if (AppServices.Current.State.CurrentScenery is { } scenery &&
-            !await MessageBox.Show(this, string.Format(App.Loc["StartEditorWarning"], Path.GetFileName(scenery.Path)),
-                                   App.Loc["StartEditor"], MessageBoxButtons.YesNo))
-            return;
-
         if (!await OfferSafeModeAsync())
             return;
         await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);

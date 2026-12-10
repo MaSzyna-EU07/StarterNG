@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Bez osádky / cestujícího</String>
     <String key="StartDecor">Dekorační souprava</String>
     <String key="StartAi">Souprava AI</String>
+    <String key="LockedAiConsist">Souprava řízená počítačem – ve standardním režimu v ní nelze začít.</String>
+    <String key="LockedDecorConsist">Dekorační souprava – ve standardním režimu v ní nelze začít.</String>
     <String key="StartNoStaffTitle">Souprava bez osádky</String>
     <String key="StartNoStaffConfirm">Tato souprava nemá osádku ani cestujícího — nebude co řídit. Přesto spustit?</String>
     <String key="RestoreWeather">Obnovit počasí</String>
@@ -664,6 +666,7 @@
     <String key="AboutNoChangelog">Soubor se seznamem změn nebyl nalezen.</String>
     <String key="About">O programu</String>
     <String key="Close">Zavřít</String>
+    <String key="ExitStarter">Ukončit startér</String>
     <String key="CpuNoAvx2Title">Procesor bez AVX2</String>
     <String key="CpuNoAvx2">Tento procesor nemá AVX2 a oficiální simulátor ho vyžaduje: nespustí se.&#10;&#10;Existuje verze simulátoru bez AVX2 - název jejího souboru končí na _noavx2. Vložte ji do složky hry a starter ji sám použije. Simulátor lze také sestavit sám (CMake -DENABLE_AVX2=OFF). Návod:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Otevřít návod</String>
@@ -709,9 +712,8 @@
     <String key="StartFreeFly">Spustit bez vozidla</String>
     <String key="StartEditorShort">Editor scenérie</String>
     <String key="StartEditorWizard">Vytvořit novou scenérii</String>
-    <String key="StartEditorWizardTip">Průvodce novou scenérií v editoru simulátoru. Editor mají jen některé verze.</String>
+    <String key="StartEditorWizardTip">Průvodce novou scenérií v editoru simulátoru.</String>
     <String key="StartEditor">Spustit editor scenérie</String>
-    <String key="StartEditorWarning">Editor scenérie (eu07 -edit) mají jen některé verze simulátoru. Pokud ho vybraný simulátor nepodporuje, editor se neotevře. Editor pracuje přímo se souborem {0}, ne s kopií od starteru, takže uložené změny se zapíší do scenérie. Spustit?</String>
     <String key="DebugLogVisible">Zobrazovat průběh simulace</String>
     <String key="PyScreenPriority">Frekvence obnovení doplňkových obrazovek</String>
     <String key="PyPriorityNormal">Standardní</String>

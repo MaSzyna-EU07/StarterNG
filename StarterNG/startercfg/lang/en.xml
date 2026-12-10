@@ -64,6 +64,8 @@
     <String key="StartNoStaff">No crew / passenger</String>
     <String key="StartDecor">Decoration consist</String>
     <String key="StartAi">AI consist</String>
+    <String key="LockedAiConsist">A consist the computer drives – the standard mode does not start in it.</String>
+    <String key="LockedDecorConsist">A decoration consist – the standard mode does not start in it.</String>
     <String key="StartNoStaffTitle">Consist without crew</String>
     <String key="StartNoStaffConfirm">This consist has no crew and no passenger — there will be nothing to drive. Start anyway?</String>
     <String key="RestoreWeather">Restore weather</String>
@@ -690,6 +692,7 @@
     <String key="AboutNoChangelog">No changelog file found.</String>
     <String key="About">About</String>
     <String key="Close">Close</String>
+    <String key="ExitStarter">Exit the starter</String>
     <String key="CpuNoAvx2Title">Processor without AVX2</String>
     <String key="CpuNoAvx2">This processor has no AVX2 and the official simulator needs it: it will not start.&#10;&#10;There is a simulator build without AVX2 - its file name ends in _noavx2. Put it in the game folder and the starter will use it. You can also build the simulator yourself (CMake -DENABLE_AVX2=OFF). Instructions:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Open the instructions</String>
@@ -735,9 +738,8 @@
     <String key="StartFreeFly">Start with no vehicle</String>
     <String key="StartEditorShort">Scenery editor</String>
     <String key="StartEditorWizard">Create a new scenery</String>
-    <String key="StartEditorWizardTip">The new scenery wizard in the simulator's editor. Only some builds have the editor.</String>
+    <String key="StartEditorWizardTip">The new scenery wizard in the simulator's editor.</String>
     <String key="StartEditor">Open the scenery editor</String>
-    <String key="StartEditorWarning">Only some simulator builds have the scenery editor (eu07 -edit). If the selected simulator does not, the editor will not open. It works on {0} itself, not on the starter's copy, so what you save goes into the scenery. Start it?</String>
     <String key="DebugLogVisible">Log in console</String>
     <String key="PyScreenPriority">Extra screens refresh</String>
     <String key="PyScreenPriorityDesc">How often cab screens refresh. Less often means more FPS.</String>

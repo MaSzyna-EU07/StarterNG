@@ -64,6 +64,8 @@
     <String key="StartNoStaff">无乘务 / 乘客</String>
     <String key="StartDecor">Decoration consist</String> <!-- untranslated -->
     <String key="StartAi">AI consist</String> <!-- untranslated -->
+    <String key="LockedAiConsist">A consist the computer drives – the standard mode does not start in it.</String> <!-- untranslated -->
+    <String key="LockedDecorConsist">A decoration consist – the standard mode does not start in it.</String> <!-- untranslated -->
     <String key="StartNoStaffTitle">编组没有乘务</String>
     <String key="StartNoStaffConfirm">该编组既没有乘务也没有乘客——将没有可驾驶的对象。仍要开始吗？</String>
     <String key="RestoreWeather">恢复天气</String>
@@ -686,6 +688,7 @@
     <String key="AboutNoChangelog">未找到更新日志文件。</String>
     <String key="About">关于</String>
     <String key="Close">关闭</String>
+    <String key="ExitStarter">退出启动器</String>
     <String key="CpuNoAvx2Title">处理器不支持 AVX2</String>
     <String key="CpuNoAvx2">该处理器不支持 AVX2，而官方模拟器需要它：将无法启动。&#10;&#10;你可以在没有 AVX2 的情况下构建模拟器（CMake -DENABLE_AVX2=OFF）。说明：&#10;{0}</String>
     <String key="CpuNoAvx2Open">打开说明</String>
@@ -731,9 +734,8 @@
     <String key="StartFreeFly">不加载车辆直接开始</String>
     <String key="StartEditorShort">线路编辑器</String>
     <String key="StartEditorWizard">创建新线路</String>
-    <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。只有部分版本带有编辑器。</String>
+    <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。</String>
     <String key="StartEditor">打开线路编辑器</String>
-    <String key="StartEditorWarning">只有部分模拟器版本带有线路编辑器（eu07 -edit）。如果所选模拟器没有，编辑器将不会打开。它直接在 {0} 上工作，而不是启动器的副本，因此保存的内容会写入线路。要启动吗？</String>
     <String key="DebugLogVisible">在控制台显示日志</String>
     <String key="PyScreenPriority">额外的屏幕刷新延迟</String>
     <String key="PyScreenPriorityDesc">Python 驾驶室屏幕两次更新之间的最小时间（毫秒）。数值越大更新越少。</String>

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using System;
 using System.Threading.Tasks;
 using StarterNG.Application;
+using StarterNG.Controls;
 using StarterNG.Infrastructure;
 
 namespace StarterNG;
@@ -75,8 +76,9 @@ static class Program
     }
 
     // On Windows the processor draws; on X11 the graphics card, unless --software-render.
+    // Under gamescope popups are drawn inside their window, not as windows of their own.
     private static AppBuilder WithSoftwareRender(this AppBuilder builder) =>
-        SoftwareRender.ApplyTo(builder, _args);
+        SoftwareRender.ApplyTo(builder, _args, GamescopeWindows.IsGamescope(Environment.GetEnvironmentVariable));
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()

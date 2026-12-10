@@ -64,6 +64,8 @@
     <String key="StartNoStaff">Brak obsady / pasażera</String>
     <String key="StartDecor">Skład dekoracyjny</String>
     <String key="StartAi">Skład AI</String>
+    <String key="LockedAiConsist">Skład prowadzony przez komputer – w trybie standardowym nie można w nim wystartować.</String>
+    <String key="LockedDecorConsist">Skład dekoracyjny – w trybie standardowym nie można w nim wystartować.</String>
     <String key="StartNoStaffTitle">Skład bez obsady</String>
     <String key="StartNoStaffConfirm">Skład nie ma obsady ani pasażera — nie będzie czym kierować. Uruchomić mimo to?</String>
     <String key="RestoreWeather">Przywróć pogodę</String>
@@ -690,6 +692,7 @@
     <String key="AboutNoChangelog">Brak pliku z listą zmian.</String>
     <String key="About">O programie</String>
     <String key="Close">Zamknij</String>
+    <String key="ExitStarter">Wyjdź ze startera</String>
     <String key="CpuNoAvx2Title">Procesor bez AVX2</String>
     <String key="CpuNoAvx2">Ten procesor nie ma AVX2, a oficjalny symulator go wymaga: nie uruchomi się.&#10;&#10;Istnieje wersja symulatora bez AVX2 - nazwa jej pliku kończy się na _noavx2. Umieść ją w folderze gry, a starter sam jej użyje. Można też zbudować symulator samemu (CMake -DENABLE_AVX2=OFF). Instrukcja:&#10;{0}</String>
     <String key="CpuNoAvx2Open">Otwórz instrukcję</String>
@@ -735,9 +738,8 @@
     <String key="StartFreeFly">Uruchom bez pojazdu</String>
     <String key="StartEditorShort">Edytor scenerii</String>
     <String key="StartEditorWizard">Utwórz nową scenerię</String>
-    <String key="StartEditorWizardTip">Kreator nowej scenerii w edytorze symulatora. Edytor mają tylko niektóre wersje.</String>
+    <String key="StartEditorWizardTip">Kreator nowej scenerii w edytorze symulatora.</String>
     <String key="StartEditor">Uruchom edytor scenerii</String>
-    <String key="StartEditorWarning">Edytor scenerii (eu07 -edit) mają tylko niektóre wersje symulatora. Jeśli wybrany plik symulatora go nie obsługuje, edytor się nie otworzy. Edytor pracuje na samym pliku {0}, a nie na kopii przygotowanej przez starter, więc zapisane zmiany trafią do scenerii. Uruchomić?</String>
     <String key="DebugLogVisible">Log w konsoli</String>
     <String key="PyScreenPriority">Odświeżanie ekranów dodatkowych</String>
     <String key="PyScreenPriorityDesc">Jak często odświeżać ekrany w kabinie. Rzadziej to więcej FPS.</String>

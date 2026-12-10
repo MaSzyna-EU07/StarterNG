@@ -32,9 +32,7 @@ public class DialogControlsTests
         var dialog = new Window { Width = 300, Height = 200, Content = content };
         DialogKeyboard.SetEscapeCloses(dialog, escapeCloses);
         _ = dialog.ShowDialog(owner);
-        // Headless a window says it opened before it is given its owner; it says so again once it has one.
         Assert.Same(owner, dialog.Owner);
-        dialog.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Window.WindowOpenedEvent));
         Controls.Settle();
         return (owner, dialog);
     }

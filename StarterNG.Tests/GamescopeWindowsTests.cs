@@ -46,9 +46,7 @@ public class GamescopeWindowsTests
         var window = new Window { Title = "Taśmy", Width = 300, Height = 200, Content = content };
         DialogKeyboard.SetEscapeCloses(window, escapeCloses);
         window.Show(owner);
-        // Headless a window says it opened before it is given its owner; it says so again once it has one.
         Assert.Same(owner, window.Owner);
-        window.RaiseEvent(new RoutedEventArgs(Window.WindowOpenedEvent));
         Controls.Settle();
         return (owner, window);
     }
@@ -98,6 +96,26 @@ public class GamescopeWindowsTests
             GamescopeWindows.Active = false;
             owner.Close();
         }
+    }
+
+    [Fact]
+    public void The_main_windows_exit_button_closes_it_and_says_what_it_does_in_the_language_chosen()
+    {
+        var main = new Window();
+        main.Show();
+        bool closed = false;
+        main.Closed += (_, _) => closed = true;
+
+        var exit = GamescopeWindows.ExitButton(main, "Wyjdź ze startera");
+        Assert.Equal("Wyjdź ze startera", ToolTip.GetTip(exit));
+        Assert.Equal("Wyjdź ze startera", Avalonia.Automation.AutomationProperties.GetName(exit));
+
+        GamescopeWindows.Relabel(exit, "Exit the starter");
+        Assert.Equal("Exit the starter", ToolTip.GetTip(exit));
+        Assert.Equal("Exit the starter", Avalonia.Automation.AutomationProperties.GetName(exit));
+
+        exit.RaiseEvent(Controls.Click());
+        Assert.True(closed);
     }
 
     [Fact]

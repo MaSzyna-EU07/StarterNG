@@ -1,8 +1,12 @@
 using System;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Material.Icons;
+using Material.Icons.Avalonia;
 
 namespace StarterNG.Controls;
 
@@ -45,19 +49,45 @@ public static class GamescopeWindows
             return;
 
         _installed = true;
-        Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => OnOpened(window));
+        OwnedWindows.WhenOpened(OnOpened);
     }
 
     private static void OnOpened(Window window)
     {
-        // The main window has a bar of its own and fills the screen from its constructor;
-        // the splash goes by itself. A window may say twice that it opened.
-        if (!Active || window.Owner is null || window.GetValue(FittedProperty))
+        // The main window, with no owner, has a bar of its own and fills the screen from its
+        // constructor; the splash goes by itself. A window may say twice that it opened.
+        if (!Active || window.GetValue(FittedProperty))
             return;
 
         window.SetValue(FittedProperty, true);
         AddTitleBar(window);
         FillScreen(window);
+    }
+
+    /// <summary>
+    /// The main window's way out, at the end of its own bar: gamescope draws it no close
+    /// button either, and the starter could be left only from Steam's menu.
+    /// </summary>
+    public static Button ExitButton(Window window, string label)
+    {
+        var exit = new Button
+        {
+            Width = 48,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Content = new MaterialIcon { Kind = MaterialIconKind.Power, Width = 16, Height = 16 }
+        };
+        exit.Classes.Add("Basic");
+        Relabel(exit, label);
+        exit.Click += (_, _) => window.Close();
+        return exit;
+    }
+
+    /// <summary>What the exit button says in a tooltip and to a screen reader, in the language now chosen.</summary>
+    public static void Relabel(Button exit, string label)
+    {
+        ToolTip.SetTip(exit, label);
+        AutomationProperties.SetName(exit, label);
     }
 
     /// <summary>The window's title and a close button above what it shows, after it in Tab order.</summary>

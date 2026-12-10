@@ -198,7 +198,7 @@ public sealed class SettingsSerializer
             2 => ConsistReadyOverride.AlwaysReady,
             _ => ConsistReadyOverride.Scenery
         };
-        s.ShowAiVehicles = c.GetBool("starter.show.ai", true);
+        s.ShowAiVehicles = c.GetBool("starter.show.ai", false);
         s.DrivableOnly = c.GetBool("starter.drivableonly", true);
         s.ShowArchivalSceneries = c.GetBool("starter.show.archival", true);
         s.HideArchivalVehicles = c.GetBool("starter.hide.archivalvehicles", true);
