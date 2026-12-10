@@ -1,6 +1,7 @@
 using StarterNG.Application;
 using StarterNG.Application.Abstractions;
 using StarterNG.Classes;
+using StarterNG.Domain.Settings;
 using StarterNG.Infrastructure;
 using StarterNG.Infrastructure.Sceneries;
 using StarterNG.Tests.Fakes;
@@ -348,9 +349,90 @@ public class StartSimulationTests
         Assert.Empty(launcher.Environment!);
     }
 
+    // Two consists the player can pick, both written ready: on the move at the creep.
+    private const string TwoConsists = """
+        //$n Test
+        trainset pociag tor_1 10 0.1
+        node -1 -1 ep07-001 dynamic PKP/EP07 ep07 ep07.mmd 0 headdriver 0
+        endtrainset
+        trainset osobowy tor_2 10 0.1
+        node -1 -1 en57-001 dynamic PKP/EN57 en57 en57.mmd 0 headdriver 0
+        node -1 -1 b-001 dynamic PKP/B b b.mmd 0 nobody 0
+        endtrainset
+        FirstInit
+        """;
+
+    private static string Exported(TestInstallation installation) =>
+        installation.Files.ReadAllText(TestInstallation.At("scenery", "$td.scn")).Replace("\r\n", "\n");
+
+    [Fact]
+    public void Always_cold_holds_for_the_start_it_was_set_for_and_no_later_one()
+    {
+        AppState? state = null;
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), s => state = s, scenery: TwoConsists);
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: false, saveSettings: false);
+        Assert.Contains("trainset pociag tor_1 10 0\n", Exported(installation));
+
+        // Driven by the AI the next time: at a speed of 0 the simulator puts its driver
+        // to sleep, and no event of the scenery would wake it (eu07/maszyna#568).
+        state!.CurrentTrainset = state.CurrentScenery!.Trainsets[1];
+        start.Execute(freeFly: false, saveSettings: false);
+
+        string exported = Exported(installation);
+        Assert.Contains("trainset pociag tor_1 10 0.1\n", exported);
+        Assert.Contains("trainset osobowy tor_2 10 0\n", exported);
+    }
+
+    [Fact]
+    public void A_consist_set_cold_in_the_depot_starts_cold_only_for_the_player()
+    {
+        AppState? state = null;
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), s => state = s, scenery: TwoConsists);
+        state!.CurrentScenery!.Trainsets[1].ReadyToGo = false;
+
+        start.Execute(freeFly: false, saveSettings: false);
+        Assert.Contains("trainset osobowy tor_2 10 0.1\n", Exported(installation));
+
+        state.CurrentTrainset = state.CurrentScenery.Trainsets[1];
+        start.Execute(freeFly: false, saveSettings: false);
+        Assert.Contains("trainset osobowy tor_2 10 0\n", Exported(installation));
+    }
+
+    [Fact]
+    public void A_start_in_a_wagon_leaves_its_consist_to_the_ai_ready_to_go()
+    {
+        var wagon = default(Dynamic);
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build), state =>
+        {
+            state.CurrentTrainset = state.CurrentScenery!.Trainsets[1];
+            state.StartingVehicleName = "b-001";
+            wagon = state.CurrentTrainset.Vehicles[1];
+        }, scenery: TwoConsists);
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        // Under the name the launch gave it.
+        Assert.Equal(wagon!.Name, launcher.Arguments![launcher.Arguments.ToList().IndexOf("-v") + 1]);
+        Assert.Contains("trainset osobowy tor_2 10 0.1\n", Exported(installation));
+    }
+
+    [Fact]
+    public void A_start_with_the_free_camera_leaves_every_consist_to_the_ai()
+    {
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), scenery: TwoConsists);
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: true, saveSettings: false);
+
+        Assert.Contains("trainset pociag tor_1 10 0.1\n", Exported(installation));
+    }
+
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
         Action<InMemoryFileSystem> addSimulator, Action<AppState>? arrange = null, string sceneryFile = "td.scn",
-        string sceneryClock = "10:30")
+        string sceneryClock = "10:30", string? scenery = null)
     {
         var installation = new TestInstallation();
         addSimulator(installation.Files);
@@ -359,17 +441,17 @@ public class StartSimulationTests
         settings.SelectExeAutomatically = false;
         settings.ExecutablePath = Build;
 
-        var scenery = new SceneryParser(installation.Clock, installation.Random).Parse(
+        var parsed = new SceneryParser(installation.Clock, installation.Random).Parse(
             TestInstallation.At("scenery", sceneryFile),
-            """
+            scenery ?? """
             //$n Test
             trainset pociag tor_1 10 0
             node -1 -1 ep07-001 dynamic PKP/EP07 ep07 ep07.mmd 0 headdriver 0
             endtrainset
             FirstInit
             """);
-        scenery.Weather.ScenarioTimeOverride = sceneryClock;
-        var state = new AppState { CurrentScenery = scenery, CurrentTrainset = scenery.Trainsets[0] };
+        parsed.Weather.ScenarioTimeOverride = sceneryClock;
+        var state = new AppState { CurrentScenery = parsed, CurrentTrainset = parsed.Trainsets[0] };
         arrange?.Invoke(state);
 
         var launcher = new RecordingLauncher();
