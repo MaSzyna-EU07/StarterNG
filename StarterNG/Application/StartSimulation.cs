@@ -167,6 +167,15 @@ public sealed class StartSimulation
     /// <summary>The simulator's wizard of a new scenery, whichever one is selected.</summary>
     public SimulationStartResult ExecuteNewSceneryEditor() => Launch(new[] { "-edit" });
 
+    /// <summary>
+    /// The safe mode for the next start only, chosen by the player after a start that crashed
+    /// (<see cref="LaunchGuard"/>); taken by that start.
+    /// </summary>
+    public SafeModePlan? SafeModeForNextStart { get; set; }
+
+    /// <summary>Where the settings of the safe mode are written for the simulator to read on top of eu07.ini.</summary>
+    public string SafeModeSettingsPath => Path.Combine(_paths.StarterConfig, "safemode.ini");
+
     private SimulationStartResult Launch(IReadOnlyList<string> arguments)
     {
         string executable = Path.GetFullPath(_settings.ResolveExecutable(out var problem));
@@ -186,7 +195,18 @@ public sealed class StartSimulation
         // Its error stream is kept for a report on a crash - unless the starter closes
         // now, leaving nobody to read it or to report.
         bool watched = !_settings.Settings.AutoCloseStarter;
-        var process = _processes.Start(program, programArguments, _paths.Root, GraphicsCard(), watched,
+        var environment = new Dictionary<string, string>(GraphicsCard());
+        // the simulator leaves telling of a crash to the starter, which does it only when it stays to watch
+        if (watched)
+            environment[SafeMode.LauncherVariable] = LauncherName();
+        var safeMode = SafeModeForNextStart;
+        SafeModeForNextStart = null;
+        if (safeMode is not null && SafeModeSettings(safeMode) is { } safeSettings)
+        {
+            (program, programArguments) = _executables.LaunchCommand(executable, arguments.Concat(new[] { "-ini", safeSettings }).ToList());
+            environment[SafeMode.Variable] = "1";
+        }
+        var process = _processes.Start(program, programArguments, _paths.Root, environment, watched,
                                        out string? error);
         if (process is null)
             return new SimulationStartResult(SimulationStartOutcome.LaunchFailed, ExecutablePath: executable,
@@ -194,6 +214,30 @@ public sealed class StartSimulation
 
         return new SimulationStartResult(SimulationStartOutcome.Started, process, executable);
     }
+
+    /// <summary>
+    /// Writes the settings of the safe mode for the simulator to read on top of eu07.ini, the
+    /// player's own file left as it is; the shader cache goes when the plan says so. Null when they
+    /// couldn't be written: the start goes on as the player's own then.
+    /// </summary>
+    private string? SafeModeSettings(SafeModePlan plan)
+    {
+        var settings = SafeMode.Apply(_settings.Settings, plan);
+        if (!_settings.ExportTo(SafeModeSettingsPath, settings))
+        {
+            _log.Log("Safe mode: its settings could not be written, the start is the player's own");
+            return null;
+        }
+        if (plan.RebuildShaderCache)
+            SafeMode.RebuildShaderCache(_files, _environment, _log);
+        _log.Log($"Safe mode: renderer {plan.Renderer}, {(plan.LeastSettings ? "the least" : "low")} settings, " +
+                 $"settings in {SafeModeSettingsPath}");
+        return Path.GetFullPath(SafeModeSettingsPath);
+    }
+
+    /// <summary>What the simulator is told started it: the starter and its version.</summary>
+    public static string LauncherName() =>
+        $"starterng/{typeof(StartSimulation).Assembly.GetName().Version?.ToString(3) ?? "?"}";
 
     /// <summary>
     /// What puts the simulator on the card the settings ask for, said in the log
