@@ -791,6 +791,11 @@
     <String key="IniSectionAudio">音频引擎</String>
     <String key="IniSectionPhysics">更多模拟选项</String>
     <String key="IniSectionConsole">控制台</String>
+    <String key="IniSectionWeather.main">车辆物理中的天气</String>
+    <String key="IniSectionWeather.adhesion">天气：轮轨黏着</String>
+    <String key="IniSectionWeather.brakes">天气：制动</String>
+    <String key="IniSectionWeather.wind">天气：风</String>
+    <String key="IniSectionWeather.wires">天气：接触网与受电弓</String>
     <String key="ReplaceVehicle">替换</String>
     <String key="TipReplaceVehicle">用该车辆替换编组中的车辆（双击）</String>
     <String key="ReplaceWithBrowser">用浏览器中所选替换</String>
