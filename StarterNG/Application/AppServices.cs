@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using StarterNG.Application.Abstractions;
 using StarterNG.Domain.Settings;
@@ -43,6 +44,7 @@ public sealed class AppServices
             paths.FromRoot("starter"),
             paths.FromRoot("lang")));
         Sceneries = new SceneryRepository(files, paths, log, new SceneryParser(clock, random));
+        BinaryTerrain = new BinaryTerrainFiles(files, paths, log, settingsPaths.SbtCleanupPath());
         SceneryImages = new SceneryImageLocator(files);
         MiniTextures = new MiniTextureIndex(files, paths);
 
@@ -66,13 +68,15 @@ public sealed class AppServices
         // What the simulator describes of itself (weather-schema.txt next to it) joins the keys the settings show,
         // before they are read from eu07.ini: so a key the file names is read, kept and written like any other.
         SimulatorKeys.Register(WeatherSchemaFile.Read(files, paths.FromRoot(WeatherSchema.FileName), log));
-        SettingsStore = new SettingsStore(files, clock, log, settingsPaths, new SettingsSerializer(dlssPlatform: !environment.IsMacOS), Executables);
+        // Read when a borderless screen with a smaller buffer is first written, and once.
+        var monitors = new Lazy<IReadOnlyList<DisplayMonitor>>(() => Monitors.List(environment));
+        SettingsStore = new SettingsStore(files, clock, log, settingsPaths,
+                                          new SettingsSerializer(id => Monitors.SizeOf(monitors.Value, id)), Executables);
         MissingVehicleLog = new MissingVehicleLog(SettingsStore.Settings, missingAssets, Library, log);
         Favorites = new FavoriteSceneries(files, log, settingsPaths.FavoritesPath());
         Tapes = new HaslerTapes(files, paths, log, clock, Timetables, () => State.SimulatorRunning);
         Gpus = new LinuxGpus(files, environment);
         GraphicsCards = new GraphicsCards(files, environment, Gpus);
-        Displays = new Displays(files, environment);
         StartSimulation = new StartSimulation(State, SettingsStore, Library.Vehicles, Executables,
                                               files, paths, Processes, random, log, Gpus, environment,
                                               new WineConfigLink(files, environment, settingsPaths, log), Tapes);
@@ -114,6 +118,8 @@ public sealed class AppServices
 
     public SceneryFileWatch SceneryFiles { get; }
 
+    public BinaryTerrainFiles BinaryTerrain { get; }
+
     public SceneryImageLocator SceneryImages { get; }
 
     public IMiniTextureIndex MiniTextures { get; }
@@ -143,8 +149,6 @@ public sealed class AppServices
     public LinuxGpus Gpus { get; }
 
     public GraphicsCards GraphicsCards { get; }
-
-    public Displays Displays { get; }
 
     public SettingsPaths SettingsPaths { get; }
 

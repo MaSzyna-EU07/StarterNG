@@ -18,6 +18,7 @@ using StarterNG.Infrastructure;
 using StarterNG.Views;
 using StarterNG.Application;
 using StarterNG.Application.Abstractions;
+using StarterNG.Domain;
 using StarterNG.Domain.Settings;
 
 namespace StarterNG;
@@ -26,6 +27,9 @@ public partial class MainWindow : Window
 {
 
     private const int TitleBarHeight = 32;
+
+    /// <summary>Under gamescope only, which draws the window no close button.</summary>
+    private readonly Button? _exit;
 
     // The smallest window the pages are laid out for, as MainWindow.axaml sets it.
     private const double DesignMinWidth = 1010;
@@ -56,6 +60,13 @@ public partial class MainWindow : Window
         ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
 
         FitToScreen();
+        // Gamescope does not maximize a window: it would stretch the first size over the screen.
+        if (GamescopeWindows.Active)
+        {
+            GamescopeWindows.FillScreen(this);
+            _exit = GamescopeWindows.ExitButton(this, App.Loc["ExitStarter"]);
+            TopBarRight.Children.Add(_exit);
+        }
         // Ahead of the layout a new size starts: changed during it, the bar keeps the old width.
         Resized += (_, e) => FitTopBar(e.ClientSize.Width);
         Opened += (_, _) => FitTopBar(ClientSize.Width);
@@ -103,6 +114,9 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnTabWithNothingFocused, RoutingStrategies.Tunnel);
 
         AppServices.Current.State.Changed += UpdateStartButton;
+        Views.Settings.AdvancedModeChanged += UpdateStartButton;
+        // Settings an older starter left are brought into the standard mode, once.
+        SettingsView.MoveToStandardOnce();
         Opened += (_, _) =>
         {
 
@@ -375,6 +389,8 @@ public partial class MainWindow : Window
     private void OnLanguageChanged()
     {
         SelectActiveLanguage();
+        if (_exit is not null)
+            GamescopeWindows.Relabel(_exit, App.Loc["ExitStarter"]);
         ScenariosView?.RebuildAfterLanguageChange();
         DepotView?.RebuildAfterLanguageChange();
         UpdateStartButton();
@@ -428,7 +444,7 @@ public partial class MainWindow : Window
     private bool wantsMaximized()
     {
         // make sure the window fills the whole screen on gamescope sessions
-        if (Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP") == "gamescope")
+        if (GamescopeWindows.Active)
             return true;
 
         // catch being launched via Steam Big Picture mode as well
@@ -504,6 +520,15 @@ public partial class MainWindow : Window
             startButton.Content = App.Loc["StartFreeFly"];
             ToolTip.SetTip(startButton, null);
             startButton.IsEnabled = true;
+            return;
+        }
+
+        // The standard mode edits every consist but starts only in one the player drives.
+        if (!TrainsetDisplay.StartableIn(trainset, AppServices.Current.Settings))
+        {
+            startButton.Content = App.Loc[trainset.Decor ? "StartDecor" : "StartAi"];
+            ToolTip.SetTip(startButton, null);
+            startButton.IsEnabled = false;
             return;
         }
 
@@ -633,6 +658,9 @@ public partial class MainWindow : Window
         // would start a second simulator.
         if (_starting || DateTime.UtcNow - _startedUtc < StartCooldown)
             return;
+        // A shortcut starts the same way the button does, and only where the button may.
+        if (!freeFly && !startButton.IsEnabled)
+            return;
 
         _starting = true;
         try
@@ -682,20 +710,10 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The scenery editor, which only some simulator builds have - said up front,
-    /// since one without it simply does not open it, and it writes to the scenery
-    /// itself. With none selected there is nothing to write to: the simulator's
-    /// wizard makes a new one.
+    /// The scenery editor on the selected scenery; with none selected, the
+    /// simulator's wizard makes a new one.
     /// </summary>
-    private async Task LaunchEditorAsync()
-    {
-        if (AppServices.Current.State.CurrentScenery is { } scenery &&
-            !await MessageBox.Show(this, string.Format(App.Loc["StartEditorWarning"], Path.GetFileName(scenery.Path)),
-                                   App.Loc["StartEditor"], MessageBoxButtons.YesNo))
-            return;
-
-        await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
-    }
+    private Task LaunchEditorAsync() => FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
 
     /// <summary>Reports a start that failed, or steps aside for the simulator that started.</summary>
     /// <param name="start">The start, run again once what stopped it is put right.</param>
@@ -829,7 +847,7 @@ public partial class MainWindow : Window
     {
         if (_askingAboutSettings || (DateTime.UtcNow - _openedUtc).TotalSeconds < 3)
             return;
-        if (!AppServices.Current.SettingsStore.IsConfigNewerOnDisk())
+        if (!AppServices.Current.SettingsStore.HasChangeOnDiskToAskAbout())
             return;
 
         _askingAboutSettings = true;
@@ -846,7 +864,7 @@ public partial class MainWindow : Window
                 SettingsView?.ReloadFromSettings();
             }
             else
-                AppServices.Current.SettingsStore.TouchConfigAge();
+                AppServices.Current.SettingsStore.LeaveChangeOnDisk();
         }
         finally
         {

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using System;
 using System.Threading.Tasks;
 using StarterNG.Application;
+using StarterNG.Controls;
 using StarterNG.Infrastructure;
 
 namespace StarterNG;
@@ -10,7 +11,8 @@ namespace StarterNG;
 static class Program
 {
 
-    private static bool _softwareRender;
+    // What --software-render is looked for in; none for the designer, which calls BuildAvaloniaApp itself.
+    private static string[] _args = Array.Empty<string>();
 
     [STAThread]
     public static void Main(string[] args)
@@ -19,7 +21,7 @@ static class Program
         var graphics = SystemGraphicsLibraries.TakeOnWindows();
         graphics?.ServeTo(typeof(Win32PlatformOptions).Assembly);
 
-        _softwareRender = SoftwareRender.AskedIn(args);
+        _args = args;
 
         // Composition root first: everything below, including the crash handlers,
         // resolves its collaborators from this graph.
@@ -73,13 +75,15 @@ static class Program
         };
     }
 
-    private static AppBuilder WithSoftwareRenderIfAsked(this AppBuilder builder) =>
-        _softwareRender ? SoftwareRender.ApplyTo(builder) : builder;
+    // On Windows the processor draws; on X11 the graphics card, unless --software-render.
+    // Under gamescope popups are drawn inside their window, not as windows of their own.
+    private static AppBuilder WithSoftwareRender(this AppBuilder builder) =>
+        SoftwareRender.ApplyTo(builder, _args, GamescopeWindows.IsGamescope(Environment.GetEnvironmentVariable));
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithSoftwareRenderIfAsked()
+            .WithSoftwareRender()
             .WithInterFont()
             .WithDiagnosticsLogging()
             .AfterSetup(_ => LogUiExceptions());

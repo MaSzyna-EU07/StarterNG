@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -48,6 +49,41 @@ public sealed class SettingsStore
     // it has it: a value outside what the starter offers, its spacing, its comment.
     private IReadOnlyDictionary<string, string> _synced = new Dictionary<string, string>();
 
+    // Keys set by the player's hand since the file was read: written as the screen has them,
+    // even where that is what the starter shows for a value of the file it does not know.
+    private readonly HashSet<string> _chosen = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// <paramref name="keys"/> were set by hand - a control moved, a level or the defaults
+    /// put on them, the move to the standard mode: a save writes them, and a value of the
+    /// file the starter does not know goes. Until then it stays as it is.
+    /// </summary>
+    public void Choose(IEnumerable<string> keys) => _chosen.UnionWith(keys);
+
+    /// <summary>The value of the file is chosen again, as it is: it stays in the file.</summary>
+    public void Unchoose(IEnumerable<string> keys) => _chosen.ExceptWith(keys);
+
+    public bool IsChosen(string key) => _chosen.Contains(key);
+
+    /// <summary>
+    /// Whether the file's value of <paramref name="key"/> means what <paramref name="shown"/> does,
+    /// written its own way: yes and tak, 45 and 45.0, the UART features in another order.
+    /// </summary>
+    public bool FileMeans(string key, string? shown)
+    {
+        string? raw = FileValueOf(key);
+        return raw is null || shown is null ? raw == shown : Means(key, raw, shown);
+    }
+
+    private static bool Means(string key, string raw, string shown) =>
+        string.Equals(key, "uartfeature", StringComparison.OrdinalIgnoreCase)
+            ? Uart.FeaturesStand(raw, shown)
+            : SameValue(raw, shown);
+
+    /// <summary>The key as the file writes it, where the simulator gets to it; null where it does not.</summary>
+    public string? FileValueOf(string key) =>
+        _config.IsPastEnd(key) || _config.GetRaw(key) is not { Length: > 0 } raw ? null : raw;
+
     public SettingsStore(IFileSystem files, IClock clock, IDiagnosticsLog log, SettingsPaths paths,
                          SettingsSerializer serializer, ExecutableLocator executables)
     {
@@ -75,6 +111,9 @@ public sealed class SettingsStore
 
     public string SavePath => _savePath;
 
+    /// <summary>The last save found eu07.ini changed by something else and kept those changes: what is held was read again.</summary>
+    public bool LastSaveMerged { get; private set; }
+
     public void RegisterCapture(ISettingsCapture capture) => _capture = capture;
 
     public void Load()
@@ -92,7 +131,28 @@ public sealed class SettingsStore
             return;
 
         GraphicsPreset.High.ApplyTo(Settings);
+        // Nothing of an older starter to bring over: the settings start in the standard mode.
+        Settings.MovedToStandard = true;
         Save();
+    }
+
+    /// <summary>
+    /// A copy of eu07.ini beside it, the file name and <paramref name="suffix"/>, before
+    /// something changes many keys at once; one already there is left as it is.
+    /// </summary>
+    public void KeepCopy(string suffix)
+    {
+        string path = string.IsNullOrEmpty(_savePath) ? _paths.UserConfigPath() : _savePath;
+        string copy = path + suffix;
+        try
+        {
+            if (_files.FileExists(path) && !_files.FileExists(copy))
+                _files.CopyFile(path, copy, overwrite: false);
+        }
+        catch (Exception e)
+        {
+            _log.Log($"{copy} could not be made: {e.Message}");
+        }
     }
 
     public void LoadFrom(string path)
@@ -113,10 +173,36 @@ public sealed class SettingsStore
 
         _serializer.Read(Settings, _config);
         _synced = Render(Settings);
+        _chosen.Clear();
         // after the snapshot, so the next save writes it; a profile of before goes the same way as the ini would
         if (!LoadFailed)
             SettingsSerializer.MoveToTrainTapes(Settings);
         TouchConfigAge();
+    }
+
+    /// <summary>
+    /// What lets some machines run the simulator at all: the card it is put on (offloading
+    /// to the discrete one fails with some drivers) and OpenGL ES where desktop OpenGL does
+    /// not work. The move to the standard mode, done without asking, leaves them as they are.
+    /// </summary>
+    public static readonly IReadOnlySet<string> KeptOnMoveToStandard =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "starter.gpu", "gfx.usegles" };
+
+    /// <summary>
+    /// The mode is this installation's, like its simulator and its card: another file, a
+    /// backup or a profile of an older starter, says nothing of it. Without this, its
+    /// "starter.settings.standard no" would move the player again on the next start, and its
+    /// "starter.settings.advanced yes" would open the advanced mode past the warning.
+    /// The returned action puts the mode back as it was when this was called.
+    /// </summary>
+    private Action KeepMode()
+    {
+        bool advanced = Settings.AdvancedSettings, moved = Settings.MovedToStandard;
+        return () =>
+        {
+            Settings.AdvancedSettings = advanced;
+            Settings.MovedToStandard = moved;
+        };
     }
 
     /// <summary>
@@ -127,9 +213,13 @@ public sealed class SettingsStore
     {
         if (_files.FileExists(path))
         {
+            var mode = KeepMode();
             LoadFrom(path);
             if (!LoadFailed)
+            {
+                mode();
                 return true;
+            }
         }
 
         if (LoadFailed)
@@ -160,8 +250,30 @@ public sealed class SettingsStore
             return;
         }
 
+        // Edited by other hands since it was read or written here: their file is what the changes
+        // go onto, so a key the player left alone keeps what was put there meanwhile.
+        bool merged = false;
+        if (string.Equals(path, _savePath, StringComparison.Ordinal) && IsConfigNewerOnDisk())
+        {
+            try
+            {
+                _config = ConfigFile.Parse(_files.ReadAllText(path, _encoding));
+                merged = true;
+            }
+            catch (Exception ex)
+            {
+                _log.Log($"re-reading {path} before saving", ex);
+            }
+        }
+
         ApplyChanges(_config, Changes(Settings));
+        if (merged)
+        {
+            // What is held follows the file: the player's changes and the others' together.
+            _serializer.Read(Settings, _config);
+        }
         _synced = Render(Settings);
+        LastSaveMerged = merged;
 
         try
         {
@@ -188,15 +300,7 @@ public sealed class SettingsStore
             else
                 config.Set(change.Key, change.After);
         }
-
-        // Each sets the mode as the simulator reads it, so the new one has to come later to count.
-        // Untouched, the two keep their order: moving them would change which one decides.
-        if (changes.Any(change => change.Key is "gfx.antialiasing" or "multisampling"))
-            config.MoveAfter("gfx.antialiasing", "multisampling");
     }
-
-    /// <summary>Whether the simulator can have DLSS on this platform at all.</summary>
-    public bool DlssPlatform => _serializer.DlssPlatform;
 
     /// <summary>
     /// Takes the settings of another eu07.ini (a backup, a file from another machine)
@@ -223,9 +327,7 @@ public sealed class SettingsStore
         var gpu = s.Gpu;
         string lastScenery = s.LastScenery;
         bool maximized = s.WindowMaximized;
-        // Only read for the dependencies and never written, so they stay as this user's file has them.
-        bool cabLampLight = s.CabLampLight;
-        bool depthPrepassScene = s.DepthPrepassScene;
+        var mode = KeepMode();
 
         _serializer.Read(s, imported);
 
@@ -234,8 +336,7 @@ public sealed class SettingsStore
         s.Gpu = gpu;
         s.LastScenery = lastScenery;
         s.WindowMaximized = maximized;
-        s.CabLampLight = cabLampLight;
-        s.DepthPrepassScene = depthPrepassScene;
+        mode();
         // an ini of before the tapes of the trains goes the same way as a profile
         SettingsSerializer.MoveToTrainTapes(s);
         return true;
@@ -285,6 +386,94 @@ public sealed class SettingsStore
     }
 
     /// <summary>
+    /// The keys the starter knows that the file gives a value it cannot read, with that value:
+    /// the setting shows its default, while the file keeps its own until the setting is changed.
+    /// A value read another way (tak, 1.0, a clamped number) is no unknown one.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> UnreadableValues()
+    {
+        var unreadable = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var defaults = Render(WithFile(new ConfigFile()));
+        var read = Render(WithFile(_config));
+        var overCap = SettingsSerializer.OverCapKeys(_config);
+        foreach (var (key, fallback) in defaults)
+        {
+            // Read, only brought down to the cap.
+            if (NotReadAlone.Contains(key) || overCap.Contains(key))
+                continue;
+            if (_config.IsPastEnd(key) || _config.GetRaw(key) is not { Length: > 0 } raw)
+                continue;
+            if (read.TryGetValue(key, out string? shown) && shown == fallback && !Means(key, raw, shown))
+                unreadable[key] = raw;
+        }
+
+        foreach (var key in SimulatorKeys.All)
+        {
+            if (_config.IsPastEnd(key.Key) || _config.GetRaw(key.Key) is not { Length: > 0 } raw)
+                continue;
+            string first = raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)[0];
+            bool readable = key.Kind switch
+            {
+                SimulatorKeyKind.Toggle => Bool(first) is not null,
+                SimulatorKeyKind.Number => double.TryParse(first, NumberStyles.Float, CultureInfo.InvariantCulture, out _),
+                _ => true
+            };
+            if (!readable)
+                unreadable[key.Key] = raw;
+        }
+
+        // Kept as written, and offered on the list under its own word.
+        if (!_config.IsPastEnd("gfxrenderer") && WithFile(_config).RendererWord is { } renderer)
+            unreadable["gfxrenderer"] = renderer;
+        return unreadable;
+    }
+
+    // Written from other keys, or rewritten on purpose whatever they say: what they hold is no setting of their own.
+    private static readonly HashSet<string> NotReadAlone = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "mousescale", "gfxrenderer", "gfx.shadowmap.enabled", "gfx.framebuffer.width", "gfx.framebuffer.height"
+    };
+
+    private SimulatorSettings WithFile(ConfigFile config)
+    {
+        var s = new SimulatorSettings();
+        _serializer.Read(s, config);
+        return s;
+    }
+
+    // Two numbers written apart that the file and the screen mean alike: 45 and 45.0, 0.1 and 1e-1.
+    private static bool SameNumber(double x, double y) =>
+        Math.Abs(x - y) <= 1e-9 * Math.Max(1, Math.Max(Math.Abs(x), Math.Abs(y)));
+
+    // The same value in other words: yes and tak, 45 and 45.0.
+    private static bool SameValue(string raw, string shown)
+    {
+        var a = raw.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var b = shown.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (a.Length != b.Length)
+            return false;
+        for (int i = 0; i < a.Length; i++)
+        {
+            if (string.Equals(a[i], b[i], StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (double.TryParse(a[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) &&
+                double.TryParse(b[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double y) && SameNumber(x, y))
+                continue;
+            if (Bool(a[i]) is { } p && p == Bool(b[i]))
+                continue;
+            return false;
+        }
+        return true;
+    }
+
+    private static bool? Bool(string word) => word.ToLowerInvariant() switch
+    {
+        "yes" or "true" or "1" or "tak" => true,
+        "no" or "false" or "0" or "nie" => false,
+        _ => null
+    };
+
+    /// <summary>
     /// What saving <paramref name="settings"/> would change in the file: the keys
     /// changed since it was read, those it lacks, and the ones no simulator reads.
     /// A key the screen shows otherwise than the file has it is left alone until
@@ -296,6 +485,8 @@ public sealed class SettingsStore
         var shown = _capture?.ShownUnlikeSettings ?? new Dictionary<string, ShownValue>();
         var changes = new List<IniChange>();
         var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // Above the starter's caps the file is brought down, though nothing on screen moved.
+        var overCap = SettingsSerializer.OverCapKeys(_config);
 
         foreach (string key in SettingsSerializer.ObsoleteKeys)
             Add(key, null);
@@ -322,11 +513,27 @@ public sealed class SettingsStore
                 return Uart.FeaturesStand(_config.GetRaw(key), value);
             if (SettingsSerializer.FixedLengthKeys.Contains(key, StringComparer.OrdinalIgnoreCase))
                 return _config.GetRaw(key) == value;
+            if (_chosen.Contains(key))
+                return false;
+            if (string.Equals(key, "mousescale", StringComparison.OrdinalIgnoreCase) &&
+                !SettingsSerializer.MouseScaleStands(_config.GetRaw(key)))
+                return false;
+            if (overCap.Contains(key))
+                return false;
+            // The simulator goes by these to the letter: a buffer of a window's size stretched
+            // over the monitor, a monitor's name it does not find. The file's own is no choice to keep.
+            if (AsWritten(key) && _config.GetRaw(key) != value)
+                return false;
             string? synced = _synced.GetValueOrDefault(key);
             if (shown.TryGetValue(key, out var onScreen) && onScreen.Shown == value && onScreen.Held == synced)
                 return true;
             return _config.Has(key) && synced == value;
         }
+
+        bool AsWritten(string key) =>
+            string.Equals(key, "fullscreenmonitor", StringComparison.OrdinalIgnoreCase) ||
+            (settings.FullscreenWindowed &&
+             SettingsSerializer.FramebufferKeys.Contains(key, StringComparer.OrdinalIgnoreCase));
 
         void Add(string key, string? value)
         {
@@ -370,6 +577,7 @@ public sealed class SettingsStore
     /// <summary>A copy of <paramref name="settings"/> with <paramref name="keys"/> as <paramref name="source"/> has them.</summary>
     public SimulatorSettings WithKeysOf(SimulatorSettings settings, SimulatorSettings source, IReadOnlyCollection<string> keys)
     {
+        keys = SettingsSerializer.WithCompanions(keys);
         var taken = Render(source);
 
         var config = new ConfigFile();
@@ -395,6 +603,35 @@ public sealed class SettingsStore
         catch (Exception)
         {
             _configAgeUtc = _clock.UtcNow;
+        }
+    }
+
+    // When the file stood as it was last asked about; a save still goes onto what it holds.
+    private DateTime _askedAboutUtc = DateTime.MinValue;
+
+    /// <summary>
+    /// Whether the file changed elsewhere since it was read here, written here or last asked
+    /// about. Declined (<see cref="LeaveChangeOnDisk"/>), a change is not asked about again.
+    /// </summary>
+    public bool HasChangeOnDiskToAskAbout() =>
+        IsConfigNewerOnDisk() && DiskWriteTimeUtc() is { } written && written > _askedAboutUtc;
+
+    /// <summary>
+    /// The player chose not to read the file again. The screen stays as it is, but what was
+    /// written in elsewhere is no more lost for that: the next save goes onto it.
+    /// </summary>
+    public void LeaveChangeOnDisk() => _askedAboutUtc = DiskWriteTimeUtc() ?? _clock.UtcNow;
+
+    private DateTime? DiskWriteTimeUtc()
+    {
+        string path = string.IsNullOrEmpty(_savePath) ? _paths.UserConfigPath() : _savePath;
+        try
+        {
+            return _files.FileExists(path) ? _files.GetLastWriteTimeUtc(path) : null;
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 

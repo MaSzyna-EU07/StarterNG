@@ -1,5 +1,6 @@
 using StarterNG.Classes;
 using StarterNG.Domain;
+using StarterNG.Domain.Settings;
 using StarterNG.Views;
 
 namespace StarterNG.Tests;
@@ -56,6 +57,75 @@ public class TrainsetDisplayTests
         var picked = Consist(description: "-ai");
 
         Assert.False(TrainsetDisplay.ListedIn(picked, showAi: false, drivableOnly: true, current: picked));
+    }
+
+    private static SimulatorSettings Mode(bool advanced) =>
+        new() { AdvancedSettings = advanced, ShowAiVehicles = true, DrivableOnly = false };
+
+    [Fact]
+    public void With_the_filters_off_the_standard_mode_lists_every_consist_but_starts_only_in_one_a_player_drives()
+    {
+        var standard = Mode(advanced: false);
+        var decor = new Trainset("trainset a tor 0 0 //$decor\nnode -1 0 v1 dynamic d s m 0 headdriver 3 0 enddynamic\nendtrainset");
+        Assert.True(decor.Decor);
+
+        foreach (var consist in new[] { Consist(), Consist(description: "-ai"), Consist(driver: "nobody"), decor })
+            Assert.True(TrainsetDisplay.ListedIn(consist, standard, current: null));
+
+        Assert.True(TrainsetDisplay.StartableIn(Consist(), standard));
+        Assert.True(TrainsetDisplay.StartableIn(Consist(driver: "nobody"), standard));
+        Assert.False(TrainsetDisplay.StartableIn(Consist(description: "-ai"), standard));
+        Assert.False(TrainsetDisplay.StartableIn(decor, standard));
+        Assert.True(TrainsetDisplay.StartableIn(decor, Mode(advanced: true)));
+    }
+
+    [Fact]
+    public void The_standard_mode_changes_the_crew_but_not_in_the_simulators_own_consists()
+    {
+        var standard = Mode(advanced: false);
+        var decor = new Trainset("trainset a tor 0 0 //$decor\nnode -1 0 v1 dynamic d s m 0 headdriver 3 0 enddynamic\nendtrainset");
+
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(), standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(driver: "nobody"), standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(null, standard));
+        Assert.False(TrainsetDisplay.CrewEditableIn(Consist(description: "-ai"), standard));
+        Assert.False(TrainsetDisplay.CrewEditableIn(decor, standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(description: "-ai"), Mode(advanced: true)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_filters_work_in_either_mode(bool advanced)
+    {
+        var settings = Mode(advanced);
+
+        settings.ShowAiVehicles = false;
+        Assert.False(TrainsetDisplay.ListedIn(Consist(description: "-ai"), settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(Consist(), settings, current: null));
+
+        settings.DrivableOnly = true;
+        Assert.False(TrainsetDisplay.ListedIn(Consist(driver: "nobody"), settings, current: null));
+        Assert.True(TrainsetDisplay.ListedIn(Consist(), settings, current: null));
+    }
+
+    [Fact]
+    public void The_standard_mode_leaves_out_empty_consists()
+    {
+        var empty = new Trainset("trainset a tor 0 0\nendtrainset");
+
+        Assert.False(TrainsetDisplay.ListedIn(empty, Mode(advanced: false), current: null));
+        Assert.False(TrainsetDisplay.ListedIn(empty, Mode(advanced: false), current: empty));
+        Assert.True(TrainsetDisplay.ListedIn(empty, Mode(advanced: true), current: null));
+    }
+
+    [Fact]
+    public void The_filters_start_as_the_old_starter_had_them()
+    {
+        var settings = new SimulatorSettings();
+
+        Assert.False(settings.ShowAiVehicles);
+        Assert.True(settings.DrivableOnly);
     }
 
     [Theory]

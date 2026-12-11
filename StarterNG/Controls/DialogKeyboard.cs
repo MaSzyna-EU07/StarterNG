@@ -23,15 +23,19 @@ public static class DialogKeyboard
 
     public static void SetEscapeCloses(Window window, bool value) => window.SetValue(EscapeClosesProperty, value);
 
-    public static void Install() =>
-        Window.WindowOpenedEvent.AddClassHandler<Window>((window, _) => OnOpened(window));
+    private static readonly Avalonia.AttachedProperty<bool> InstalledProperty =
+        Avalonia.AvaloniaProperty.RegisterAttached<Window, bool>("DialogKeyboardInstalled", typeof(DialogKeyboard));
+
+    // The main window and the splash have no owner, and their own ways.
+    public static void Install() => OwnedWindows.WhenOpened(OnOpened);
 
     private static void OnOpened(Window window)
     {
-        // The main window and the splash have no owner, and their own ways.
-        if (window.Owner is null)
+        // A window may say twice that it opened.
+        if (window.GetValue(InstalledProperty))
             return;
 
+        window.SetValue(InstalledProperty, true);
         window.AddHandler(InputElement.KeyDownEvent, (_, e) => OnTab(window, e), RoutingStrategies.Tunnel);
         window.AddHandler(InputElement.KeyDownEvent, (_, e) => OnEscape(window, e));
         Dispatcher.UIThread.Post(() => FocusFirst(window), DispatcherPriority.Loaded);
@@ -41,7 +45,9 @@ public static class DialogKeyboard
     // button or a window of its own that handles the key keep it.
     private static void OnEscape(Window window, KeyEventArgs e)
     {
-        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None || !GetEscapeCloses(window))
+        // Under gamescope a window has no other way out than Esc and the bar it is given there.
+        if (e.Handled || e.Key != Key.Escape || e.KeyModifiers != KeyModifiers.None ||
+            !(GetEscapeCloses(window) || GamescopeWindows.Active))
             return;
 
         window.Close();

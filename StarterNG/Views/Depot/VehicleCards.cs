@@ -1,4 +1,5 @@
 using System;
+using StarterNG.Application;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
@@ -47,6 +48,9 @@ public sealed class VehicleCards
     private readonly List<(Button Badge, ConsistItem Item)> _driverChrome = new();
 
     public Dynamic? PressedCar { get; set; }
+
+    private bool CrewEditable =>
+        TrainsetDisplay.CrewEditableIn(_consist.EditingTrainset, AppServices.Current.Settings);
 
     public VehicleCards(Panel consistStack, VehicleCatalog db, Consist consist,
                               Cargo cargo, MiniTextures minis, Cursor hand,
@@ -116,7 +120,9 @@ public sealed class VehicleCards
             HorizontalAlignment = HorizontalAlignment.Center,
             Margin = new Thickness(0, 1, 0, 2)
         };
-        controls.Children.Add(DriverButton(item));
+        // Who sits in the cab; in the standard mode not in the simulator's own consists.
+        if (CrewEditable)
+            controls.Children.Add(DriverButton(item));
         controls.Children.Add(FlipButton(item));
 
         if (item.Grouped && item.Cars.Count > 1)
@@ -692,10 +698,13 @@ public sealed class VehicleCards
             else if (_consist.CanJoin(item, index))
                 menu.AddItem(App.Loc["TipJoin"], () => _consist.Join(item));
 
-            var crew = new MenuItem { Header = App.Loc["CrewLabel"] };
-            foreach (var (type, key) in CrewChoices.All)
-                crew.Items.Add(MenuItems.Choice(App.Loc[key], item.Driver == type, () => _consist.SetCrew(item, type)));
-            menu.Items.Add(crew);
+            if (CrewEditable)
+            {
+                var crew = new MenuItem { Header = App.Loc["CrewLabel"] };
+                foreach (var (type, key) in CrewChoices.All)
+                    crew.Items.Add(MenuItems.Choice(App.Loc[key], item.Driver == type, () => _consist.SetCrew(item, type)));
+                menu.Items.Add(crew);
+            }
 
             // The member the panels show, not always the first car of a unit.
             menu.AddItem(App.Loc["WagonNumber"] + "…",

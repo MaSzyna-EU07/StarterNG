@@ -28,6 +28,8 @@ public partial class App : Avalonia.Application
         // Before any control exists: the names are given as controls are filled in.
         ScreenReaderNames.Install();
         DialogKeyboard.Install();
+        GamescopeWindows.Install(GamescopeWindows.IsGamescope(AppServices.Current.Environment.GetVariable),
+                                 () => Loc["Close"]);
 
         AvaloniaXamlLoader.Load(this);
 
@@ -160,6 +162,11 @@ public partial class App : Avalonia.Application
                     });
                 });
 
+                // Ahead of the sceneries, so the list knows which still have their .sbt.
+                try { AppServices.Current.BinaryTerrain.CleanUpOnce(); }
+                catch (Exception ex) { Diagnostics.Log("sbt cleanup", ex); }
+                // Before any window lists the warehouse; it catches what it meets itself.
+                PresetStore.TakeFromOldStarter();
                 AppServices.Current.Library.Load(progress);
             }).ContinueWith(load =>
             {

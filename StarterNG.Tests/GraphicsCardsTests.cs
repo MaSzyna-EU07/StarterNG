@@ -99,6 +99,83 @@ public class GraphicsCardsTests
         Assert.Equal(new[] { "AMD Radeon RX 6700 XT", "AMD Radeon 780M" }, cards.Select(card => card.Name));
     }
 
+    private static GraphicsCards WindowsReader(IReadOnlyList<DxgiAdapter>? dxgi, params GraphicsCard[] registry) =>
+        new(new InMemoryFileSystem(), new FakeEnvironment().AsWindows(), new LinuxGpus(new InMemoryFileSystem(), new FakeEnvironment()),
+            () => Array.Empty<string>(), () => dxgi, () => registry);
+
+    private static DxgiAdapter Adapter(string name, uint vendor, long memory, uint flags = 0) =>
+        new(name, vendor, (ulong)memory, flags);
+
+    [Fact]
+    public void Windows_takes_the_cards_dxgi_lists_and_the_discrete_one_first()
+    {
+        var reader = WindowsReader(
+            new[] { Adapter("AMD Radeon(TM) Graphics", 0x1002, GiB / 2), Adapter("NVIDIA GeForce RTX 3060", 0x10DE, 12 * GiB) },
+            new GraphicsCard("AMD Radeon(TM) Graphics", GiB / 2));
+
+        var cards = reader.List();
+
+        Assert.Equal(new[] { "NVIDIA GeForce RTX 3060", "AMD Radeon(TM) Graphics" }, cards.Select(card => card.Name));
+        Assert.Equal(12, cards[0].MemoryGb);
+    }
+
+    [Fact]
+    public void Software_adapters_are_no_cards()
+    {
+        var cards = DxgiAdapters.Cards(new[]
+        {
+            Adapter("Microsoft Basic Render Driver", 0x1414, 0, flags: 2),
+            Adapter("Microsoft Remote Display Adapter", 0x1414, 0),
+            Adapter("Some software rasterizer", 0x1234, 0, flags: 2),
+            Adapter("NVIDIA GeForce RTX 5060 Laptop GPU", 0x10DE, 8546942976)
+        });
+
+        Assert.Equal("NVIDIA GeForce RTX 5060 Laptop GPU", Assert.Single(cards).Name);
+    }
+
+    [Fact]
+    public void A_card_dxgi_lists_twice_is_shown_once()
+    {
+        var cards = DxgiAdapters.Cards(new[]
+        {
+            Adapter("AMD Radeon 780M Graphics", 0x1002, GiB / 2),
+            Adapter("AMD Radeon 780M Graphics ", 0x1002, GiB / 2)
+        });
+
+        Assert.Equal("AMD Radeon 780M Graphics", Assert.Single(cards).Name);
+    }
+
+    [Fact]
+    public void The_registry_answers_when_dxgi_cannot_be_asked()
+    {
+        var card = Assert.Single(WindowsReader(null, new GraphicsCard("NVIDIA GeForce RTX 3060", 12 * GiB)).List());
+
+        Assert.Equal("NVIDIA GeForce RTX 3060", card.Name);
+    }
+
+    [Fact]
+    public void The_registry_answers_when_dxgi_lists_only_software()
+    {
+        var reader = WindowsReader(new[] { Adapter("Microsoft Basic Render Driver", 0x1414, 0, flags: 2) },
+                                   new GraphicsCard("AMD Radeon(TM) Graphics", GiB / 2));
+
+        Assert.Equal("AMD Radeon(TM) Graphics", Assert.Single(reader.List()).Name);
+    }
+
+    [Fact]
+    public void Dxgi_answers_on_this_machine()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        // Every Windows lists at least the Basic Render Driver, so an answer means the calls work.
+        var adapters = DxgiAdapters.Read();
+
+        Assert.NotNull(adapters);
+        Assert.NotEmpty(adapters);
+        Assert.All(adapters, adapter => Assert.False(string.IsNullOrWhiteSpace(adapter.Description)));
+    }
+
     [Fact]
     public void There_are_no_cards_on_a_mac()
     {
