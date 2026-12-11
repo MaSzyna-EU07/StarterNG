@@ -1,6 +1,7 @@
 using StarterNG.Application;
 using StarterNG.Application.Abstractions;
 using StarterNG.Classes;
+using StarterNG.Domain.Settings;
 using StarterNG.Infrastructure;
 using StarterNG.Infrastructure.Sceneries;
 using StarterNG.Tests.Fakes;
@@ -308,6 +309,88 @@ public class StartSimulationTests
         Assert.Null(note.Train);
     }
 
+    // The player's consist and a second one with a driver of its own, both prepared by the scenery,
+    // and a third its author leaves standing still.
+    private const string CrewedConsists = """
+        //$n Test
+        trainset pociag tor_1 10 0.1
+        node -1 -1 ep07-001 dynamic PKP/EP07 ep07 ep07.mmd 0 headdriver 3 enddynamic
+        node -1 -1 b10-001 dynamic PKP/B10 b10 b10.mmd 0 passenger 3 enddynamic
+        endtrainset
+        trainset drugi tor_2 10 0.1
+        node -1 -1 eu07-001 dynamic PKP/EU07 eu07 eu07.mmd 0 headdriver 0 enddynamic
+        endtrainset
+        trainset postoj tor_3 10 0
+        node -1 -1 sm42-001 dynamic PKP/SM42 sm42 sm42.mmd 0 headdriver 0 enddynamic
+        endtrainset
+        FirstInit
+        """;
+
+    private static string LaunchedLine(TestInstallation installation, string trainset) =>
+        installation.Files.ReadAllText(TestInstallation.At("scenery", "$td.scn"))
+                    .Split('\n')
+                    .Single(line => line.StartsWith($"trainset {trainset} "))
+                    .TrimEnd('\r');
+
+    [Fact]
+    public void The_consist_the_player_drives_goes_out_cold()
+    {
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), sceneryText: CrewedConsists);
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Equal("trainset pociag tor_1 10 0", LaunchedLine(installation, "pociag"));
+    }
+
+    [Fact]
+    public void A_consist_left_cold_for_the_computer_to_drive_keeps_the_scenery_speed()
+    {
+        // At the speed 0 the simulator puts its driver to sleep until the scenery wakes him,
+        // and the scenery never does for a consist it meant for the player (eu07/maszyna#568).
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), sceneryText: CrewedConsists,
+                                           arrange: state => state.CurrentScenery!.Trainsets[1].ReadyToGo = false);
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Equal("trainset drugi tor_2 10 0.1", LaunchedLine(installation, "drugi"));
+    }
+
+    [Fact]
+    public void A_player_riding_in_a_coach_leaves_the_driving_to_a_prepared_computer()
+    {
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), sceneryText: CrewedConsists,
+                                           arrange: state => state.StartingVehicleName = "b10-001");
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Equal("trainset pociag tor_1 10 0.1", LaunchedLine(installation, "pociag"));
+    }
+
+    [Fact]
+    public void With_the_free_camera_every_cold_consist_with_a_driver_keeps_the_scenery_speed()
+    {
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), sceneryText: CrewedConsists);
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysCold;
+
+        start.Execute(freeFly: true, saveSettings: false);
+
+        Assert.Equal("trainset pociag tor_1 10 0.1", LaunchedLine(installation, "pociag"));
+    }
+
+    [Fact]
+    public void A_consist_the_scenery_itself_leaves_standing_still_stays_so()
+    {
+        // The speed 0 written by the author keeps the train waiting for the scenery's own event.
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build), sceneryText: CrewedConsists,
+                                           arrange: state => state.CurrentScenery!.Trainsets[2].ReadyToGo = false);
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Equal("trainset postoj tor_3 10 0", LaunchedLine(installation, "postoj"));
+    }
+
     private static void HybridLaptop(InMemoryFileSystem files)
     {
         files.WithFile("/sys/class/drm/card0/device/uevent",
@@ -350,7 +433,7 @@ public class StartSimulationTests
 
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
         Action<InMemoryFileSystem> addSimulator, Action<AppState>? arrange = null, string sceneryFile = "td.scn",
-        string sceneryClock = "10:30")
+        string sceneryClock = "10:30", string? sceneryText = null)
     {
         var installation = new TestInstallation();
         addSimulator(installation.Files);
@@ -361,7 +444,7 @@ public class StartSimulationTests
 
         var scenery = new SceneryParser(installation.Clock, installation.Random).Parse(
             TestInstallation.At("scenery", sceneryFile),
-            """
+            sceneryText ?? """
             //$n Test
             trainset pociag tor_1 10 0
             node -1 -1 ep07-001 dynamic PKP/EP07 ep07 ep07.mmd 0 headdriver 0
