@@ -71,7 +71,8 @@ public partial class Settings
             _fileRendererItem = null;
         }
 
-        if (s.RendererWord is { } word)
+        // On macOS any word the file has means Vulkan (application.cpp), the one renderer offered there.
+        if (s.RendererWord is { } word && !AppServices.Current.Environment.IsMacOS)
         {
             _fileRendererItem = new ComboBoxItem { Tag = word, Content = word };
             RenderEngineCb.Items.Add(_fileRendererItem);
