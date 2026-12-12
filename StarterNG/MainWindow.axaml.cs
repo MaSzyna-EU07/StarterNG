@@ -28,6 +28,9 @@ public partial class MainWindow : Window
 
     private const int TitleBarHeight = 32;
 
+    /// <summary>The close, minimize and zoom buttons of a macOS window with the room around them.</summary>
+    private const int MacWindowButtonsWidth = 78;
+
     // The smallest window the pages are laid out for, as MainWindow.axaml sets it.
     private const double DesignMinWidth = 1010;
     private const double DesignMinHeight = 666;
@@ -76,6 +79,9 @@ public partial class MainWindow : Window
 
         if (OperatingSystem.IsWindows())
             TopBar.Padding = new Thickness(0, TitleBarHeight, 0, 0);
+        // macOS keeps its window buttons at the top left of the bar, over the first tab otherwise.
+        else if (OperatingSystem.IsMacOS())
+            TopBar.Padding = new Thickness(MacWindowButtonsWidth, 0, 0, 0);
 
         PopulateLangCombo();
         App.Loc.LanguageChanged += OnLanguageChanged;
@@ -202,7 +208,7 @@ public partial class MainWindow : Window
 
         VersionPanel.IsVisible = true;
         LogoLink.IsVisible = true;
-        double room = width - Needed(TopBarLeft);
+        double room = width - TopBar.Padding.Left - Needed(TopBarLeft);
         if (Needed(TopBarRight) > room)
             VersionPanel.IsVisible = false;
         if (Needed(TopBarRight) > room)
