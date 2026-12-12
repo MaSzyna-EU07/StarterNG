@@ -14,6 +14,7 @@ Requirements:
 - Linux: a native toolchain and zlib headers — `sudo apt install clang zlib1g-dev`
   (Debian/Ubuntu) or `sudo dnf install clang zlib-devel` (Fedora)
 - Windows: the Visual Studio C++ build tools (Desktop development with C++)
+- macOS (Apple Silicon): the Xcode command line tools — `xcode-select --install`
 
 Restore for the target runtime first, then publish:
 
@@ -28,8 +29,9 @@ dotnet publish StarterNG/StarterNG.csproj \
 
 For a Windows build swap both `linux-x64` occurrences for `win-x64` (and the
 line continuations for PowerShell backticks). NativeAOT does not cross-compile,
-so the Windows package has to be built on Windows and the Linux one on Linux —
-that is why CI uses a `windows-2022` and an `ubuntu-22.04` runner.
+so the Windows package has to be built on Windows, the Linux one on Linux and
+the macOS one on a Mac — that is why CI uses a `windows-2022`, an
+`ubuntu-22.04` and a `macos-15` runner.
 
 The output directory is the whole distributable: the `Starter` executable, the
 Skia/HarfBuzz native libraries and `startercfg/` with the translations and the
@@ -37,9 +39,26 @@ default key bindings. The `.dbg` (or `.pdb`) file next to it is debug symbols an
 can be dropped from a release. Trim/AOT analysis warnings during the publish are
 expected and do not fail the build.
 
-CI builds both runtimes on every push and pull request to `main` and `staging`,
+CI builds all three runtimes on every push and pull request to `main` and `staging`,
 and on manual dispatch. Pushes additionally replace a rolling pre-release with
 the packaged artifacts — tagged `latest` for `main` and `staging` for `staging`.
+
+### macOS
+
+Publish for `osx-arm64` as above, then make `Starter.app` of the output:
+
+```sh
+tools/macos_app.sh publish/osx-arm64 publish/app 1.6.0
+```
+
+It holds the program, its native libraries and `startercfg/`, signed ad hoc.
+Put it into the game folder next to the simulator's `MaSzyna.app`: started
+from the Finder, it takes the folder it is in for the game folder (also when
+macOS runs a downloaded copy from elsewhere), and it starts
+`MaSzyna.app/Contents/MacOS/eu07` there. The settings go to
+`~/Library/Application Support/MaSzyna/eu07.ini`, which the simulator reads
+first. If the publish fails in `strip`, the GNU one of Homebrew's binutils is
+ahead of Apple's on the `PATH`; put `/usr/bin` first.
 
 ## Development build
 

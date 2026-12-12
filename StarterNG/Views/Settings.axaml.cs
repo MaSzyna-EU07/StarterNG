@@ -101,6 +101,9 @@ public partial class Settings : UserControl, ISettingsCapture
         _keyRows.Changed += QueuePresetMarks;
         BuildPresetButtons();
         BuildRayTracing();
+        // macOS has no OpenGL 4.6: the simulator draws only with Vulkan there, through MoltenVK.
+        if (AppServices.Current.Environment.IsMacOS)
+            RenderEngineCb.Items.RemoveAt(IndexOfTag(RenderEngineCb, SimulatorSettings.WordOf(GraphicsBackend.OpenGL)));
         BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
