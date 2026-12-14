@@ -831,6 +831,7 @@
     <String key="Ini.sleeperdistance">Dohled vykreslování pražců</String>
     <String key="Ini.gfx.reflections.range_instances">Dosah odrazů objektů</String>
     <String key="Ini.gfx.reflections.range_vehicles">Dosah odrazů vozidel</String>
+    <String key="Ini.treegenx.classic">3D stromy v klasických sceneriích</String>
     <String key="Ini.gfx.textures.streaming">Načítat textury na pozadí</String>
     <String key="Ini.gfx.textures.releasedistance">Uvolňovat textury vzdálených vozidel</String>
     <String key="Ini.rendercab">Vykreslovat kabinu</String>

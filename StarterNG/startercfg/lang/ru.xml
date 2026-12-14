@@ -831,6 +831,7 @@
     <String key="Ini.sleeperdistance">Дальность прорисовки шпал</String>
     <String key="Ini.gfx.reflections.range_instances">Дальность отражений объектов</String>
     <String key="Ini.gfx.reflections.range_vehicles">Дальность отражений подвижного состава</String>
+    <String key="Ini.treegenx.classic">Трёхмерные деревья в классических сценариях</String>
     <String key="Ini.gfx.textures.streaming">Загружать текстуры в фоне</String>
     <String key="Ini.gfx.textures.releasedistance">Выгружать текстуры удалённых составов</String>
     <String key="Ini.rendercab">Отображать кабину</String>

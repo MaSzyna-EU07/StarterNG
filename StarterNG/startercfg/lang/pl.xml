@@ -1032,6 +1032,8 @@
     <String key="Ini.gfx.raytracing.Desc">Vulkan, na karcie z obsługą ray query.</String>
     <String key="Ini.gfx.cabprobe">Sonda światła kabiny</String>
     <String key="Ini.gfx.water.realistic">Realistyczna woda</String>
+    <String key="Ini.treegenx.classic">Drzewa 3D w klasycznych sceneriach</String>
+    <String key="Ini.treegenx.classic.Desc">Płaskie drzewa i krzaki scenerii rysowane jako drzewa 3D (TreeGenX). Pierwsze wczytanie scenerii trwa dłużej.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>
