@@ -104,6 +104,11 @@ public partial class Settings : UserControl, ISettingsCapture
         // macOS has no OpenGL 4.6: the simulator draws only with Vulkan there, through MoltenVK.
         if (AppServices.Current.Environment.IsMacOS)
             RenderEngineCb.Items.RemoveAt(IndexOfTag(RenderEngineCb, SimulatorSettings.WordOf(GraphicsBackend.OpenGL)));
+        // DLSS and DLAA need an NVIDIA card, which no Mac has; MetalFX is Apple's and works only on macOS.
+        foreach (var mode in AppServices.Current.Environment.IsMacOS
+                     ? new[] { AntiAliasingMode.Dlss, AntiAliasingMode.Dlaa }
+                     : new[] { AntiAliasingMode.MetalFx })
+            AntiAliasingCb.Items.RemoveAt(IndexOfTag(AntiAliasingCb, AntiAliasingTag(mode)));
         BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();

@@ -265,6 +265,7 @@ public partial class Settings
         "taa" => AntiAliasingMode.Taa,
         "dlss" => AntiAliasingMode.Dlss,
         "dlaa" => AntiAliasingMode.Dlaa,
+        "metalfx" => AntiAliasingMode.MetalFx,
         _ => AntiAliasingMode.Off
     };
 }

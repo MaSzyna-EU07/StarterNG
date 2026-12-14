@@ -81,5 +81,10 @@
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         <Link>startercfg\eu07_input-keyboard.ini</Link>
       </Content>
+      <!-- The simulator's MacBook preset (its data/eu07_input-keyboard-macbook.ini), offered on macOS. -->
+      <Content Include="startercfg\eu07_input-keyboard-macbook.ini">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <Link>startercfg\eu07_input-keyboard-macbook.ini</Link>
+      </Content>
     </ItemGroup>
 </Project>

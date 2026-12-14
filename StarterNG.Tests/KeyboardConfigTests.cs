@@ -43,6 +43,18 @@ public class KeyboardConfigTests
         Assert.Equal("syrena wysoka", new KeyboardConfig().DescriptionOf(binding, _ => string.Empty));
     }
 
+    [Fact]
+    public void The_macbook_preset_binds_every_command_of_the_defaults_and_none_to_the_numpad()
+    {
+        var preset = new KeyboardConfig();
+        Assert.True(preset.LoadMacBookPreset());
+        var defaults = new KeyboardConfig();
+        defaults.LoadDefaults();
+
+        Assert.Equal(0, preset.BindingsOnNumpad());
+        Assert.Empty(defaults.Bindings.Select(b => b.Command).Except(preset.Bindings.Select(b => b.Command)));
+    }
+
     // ── Which binding sits where ─────────────────────────────────────────────
 
     private static KeyboardConfig Config(params string[] lines)
