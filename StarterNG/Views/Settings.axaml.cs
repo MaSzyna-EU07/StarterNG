@@ -1015,7 +1015,14 @@ public partial class Settings : UserControl, ISettingsCapture
         foreach (string key in VulkanOnlyKeys)
             if (_keyRows.RowOf(key) is { } row)
                 row.IsEnabled = vulkan;
+        if (AppServices.Current.Environment.IsMacOS)
+            foreach (string key in NvidiaOnlyKeys)
+                if (_keyRows.RowOf(key) is { } row)
+                    row.IsEnabled = false;
     }
+
+    /// <summary>What only an NVIDIA card does (DLSS, its frame generation, Reflex), which no Mac has.</summary>
+    private static readonly string[] NvidiaOnlyKeys = { "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex" };
 
     /// <summary>The keys only the Vulkan renderer reads (utilities/Globals.cpp).</summary>
     private static readonly string[] VulkanOnlyKeys =

@@ -77,6 +77,7 @@ public class SettingsUnknownValueTests
             Assert.DoesNotContain("dlss", Tags(list));
             Assert.DoesNotContain("dlaa", Tags(list));
             Assert.Equal("metalfx", (list.SelectedItem as ComboBoxItem)?.Tag);
+            Assert.All(new[] { "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex" }, key => Assert.False(Row(page, key).IsEnabled));
 
             page.Save();
 
@@ -102,7 +103,11 @@ public class SettingsUnknownValueTests
     [Fact]
     public void Elsewhere_metalfx_is_not_offered()
     {
-        WithPage(Standard, (page, _, _) => Assert.DoesNotContain("metalfx", Tags(List(page, "AntiAliasingCb"))));
+        WithPage(Standard, (page, _, _) =>
+        {
+            Assert.DoesNotContain("metalfx", Tags(List(page, "AntiAliasingCb")));
+            Assert.True(Row(page, "gfx.reflex").IsEnabled);
+        });
     }
 
     [Fact]

@@ -55,6 +55,22 @@ public class KeyboardConfigTests
         Assert.Empty(defaults.Bindings.Select(b => b.Command).Except(preset.Bindings.Select(b => b.Command)));
     }
 
+    [Fact]
+    public void Every_key_of_the_macbook_preset_is_on_the_drawn_keyboard_and_written_back_as_read()
+    {
+        var preset = new KeyboardConfig();
+        Assert.True(preset.LoadMacBookPreset());
+        var caps = KeyMap.MainBlock.Concat(KeyMap.NavBlock).SelectMany(row => row).Select(cap => cap.Token)
+                         .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.All(preset.Bindings.Where(b => b.IsAssigned), b => Assert.Contains(b.Key, caps));
+
+        var again = new KeyboardConfig();
+        again.Parse(preset.ToText());
+        Assert.Equal(preset.Bindings.Select(b => (b.Command, b.Shift, b.Ctrl, b.Key)),
+                     again.Bindings.Select(b => (b.Command, b.Shift, b.Ctrl, b.Key)));
+    }
+
     // ── Which binding sits where ─────────────────────────────────────────────
 
     private static KeyboardConfig Config(params string[] lines)
