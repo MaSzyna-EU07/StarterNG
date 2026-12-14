@@ -314,6 +314,8 @@
     <String key="SimExitSeeLog">Pełny przebieg jest w pliku log.txt w katalogu symulatora.</String>
     <String key="SimExitDump">Symulator zapisał zrzut pamięci: {0}</String>
     <String key="SimExitOpenDump">Otworzyć folder ze zrzutem? Dołącz go do zgłoszenia błędu.</String>
+    <String key="SimExitReport">Raport awarii zapisany: {0}</String>
+    <String key="SimExitOpenReport">Otworzyć folder z raportem? Dołącz plik do zgłoszenia błędu.</String>
     <String key="SimExitCrashId">ID crasha: {0} - podaj je, zgłaszając błąd (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">Symulator nie doszedł do pierwszej klatki. Przy następnym uruchomieniu starter zaproponuje tryb awaryjny.</String>
     <String key="SimExitGpuUnsupported">Twoja karta graficzna lub jej sterownik znane są z wywracania symulatora: {0}</String>
@@ -327,15 +329,6 @@
     <String key="SafeModeReport">To kolejne nieudane uruchomienie. Zgłoś błąd, podając ID crasha - pomoże to znaleźć przyczynę.</String>
     <String key="SafeModeStart">Uruchom w trybie awaryjnym</String>
     <String key="SafeModeNormal">Uruchom normalnie</String>
-    <String key="CrashReports">Raporty awarii</String>
-    <String key="CrashReportsDesc">Czy raport awarii trafia do twórców MaSzyny. Zawiera wersje, kartę graficzną i jej sterownik, to, co symulator robił, koniec jego logu, mały zrzut awarii (nazwy modułów programu bez folderów, rejestry procesora i stosy ograniczone do adresów pokazujących miejsce awarii) i losowy numer tej instalacji. Twoje imię, Twoje pliki i nazwa komputera są usuwane. Serwer widzi Twój adres IP, jak przy każdym połączeniu.</String>
-    <String key="CrashReportsAsk">Pytaj po awarii</String>
-    <String key="CrashReportsAlways">Zawsze wysyłaj</String>
-    <String key="CrashReportsNever">Nigdy nie wysyłaj</String>
-    <String key="CrashSendTitle">Wysłać raport awarii?</String>
-    <String key="CrashSendQuestion">Symulator zostawił raport awarii: {0}.&#10;&#10;Wysłać go twórcom MaSzyny? Zawiera:&#10;- wersje symulatora i systemu, kartę graficzną i jej sterownik, to, co symulator robił, i koniec jego logu;&#10;- mały zrzut awarii: nazwy modułów programu bez folderów, rejestry procesora i stosy ograniczone do adresów pokazujących miejsce awarii;&#10;- losowy numer tej instalacji, który odróżnia awarie jednego komputera od innych i nic o Tobie nie mówi (nowy po usunięciu starter/install-id.txt).&#10;Twoje imię, Twoje pliki i nazwa komputera są usuwane. Serwer widzi Twój adres IP, jak przy każdym połączeniu. Raport i tak zostaje w {1}.&#10;&#10;W ustawieniach (Starter) można wysyłać raporty zawsze albo nigdy.</String>
-    <String key="CrashSendYes">Wyślij</String>
-    <String key="CrashSendNo">Nie wysyłaj</String>
     <String key="TabInfo">Informacje</String>
     <String key="SettingsFileChangedTitle">Ustawienia</String>
     <String key="SettingsFileChanged">Plik eu07.ini został zmieniony poza starterem. Wczytać ponownie?</String>

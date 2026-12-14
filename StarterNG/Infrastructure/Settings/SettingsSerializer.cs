@@ -192,13 +192,6 @@ public sealed class SettingsSerializer
             : GpuPreference.Discrete;
         // An unrecognised value means "do not interfere" rather than the nearest
         // state: clamping upwards would silently force every consist ready.
-        s.CrashReports = c.GetInt("starter.crashreports", 0) switch
-        {
-            1 => CrashReportConsent.Always,
-            2 => CrashReportConsent.Never,
-            _ => CrashReportConsent.Ask
-        };
-        s.CrashServer = c.GetString("starter.crashserver", "").Trim();
         s.GpuPolicyUrl = c.GetString("starter.gpupolicy.url", "").Trim();
         s.ReadyOverride = c.GetInt("starter.batterydefault", 0) switch
         {
@@ -382,9 +375,6 @@ public sealed class SettingsSerializer
         c.SetBool("starter.cpunotice", s.CpuNotice);
         c.Set("starter.gpu", s.Gpu == GpuPreference.System ? "system" : "discrete");
         c.SetInt("starter.batterydefault", (int)s.ReadyOverride);
-        c.SetInt("starter.crashreports", (int)s.CrashReports);
-        if (s.CrashServer.Length > 0)
-            c.Set("starter.crashserver", s.CrashServer);
         if (s.GpuPolicyUrl.Length > 0)
             c.Set("starter.gpupolicy.url", s.GpuPolicyUrl);
         c.SetBool("starter.show.ai", s.ShowAiVehicles);

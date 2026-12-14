@@ -6,9 +6,6 @@ namespace StarterNG.Domain.Settings;
 // Values match the key eu07.ini has carried since the old starter.
 public enum ConsistReadyOverride { Scenery = 0, AlwaysCold = 1, AlwaysReady = 2 }
 
-/// <summary>What the player said of sending crash reports: asked after each crash (the default), always, never.</summary>
-public enum CrashReportConsent { Ask = 0, Always = 1, Never = 2 }
-
 public enum ExeProblem { None, NotFound, NotExecutable, WrongPlatform, NotAProgram }
 
 // multisampling: 0 off, then 2, 4 and 8 samples.
@@ -175,15 +172,6 @@ public sealed class SimulatorSettings
     public GpuPreference Gpu = GpuPreference.Discrete;
 
     public ConsistReadyOverride ReadyOverride = ConsistReadyOverride.Scenery;
-
-    /// <summary>Whether crash reports go to the project's server; nothing is sent without the player's word.</summary>
-    public CrashReportConsent CrashReports = CrashReportConsent.Ask;
-
-    /// <summary>
-    /// The crash report server (eu07.ingest/1), https; empty, nothing is offered or sent. EU07_CRASH_SERVER in the
-    /// environment takes its place.
-    /// </summary>
-    public string CrashServer = "";
 
     /// <summary>
     /// Where the project publishes its GPU policy (eu07.gpupolicy/1, signed); empty, none is fetched.

@@ -314,6 +314,8 @@
     <String key="SimExitSeeLog">The full run is in log.txt in the simulator folder.</String>
     <String key="SimExitDump">The simulator saved a memory dump: {0}</String>
     <String key="SimExitOpenDump">Open the folder with the dump? Attach it to the bug report.</String>
+    <String key="SimExitReport">The crash report is saved: {0}</String>
+    <String key="SimExitOpenReport">Open its folder? Attach the file to the bug report.</String>
     <String key="SimExitCrashId">Crash ID: {0} - quote it when reporting the problem (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">The simulator did not get to its first frame. The starter will offer the safe mode at the next start.</String>
     <String key="SimExitGpuUnsupported">Your graphics card or its driver is known to crash the simulator: {0}</String>
@@ -327,15 +329,6 @@
     <String key="SafeModeReport">This is another failed start. Please report it with the crash ID - it helps find the cause.</String>
     <String key="SafeModeStart">Start in safe mode</String>
     <String key="SafeModeNormal">Start normally</String>
-    <String key="CrashReports">Crash reports</String>
-    <String key="CrashReportsDesc">Whether a report of a crash goes to the MaSzyna developers. It holds the versions, the graphics card and its driver, what the simulator was doing, the end of its log, a small dump of the crash (the names of the program's modules without their folders, the processor's registers and the stacks cut down to the addresses that show where it crashed) and a random number of this installation. Your name, your files and the computer's name are taken out. The server sees your IP address, as with any connection.</String>
-    <String key="CrashReportsAsk">Ask after a crash</String>
-    <String key="CrashReportsAlways">Always send</String>
-    <String key="CrashReportsNever">Never send</String>
-    <String key="CrashSendTitle">Send the crash report?</String>
-    <String key="CrashSendQuestion">The simulator left a crash report: {0}.&#10;&#10;Send it to the MaSzyna developers? It holds:&#10;- the versions of the simulator and the system, the graphics card and its driver, what the simulator was doing and the end of its log;&#10;- a small dump of the crash: the names of the program's modules without their folders, the processor's registers and the stacks cut down to the addresses that show where it crashed;&#10;- a random number of this installation, which tells crashes of one computer apart from others' and says nothing about you (a new one after removing starter/install-id.txt).&#10;Your name, your files and the computer's name are taken out. The server sees your IP address, as with any connection. The report stays in {1} either way.&#10;&#10;In the settings (Starter) reports can be sent always or never.</String>
-    <String key="CrashSendYes">Send</String>
-    <String key="CrashSendNo">Don't send</String>
     <String key="TabInfo">Info</String>
     <String key="SettingsFileChangedTitle">Settings</String>
     <String key="SettingsFileChanged">eu07.ini was changed outside the starter. Reload it?</String>

@@ -82,8 +82,9 @@ public sealed class AppServices
         GuardedStart = new GuardedStart(LaunchGuard, StartSimulation);
         InstallId = new InstallId(files, paths, log);
         GpuPolicy = new GpuPolicyStore(files, paths, clock, log, GpuPolicyStore.BuiltInKeys);
-        CrashReports = new CrashReportOutbox(files, paths, clock, log, CrashReportScrubber.ForThisComputer(), InstallId.Get,
-                                             StartSimulation.LauncherName());
+        CrashReports = new CrashReportArchive(files, paths, log,
+                                              new CrashPackageBuilder(files, CrashReportScrubber.ForThisComputer(), InstallId.Get,
+                                                                      StartSimulation.LauncherName()));
         SaveTrainset = new SaveSceneryTrainset(files, log);
     }
 
@@ -180,22 +181,10 @@ public sealed class AppServices
         _ = System.Threading.Tasks.Task.Run(() => GpuPolicyFetch.RunAsync(GpuPolicy, Http.Value, uri, Log, System.Threading.CancellationToken.None));
     }
 
-    /// <summary>The crash reports on their way to the server, once the player says so.</summary>
-    public CrashReportOutbox CrashReports { get; }
+    /// <summary>The crash reports packed into starter/crash-reports/, to attach to a bug report; nothing is sent.</summary>
+    public CrashReportArchive CrashReports { get; }
 
     private static readonly Lazy<System.Net.Http.HttpClient> Http = new(() => new System.Net.Http.HttpClient());
-
-    /// <summary>
-    /// Where crash reports go: EU07_CRASH_SERVER, or the server of the settings; null while there is none, and then
-    /// nothing is offered or sent.
-    /// </summary>
-    public ICrashTransport? CrashTransport() => CrashServer() is { } server ? new IngestTransport(Http.Value, server) : null;
-
-    /// <summary>Whether a crash server is set: without one the starter neither asks about reports nor offers the setting.</summary>
-    public bool HasCrashServer => CrashServer() is not null;
-
-    private Uri? CrashServer() =>
-        IngestTransport.ServerOf(Environment.GetVariable("EU07_CRASH_SERVER")) ?? IngestTransport.ServerOf(Settings.CrashServer);
 
     /// <summary>A start after the question of the safe mode, counted only once the simulator was started.</summary>
     public GuardedStart GuardedStart { get; }

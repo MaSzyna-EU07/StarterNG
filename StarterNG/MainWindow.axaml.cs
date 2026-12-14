@@ -123,14 +123,12 @@ public partial class MainWindow : Window
             _openedUtc = DateTime.UtcNow;
             UpdateStartButton();
             FollowLastRun();
-            OfferCrashReportsWhenFree();
+            ArchiveCrashReportsInBackground();
             AppServices.Current.FetchGpuPolicyInBackground();
         };
         Activated += (_, _) =>
         {
             CheckExternalSettings();
-            // put off at the start (another window, the simulator running): now, if the way is free
-            OfferCrashReportsWhenFree();
             // Back from a build or a download: a new simulator is on the list already.
             if (SettingsView.IsVisible)
                 SettingsView.RefreshExecutables();
@@ -887,16 +885,21 @@ public partial class MainWindow : Window
         if (dump is not null && SimulatorAftermath.UnsupportedRuleOf(AppServices.Current.Files, dump) is { } rule)
             message.AppendLine().AppendLine(string.Format(App.Loc["SimExitGpuUnsupported"],
                                                           AppServices.Current.GpuPolicy.NoteOf(rule) ?? rule));
-        if (dump is not null)
+        // the report packed into the archive, the one file to attach; the bare dump when there is no report to pack
+        string? package = await ArchiveCrashReportAsync(dump);
+        string? shown = package ?? dump;
+        if (package is not null)
+            message.AppendLine().AppendLine().AppendLine(string.Format(App.Loc["SimExitReport"], package))
+                   .Append(App.Loc["SimExitOpenReport"]);
+        else if (dump is not null)
             message.AppendLine().AppendLine().AppendLine(string.Format(App.Loc["SimExitDump"], dump))
                    .Append(App.Loc["SimExitOpenDump"]);
 
         Diagnostics.Log(message.ToString().Replace(Environment.NewLine, " | "));
         bool open = await MessageBox.Show(this, message.ToString(), App.Loc["SimExitTitle"],
-                                          dump is null ? MessageBoxButtons.Ok : MessageBoxButtons.YesNo);
-        if (open && dump is not null && Path.GetDirectoryName(Path.GetFullPath(dump)) is { } folder)
+                                          shown is null ? MessageBoxButtons.Ok : MessageBoxButtons.YesNo);
+        if (open && shown is not null && Path.GetDirectoryName(Path.GetFullPath(shown)) is { } folder)
             AppServices.Current.Processes.OpenInShell(folder);
-        await OfferCrashReportAsync(dump);
     }
 
     // The window is activated again as the question closes, before the answer is in.

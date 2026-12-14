@@ -314,6 +314,8 @@
     <String key="SimExitSeeLog">Celý průběh je v souboru log.txt ve složce simulátoru.</String>
     <String key="SimExitDump">Simulátor uložil výpis paměti: {0}</String>
     <String key="SimExitOpenDump">Otevřít složku s výpisem? Přiložte jej k hlášení chyby.</String>
+    <String key="SimExitReport">Hlášení o pádu je uloženo: {0}</String>
+    <String key="SimExitOpenReport">Otevřít jeho složku? Přiložte soubor k hlášení chyby.</String>
     <String key="SimExitCrashId">ID pádu: {0} - uveďte ho při hlášení chyby (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">Simulátor se nedostal k prvnímu snímku. Při příštím spuštění starter nabídne nouzový režim.</String>
     <String key="SimExitGpuUnsupported">Vaše grafická karta nebo její ovladač jsou známé tím, že shazují simulátor: {0}</String>
@@ -327,15 +329,6 @@
     <String key="SafeModeReport">Toto je další neúspěšné spuštění. Nahlaste chybu s ID pádu - pomůže to najít příčinu.</String>
     <String key="SafeModeStart">Spustit v nouzovém režimu</String>
     <String key="SafeModeNormal">Spustit normálně</String>
-    <String key="CrashReports">Hlášení o pádech</String>
-    <String key="CrashReportsDesc">Zda hlášení o pádu jde vývojářům MaSzyny. Obsahuje verze, grafickou kartu a její ovladač, co simulátor dělal, konec jeho logu, malý výpis pádu (názvy modulů programu bez složek, registry procesoru a zásobníky omezené na adresy, které ukazují místo pádu) a náhodné číslo této instalace. Vaše jméno, vaše soubory a název počítače jsou odstraněny. Server vidí vaši IP adresu, jako u každého spojení.</String>
-    <String key="CrashReportsAsk">Ptát se po pádu</String>
-    <String key="CrashReportsAlways">Vždy odeslat</String>
-    <String key="CrashReportsNever">Nikdy neodesílat</String>
-    <String key="CrashSendTitle">Odeslat hlášení o pádu?</String>
-    <String key="CrashSendQuestion">Simulátor zanechal hlášení o pádu: {0}.&#10;&#10;Odeslat ho vývojářům MaSzyny? Obsahuje:&#10;- verze simulátoru a systému, grafickou kartu a její ovladač, co simulátor dělal, a konec jeho logu;&#10;- malý výpis pádu: názvy modulů programu bez složek, registry procesoru a zásobníky omezené na adresy, které ukazují místo pádu;&#10;- náhodné číslo této instalace, které odliší pády jednoho počítače od ostatních a nic o vás neříká (nové po smazání starter/install-id.txt).&#10;Vaše jméno, vaše soubory a název počítače jsou odstraněny. Server vidí vaši IP adresu, jako u každého spojení. Hlášení v každém případě zůstává v {1}.&#10;&#10;V nastavení (Starter) lze hlášení odesílat vždy nebo nikdy.</String>
-    <String key="CrashSendYes">Odeslat</String>
-    <String key="CrashSendNo">Neodesílat</String>
     <String key="TabInfo">Informace</String>
     <String key="SettingsFileChangedTitle">Nastavení</String>
     <String key="SettingsFileChanged">Soubor eu07.ini byl změněn mimo starter. Načíst jej znovu?</String>
