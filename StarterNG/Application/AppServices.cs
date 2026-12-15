@@ -65,6 +65,9 @@ public sealed class AppServices
         SceneryFiles = new SceneryFileWatch(files, Sceneries, Library, State);
 
         Executables = new ExecutableLocator(files, paths, environment, log);
+        // What the simulator describes of itself (weather-schema.txt next to it) joins the keys the settings show,
+        // before they are read from eu07.ini: so a key the file names is read, kept and written like any other.
+        SimulatorKeys.Register(WeatherSchemaFile.Read(files, paths.FromRoot(WeatherSchema.FileName), log));
         // Read when a borderless screen with a smaller buffer is first written, and once.
         var monitors = new Lazy<IReadOnlyList<DisplayMonitor>>(() => Monitors.List(environment));
         SettingsStore = new SettingsStore(files, clock, log, settingsPaths,
