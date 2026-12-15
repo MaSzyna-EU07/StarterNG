@@ -311,6 +311,7 @@
                                     <ctl:SettingRow ConfigKey="gfx.postfx.chromaticaberration.enabled">
                                         <CheckBox x:Name="ChromaticAberrationCb" Content="{Binding [ChromaticAberration], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.grass.classic" />
                                     <ctl:SettingRow ConfigKey="gfx.smoke">
                                         <CheckBox x:Name="SmokeDisplayCb" Content="{Binding [SmokeDisplay], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>

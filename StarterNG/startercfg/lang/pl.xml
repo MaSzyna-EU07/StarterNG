@@ -1045,6 +1045,8 @@
     <String key="Ini.gfx.grass.distance">Zasięg trawy</String>
     <String key="Ini.gfx.grass.fadedistance">Trawa znika do</String>
     <String key="Ini.gfx.grass.density">Gęstość trawy</String>
+    <String key="Ini.gfx.grass.classic">Trawa ze źdźbeł w klasycznych sceneriach</String>
+    <String key="Ini.gfx.grass.classic.Desc">Blisko kamery płaskie kępy trawy scenerii są rysowane jako źdźbła.</String>
     <String key="Ini.gfx.precipitation.particles">Cząsteczki deszczu i śniegu</String>
     <String key="Ini.gfx.dlss.preset">Profil DLSS</String>
     <String key="Ini.gfx.framegeneration">Generowanie klatek (DLSS)</String>

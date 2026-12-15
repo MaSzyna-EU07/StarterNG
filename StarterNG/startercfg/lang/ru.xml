@@ -829,6 +829,7 @@
     <String key="Ini.mousecontrol">Нажатие органов управления в кабине мышью</String>
     <String key="Ini.screenshotsdir">Папка снимков экрана</String>
     <String key="Ini.basedrawrange">Базовая дальность прорисовки</String>
+    <String key="Ini.gfx.grass.classic">Трава из травинок в классических сценариях</String>
     <String key="Ini.targetfps">Целевая частота кадров</String>
     <String key="Ini.sleeperdistance">Дальность прорисовки шпал</String>
     <String key="Ini.gfx.reflections.range_instances">Дальность отражений объектов</String>
