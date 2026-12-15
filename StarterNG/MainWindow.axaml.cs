@@ -629,7 +629,7 @@ public partial class MainWindow : Window
     private void StartEditorMoreButton_OnClick(object? sender, RoutedEventArgs e)
     {
         var create = new MenuItem { Header = App.Loc["StartEditorWizard"] };
-        create.Click += async (_, _) => await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteNewSceneryEditor);
+        create.Click += async (_, _) => await StartGuardedAsync(start => start.ExecuteNewSceneryEditor());
         var menu = new ContextMenu();
         menu.Items.Add(create);
         menu.Open(startEditorMoreButton);
@@ -701,7 +701,7 @@ public partial class MainWindow : Window
 
             LoadingScreen.Prepare(trainset?.Logo, Path.GetFileNameWithoutExtension(scenery.Path));
 
-            await FollowStartAsync(() => AppServices.Current.StartSimulation.Execute(freeFly, saveSettings));
+            await StartGuardedAsync(start => start.Execute(freeFly, saveSettings));
         }
         finally
         {
@@ -713,7 +713,19 @@ public partial class MainWindow : Window
     /// The scenery editor on the selected scenery; with none selected, the
     /// simulator's wizard makes a new one.
     /// </summary>
-    private Task LaunchEditorAsync() => FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
+    private Task LaunchEditorAsync() => StartGuardedAsync(start => start.ExecuteEditor());
+
+    /// <summary>
+    /// Every start of the simulator: the safe mode offered after a start that crashed, then the start,
+    /// which counts the failure only once the simulator was started (<see cref="GuardedStart"/>).
+    /// </summary>
+    private async Task StartGuardedAsync(Func<StartSimulation, SimulationStartResult> start)
+    {
+        if (await OfferSafeModeAsync() is not { } answer)
+            return;
+        var guarded = AppServices.Current.GuardedStart;
+        await FollowStartAsync(() => guarded.Run(answer.Offer, answer.Plan, start));
+    }
 
     /// <summary>Reports a start that failed, or steps aside for the simulator that started.</summary>
     /// <param name="start">The start, run again once what stopped it is put right.</param>
@@ -754,6 +766,39 @@ public partial class MainWindow : Window
         GC.WaitForPendingFinalizers();
 
         WatchSimulator(result.Process, result.ExecutablePath);
+    }
+
+    /// <summary>
+    /// After a start that never got to its first frame (the simulator's start marker left behind),
+    /// the safe mode for this start: the other renderer and low settings, at a second failure in a
+    /// row the least settings and the shaders made anew. The offer and the plan chosen (null for the
+    /// player's own settings), both null without an offer; null when the player goes back instead.
+    /// </summary>
+    private async Task<(SafeModeOffer? Offer, SafeModePlan? Plan)?> OfferSafeModeAsync()
+    {
+        if (AppServices.Current.GuardedStart.Offer() is not { } offer)
+            return (null, null);
+
+        var plan = SafeModePlan.For(offer);
+        var message = new StringBuilder();
+        message.AppendLine(string.Format(App.Loc["SafeModeFailed"], offer.Failures, offer.Last.Phase))
+               .AppendLine()
+               .AppendLine(string.Format(App.Loc[plan.LeastSettings ? "SafeModeLeast" : "SafeModeLow"],
+                                         SafeMode.IsVulkan(plan.Renderer) ? "Vulkan" : "OpenGL"));
+        if (plan.RebuildShaderCache)
+            message.AppendLine(App.Loc["SafeModeShaders"]);
+        message.AppendLine().Append(App.Loc["SafeModeOwnSettings"]);
+        if (offer.Last.ShortId.Length > 0)
+            message.AppendLine().AppendLine().Append(string.Format(App.Loc["SafeModeCrashId"], offer.Last.ShortId));
+        if (offer.Level >= 3)
+            message.AppendLine().AppendLine().Append(App.Loc["SafeModeReport"]);
+
+        var choice = await MessageBox.Choose(this, message.ToString(), App.Loc["SafeModeTitle"],
+                                             App.Loc["SafeModeStart"], App.Loc["SafeModeNormal"]);
+        // back: the marker and the count stay, the same offer comes at the next start
+        if (choice is null)
+            return null;
+        return (offer, choice == true ? plan : null);
     }
 
     /// <summary>
@@ -829,6 +874,11 @@ public partial class MainWindow : Window
         message.AppendLine().Append(App.Loc["SimExitSeeLog"]);
 
         string? dump = AppServices.Current.Aftermath.CrashDumpsSince(startedUtc, executable).FirstOrDefault();
+        // the id the report of the crash carries, to give when telling of it (Discord, an issue)
+        if (dump is not null && SimulatorAftermath.CrashIdOf(AppServices.Current.Files, dump) is { } crashId)
+            message.AppendLine().AppendLine(string.Format(App.Loc["SimExitCrashId"], crashId));
+        if (AppServices.Current.LaunchGuard.LeftBehind() is not null)
+            message.AppendLine().AppendLine(App.Loc["SimExitSafeModeNext"]);
         if (dump is not null)
             message.AppendLine().AppendLine().AppendLine(string.Format(App.Loc["SimExitDump"], dump))
                    .Append(App.Loc["SimExitOpenDump"]);

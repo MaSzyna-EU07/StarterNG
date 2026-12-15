@@ -84,4 +84,27 @@ public sealed class SimulatorAftermath
             return Array.Empty<string>();
         }
     }
+
+    /// <summary>
+    /// The id of the crash report a dump belongs to (MSZ-XXXXX-XXXXX), from the crash.json the
+    /// simulator writes beside it; null for a dump without one.
+    /// </summary>
+    public static string? CrashIdOf(IFileSystem files, string dump)
+    {
+        try
+        {
+            string? folder = Path.GetDirectoryName(Path.GetFullPath(dump));
+            string json = folder is null ? "" : Path.Combine(folder, "crash.json");
+            if (json.Length == 0 || !files.FileExists(json))
+                return null;
+            using var document = System.Text.Json.JsonDocument.Parse(files.ReadAllText(json));
+            return document.RootElement.TryGetProperty("short_id", out var id) && id.ValueKind == System.Text.Json.JsonValueKind.String
+                ? id.GetString()
+                : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
 }
