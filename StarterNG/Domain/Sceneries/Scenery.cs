@@ -81,7 +81,8 @@ public sealed class Scenery
             ? ""
             : string.Join("\n", Description.Split('\n').Select(translations.Translate));
 
-    public string BuildExportContent(bool skipDecorTrainsets, IRandomSource random)
+    /// <param name="playerConsist">The consist whose driver the player takes over; none with the free camera.</param>
+    public string BuildExportContent(bool skipDecorTrainsets, IRandomSource random, Trainset? playerConsist = null)
     {
         string result = Template;
 
@@ -96,7 +97,7 @@ public sealed class Scenery
             bool empty = Trainsets[i].Parsed && Trainsets[i].Vehicles.Count == 0;
             string entry = empty || (skipDecorTrainsets && Trainsets[i].Decor)
                 ? string.Empty
-                : Trainsets[i].ToSceneryEntry();
+                : Trainsets[i].ToLaunchEntry(ReferenceEquals(Trainsets[i], playerConsist));
             result = result.Replace("{{" + i + "}}", entry);
         }
 
@@ -110,8 +111,9 @@ public sealed class Scenery
     /// <see cref="BuildExportContent"/> as the file to write: each part in the encoding of
     /// the file it came from, so the simulator gets every word as that file has it.
     /// </summary>
-    public byte[] BuildExportBytes(bool skipDecorTrainsets, IRandomSource random) =>
-        SceneryIncludes.Encode(BuildExportContent(skipDecorTrainsets, random), TextEncoding, IncludeEncodings);
+    public byte[] BuildExportBytes(bool skipDecorTrainsets, IRandomSource random, Trainset? playerConsist = null) =>
+        SceneryIncludes.Encode(BuildExportContent(skipDecorTrainsets, random, playerConsist), TextEncoding,
+                               IncludeEncodings);
 
     private string AppendLooseVehicles(string text)
     {
