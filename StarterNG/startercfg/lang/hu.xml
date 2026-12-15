@@ -562,6 +562,8 @@
     <String key="Controls">Irányítás</String>
     <String key="BindingsHint">Kattintson egy hozzárendelésre, majd nyomja le a billentyűt (kombinációhoz tartsa a Shift / Ctrl gombot):</String>
     <String key="RestoreDefaults">Alapértelmezések visszaállítása</String>
+    <String key="BindingsMacBook">MacBook-kiosztás</String>
+    <String key="BindingsMacKeys">Macen az F1–F12 az Fn-nel jut el a játékhoz, mindig pedig akkor, ha a Rendszerbeállítások → Billentyűzet alatt be van kapcsolva az „F1, F2 stb. billentyűk használata normál funkcióbillentyűkként”. A Ctrl+←/→, Ctrl+↑/↓ és Ctrl+F1–F8 a macOS-é, amíg ki nem kapcsolja őket a Rendszerbeállítások → Billentyűzet → Billentyűparancsok alatt (Mission Control, Billentyűzet).</String>
     <String key="PressKey">Nyomjon meg egy billentyűt…</String>
     <String key="ClearBinding">Hozzárendelés törlése</String>
     <String key="ConflictTooltip">Ütközés: ezt a gyorsbillentyűt több parancs is használja</String>
@@ -950,6 +952,7 @@
     <String key="GroupParticles">Füst, eső és hó</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="REVulkan">Vulkan (ajánlott)</String>
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderelő</String>

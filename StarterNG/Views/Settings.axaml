@@ -260,6 +260,7 @@
                                             <ComboBoxItem Tag="msaax16" Content="MSAA x16" />
                                             <ComboBoxItem Tag="dlss" Content="{Binding [AaDlss], Source={x:Static starterNg:App.Loc}}" />
                                             <ComboBoxItem Tag="dlaa" Content="{Binding [AaDlaa], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="metalfx" Content="{Binding [AaMetalFx], Source={x:Static starterNg:App.Loc}}" />
                                         </ComboBox>
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupTexturesRow" Label="{Binding [GroupTextures], Source={x:Static starterNg:App.Loc}}"

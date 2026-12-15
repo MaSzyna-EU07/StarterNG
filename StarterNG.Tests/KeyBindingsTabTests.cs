@@ -102,4 +102,39 @@ public class KeyBindingsTabTests
         Assert.False(shown.Tab.IsCapturing);
         Assert.True(KeyboardConfig.Instance.Dirty);
     }
+
+    [Fact]
+    public void On_macos_a_button_puts_the_macbook_preset_in_place_of_the_bindings()
+    {
+        var environment = Assert.IsType<FakeEnvironment>(AppServices.Current.Environment);
+        environment.IsMacOS = true;
+        try
+        {
+            using var shown = Open();
+            KeyboardConfig.Instance.Dirty = false;
+            var button = shown.Host.GetVisualDescendants().OfType<Button>()
+                              .Single(b => Equals(b.Content, App.Loc["BindingsMacBook"]));
+
+            button.RaiseEvent(Controls.Click());
+
+            Assert.Contains(shown.Host.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == App.Loc["BindingsMacKeys"]);
+            Assert.Equal(0, KeyboardConfig.Instance.BindingsOnNumpad());
+            Assert.True(KeyboardConfig.Instance.Bindings.Count > 100);
+            Assert.True(KeyboardConfig.Instance.Dirty);
+        }
+        finally
+        {
+            environment.IsMacOS = false;
+        }
+    }
+
+    [Fact]
+    public void Elsewhere_there_is_no_macbook_button()
+    {
+        using var shown = Open();
+
+        Assert.DoesNotContain(shown.Host.GetVisualDescendants().OfType<Button>(),
+                              b => Equals(b.Content, App.Loc["BindingsMacBook"]));
+        Assert.DoesNotContain(shown.Host.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == App.Loc["BindingsMacKeys"]);
+    }
 }

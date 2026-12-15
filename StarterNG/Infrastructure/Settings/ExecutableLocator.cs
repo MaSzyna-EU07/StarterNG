@@ -53,7 +53,20 @@ public sealed class ExecutableLocator
     /// <summary>The newest build without AVX2 in the installation, or null where there is none.</summary>
     public string? NewestNoAvx2() => ListCandidates().FirstOrDefault(IsNoAvx2);
 
-    public string CanonicalName => _environment.IsWindows ? "eu07.exe" : "eu07";
+    public string CanonicalName => _environment.IsWindows ? "eu07.exe" : _environment.IsMacOS ? MacBundleName : "eu07";
+
+    /// <summary>The simulator on macOS: an application bundle in the installation, with eu07 inside.</summary>
+    public const string MacBundleName = "MaSzyna.app";
+
+    /// <summary>
+    /// The program to start for <paramref name="path"/>: inside a macOS bundle (MaSzyna.app/Contents/MacOS/eu07),
+    /// any other path as it is.
+    /// </summary>
+    // shortcut: the program's name is taken to be eu07, not read from the bundle's Info.plist; read it when a bundle names another.
+    public static string Program(string path) =>
+        string.Equals(Path.GetExtension(Path.TrimEndingDirectorySeparator(path)), ".app", StringComparison.OrdinalIgnoreCase)
+            ? Path.Combine(path, "Contents", "MacOS", "eu07")
+            : path;
 
     /// <summary>
     /// The simulator's own starter on Windows, built beside eu07.exe: it checks the processor and the
@@ -80,11 +93,11 @@ public sealed class ExecutableLocator
         {
             problem = Validate(FullPath(settings.ExecutablePath));
             if (problem != ExeProblem.NotFound)
-                return settings.ExecutablePath;
+                return Program(settings.ExecutablePath);
 
             string found = Search(out var searched);
             if (searched == ExeProblem.NotFound)
-                return settings.ExecutablePath;
+                return Program(settings.ExecutablePath);
 
             // Resolved on every start and for the title bar, so said once.
             if (_missingPickLogged != settings.ExecutablePath)
@@ -104,8 +117,7 @@ public sealed class ExecutableLocator
         string? fallback = null;
         try
         {
-            var candidates = _files.GetFiles(_paths.Root, "eu07*")
-                .Where(IsCandidate)
+            var candidates = Candidates(_paths.Root)
                 .OrderBy(Rank)
                 .ThenByDescending(path => _lacksAvx2 && IsNoAvx2(path) ? _files.GetLastWriteTimeUtc(path) : DateTime.MinValue)
                 .ThenBy(path => IsWindowsStarter(path) ? 0 : 1)
@@ -118,9 +130,9 @@ public sealed class ExecutableLocator
                 if (Validate(path) == ExeProblem.None)
                 {
                     problem = ExeProblem.None;
-                    return path;
+                    return Program(path);
                 }
-                fallback ??= path;
+                fallback ??= Program(path);
             }
         }
         catch (Exception ex)
@@ -154,9 +166,8 @@ public sealed class ExecutableLocator
     {
         try
         {
-            return _files.GetFiles(directory ?? _paths.Root, "eu07*")
-                .Where(IsCandidate)
-                .OrderByDescending(_files.GetLastWriteTimeUtc)
+            return Candidates(directory ?? _paths.Root)
+                .OrderByDescending(path => _files.GetLastWriteTimeUtc(Program(path)))
                 .Select(Path.GetFileName)
                 .ToList()!;
         }
@@ -168,6 +179,7 @@ public sealed class ExecutableLocator
 
     public ExeProblem Validate(string path)
     {
+        path = Program(path);
         try
         {
             if (!_files.FileExists(path))
@@ -250,8 +262,8 @@ public sealed class ExecutableLocator
 
     private bool MatchesPlatform(string path) => Format(path) switch
     {
-        BinaryFormat.Elf => !_environment.IsWindows,
-        BinaryFormat.PortableExecutable => !_environment.IsLinux,
+        BinaryFormat.Elf => _environment.IsLinux,
+        BinaryFormat.PortableExecutable => _environment.IsWindows,
         _ => true
     };
 
@@ -297,6 +309,18 @@ public sealed class ExecutableLocator
     private bool IsExeOnLinux(string path) =>
         _environment.IsLinux && string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The simulators in <paramref name="directory"/>: eu07* files, and on macOS the bundles with eu07 inside.</summary>
+    private IEnumerable<string> Candidates(string directory)
+    {
+        var files = _files.GetFiles(directory, "eu07*").Where(IsCandidate);
+        if (!_environment.IsMacOS)
+            return files;
+
+        return _files.GetDirectories(directory)
+            .Where(path => !string.Equals(Program(path), path, StringComparison.Ordinal) && _files.FileExists(Program(path)))
+            .Concat(files);
+    }
+
     private bool IsCandidate(string path)
     {
         string extension = Path.GetExtension(path).ToLowerInvariant();
@@ -313,7 +337,8 @@ public sealed class ExecutableLocator
             return (extension.Length == 0 || extension is ".x86_64" or ".run" or ".appimage" ||
                     (IsExeOnLinux(path) && Wine() is not null)) && IsProgramOnLinux(path);
 
-        return extension.Length == 0 || extension is ".exe" or ".x86_64" or ".run" or ".appimage";
+        // macOS: a native build, or a Windows one where Wine can start it.
+        return extension.Length == 0 || (extension == ".exe" && Wine() is not null);
     }
 
     /// <summary>A path as <see cref="Resolve"/> gives it, which may be relative to the installation, made whole.</summary>

@@ -230,6 +230,81 @@ public class ExecutableLocatorTests
         Assert.Equal(ExeProblem.None, installation.Executables.Validate(build));
     }
 
+    private const string MachO = "\u00cf\u00fa\u00ed\u00fe binary";
+
+    private static readonly string MacSimulator = TestInstallation.At("MaSzyna.app", "Contents", "MacOS", "eu07");
+
+    private static TestInstallation OnMacOS(InMemoryFileSystem files)
+    {
+        var installation = new TestInstallation(files);
+        installation.Environment.IsLinux = false;
+        installation.Environment.IsMacOS = true;
+        return installation;
+    }
+
+    [Fact]
+    public void On_macos_the_simulator_is_the_program_inside_maszyna_app()
+    {
+        // The game folder of a GOG installation keeps its Windows builds beside the bundle.
+        var installation = OnMacOS(new InMemoryFileSystem()
+            .WithExecutable(MacSimulator, MachO)
+            .WithFile(TestInstallation.At("eu07.exe"), PortableExecutable)
+            .WithExecutable(TestInstallation.At("Starter.app", "Contents", "MacOS", "Starter"), MachO));
+
+        string resolved = installation.Executables.Resolve(new SimulatorSettings(), out var problem);
+
+        Assert.Equal(ExeProblem.None, problem);
+        Assert.Equal(Path.GetFullPath(MacSimulator), Path.GetFullPath(resolved));
+        Assert.Equal(new[] { "MaSzyna.app" }, installation.Executables.ListCandidates());
+    }
+
+    [Fact]
+    public void On_macos_the_bundle_goes_before_a_bare_build_beside_it()
+    {
+        var installation = OnMacOS(new InMemoryFileSystem()
+            .WithExecutable(TestInstallation.At("eu07"), MachO)
+            .WithExecutable(MacSimulator, MachO));
+
+        string resolved = installation.Executables.Resolve(new SimulatorSettings(), out _);
+
+        Assert.Equal(Path.GetFullPath(MacSimulator), Path.GetFullPath(resolved));
+    }
+
+    [Fact]
+    public void On_macos_a_bundle_picked_by_hand_starts_the_program_inside_it()
+    {
+        var installation = OnMacOS(new InMemoryFileSystem().WithExecutable(MacSimulator, MachO));
+        var settings = new SimulatorSettings { SelectExeAutomatically = false, ExecutablePath = "MaSzyna.app" };
+
+        string resolved = installation.Executables.Resolve(settings, out var problem);
+
+        Assert.Equal(ExeProblem.None, problem);
+        Assert.Equal(Path.Combine("MaSzyna.app", "Contents", "MacOS", "eu07"), resolved);
+        Assert.Equal(ExeProblem.None, installation.Executables.Validate(TestInstallation.At("MaSzyna.app")));
+    }
+
+    [Fact]
+    public void On_macos_without_the_bundle_maszyna_app_is_missing()
+    {
+        var installation = OnMacOS(new InMemoryFileSystem().WithFile(TestInstallation.At("eu07.exe"), PortableExecutable));
+
+        string resolved = installation.Executables.Resolve(new SimulatorSettings(), out var problem);
+
+        Assert.Equal(ExeProblem.NotFound, problem);
+        Assert.Equal("MaSzyna.app", resolved);
+    }
+
+    [Theory]
+    [InlineData(Elf)]
+    [InlineData(PortableExecutable)]
+    public void On_macos_a_linux_or_windows_build_is_for_another_system(string inside)
+    {
+        string build = TestInstallation.At("eu07");
+        var installation = OnMacOS(new InMemoryFileSystem().WithExecutable(build, inside));
+
+        Assert.Equal(ExeProblem.WrongPlatform, installation.Executables.Validate(build));
+    }
+
     private static string Automatic(TestInstallation installation) =>
         Path.GetFileName(installation.Executables.Resolve(new SimulatorSettings(), out _));
 

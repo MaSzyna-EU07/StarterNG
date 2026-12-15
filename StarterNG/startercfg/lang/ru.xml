@@ -562,6 +562,8 @@
     <String key="Controls">Управление</String>
     <String key="BindingsHint">Нажмите на назначение и нажмите клавишу (для сочетания удерживайте Shift / Ctrl):</String>
     <String key="RestoreDefaults">Восстановить по умолчанию</String>
+    <String key="BindingsMacBook">Раскладка для MacBook</String>
+    <String key="BindingsMacKeys">На Mac клавиши F1–F12 доходят до игры с Fn, а всегда — после включения «Использовать F1, F2 и т. д. как стандартные функциональные клавиши» в Системных настройках → Клавиатура. Ctrl+←/→, Ctrl+↑/↓ и Ctrl+F1–F8 забирает macOS, пока их не отключить в Системных настройках → Клавиатура → Сочетания клавиш (Mission Control, Клавиатура).</String>
     <String key="PressKey">Нажмите клавишу…</String>
     <String key="ClearBinding">Очистить назначение</String>
     <String key="ConflictTooltip">Конфликт: это сочетание используется несколькими командами</String>
@@ -950,6 +952,7 @@
     <String key="GroupParticles">Дым, дождь и снег</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="REVulkan">Vulkan (рекомендуется)</String>
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Рендерер</String>

@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using StarterNG.Application;
 using StarterNG.Classes;
 using StarterNG.Controls;
 using StarterNG.Infrastructure;
@@ -96,7 +97,28 @@ internal sealed class KeyBindingsTab(Grid host, TextBox search)
             BindingsEdited();
         };
         topBar.Children.Add(restoreBtn);
+        if (AppServices.Current.Environment.IsMacOS)
+        {
+            var macBookBtn = new Button { Content = App.Loc["BindingsMacBook"] };
+            macBookBtn.Classes.Add("Flat");
+            macBookBtn.Click += (_, _) =>
+            {
+                CancelCapture();
+                if (KeyboardConfig.Instance.LoadMacBookPreset())
+                    BindingsEdited();
+            };
+            topBar.Children.Add(macBookBtn);
+        }
         head.Children.Add(topBar);
+        // Keys macOS keeps for itself unless told otherwise in its System Settings, where the starter can't reach.
+        if (AppServices.Current.Environment.IsMacOS)
+            head.Children.Add(new TextBlock
+            {
+                Text = App.Loc["BindingsMacKeys"],
+                Foreground = FgDimBrush,
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap
+            });
 
         _numpadText = new TextBlock
         {

@@ -588,6 +588,8 @@
     <String key="Controls">Sterowanie</String>
     <String key="BindingsHint">Kliknij przypisanie i naciśnij klawisz (przytrzymaj Shift / Ctrl dla kombinacji):</String>
     <String key="RestoreDefaults">Przywróć domyślne</String>
+    <String key="BindingsMacBook">Układ dla MacBooka</String>
+    <String key="BindingsMacKeys">Na Macu F1–F12 trafiają do gry z Fn, a zawsze po włączeniu „Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych” w Ustawieniach systemowych → Klawiatura. Ctrl+←/→, Ctrl+↑/↓ i Ctrl+F1–F8 zabiera macOS, dopóki nie wyłączy się ich w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe (Mission Control, Klawiatura).</String>
     <String key="PressKey">Naciśnij klawisz…</String>
     <String key="ClearBinding">Wyczyść przypisanie</String>
     <String key="ConflictTooltip">Konflikt: ten skrót jest używany przez więcej niż jedną komendę</String>
@@ -973,7 +975,7 @@
     <String key="GfxColPostFx">Postprocessing</String>
     <String key="GfxColNature">Dym i opady</String>
     <String key="AntiAliasing">Wygładzanie krawędzi</String>
-    <String key="AntiAliasingDesc">Wygładza poszarpane krawędzie. TAA kosztuje najmniej; MSAA jest ostrzejsze i każdy poziom kosztuje więcej; DLSS i DLAA wymagają karty NVIDIA RTX, Vulkana i symulatora zbudowanego z DLSS, w innym razie działa TAA.</String>
+    <String key="AntiAliasingDesc">Wygładza poszarpane krawędzie. TAA kosztuje najmniej; MSAA jest ostrzejsze i każdy poziom kosztuje więcej; DLSS i DLAA wymagają karty NVIDIA RTX, Vulkana i symulatora zbudowanego z DLSS, w innym razie działa TAA. MetalFX, tylko na Macu, rysuje obraz w skali renderowania, a skaler Apple wygładza go i powiększa do rozmiaru okna: przy skali 50% rysuje czwartą część pikseli.</String>
     <String key="SettingsFile">Plik eu07.ini</String>
     <String key="ImportIni">Importuj…</String>
     <String key="ImportIniTitle">Importuj ustawienia z eu07.ini</String>
@@ -1001,6 +1003,7 @@
     <String key="GroupParticles">Dym, deszcz i śnieg</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="REVulkan">Vulkan (zalecany)</String>
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
