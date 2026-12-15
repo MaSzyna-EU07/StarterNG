@@ -834,6 +834,7 @@
     <String key="Ini.gfx.textures.streaming">Načítat textury na pozadí</String>
     <String key="Ini.gfx.textures.releasedistance">Uvolňovat textury vzdálených vozidel</String>
     <String key="Ini.rendercab">Vykreslovat kabinu</String>
+    <String key="Ini.treegenx.translucency">Slunce prosvítající listím</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Doba závěrky rozmazání pohybu</String>
     <String key="Ini.python.vsync">Vertikální synchronizace oken obrazovek</String>
     <String key="Ini.python.displaywindows">Obrazovky z kabiny v samostatných oknech</String>

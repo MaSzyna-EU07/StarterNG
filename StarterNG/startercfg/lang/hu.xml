@@ -834,6 +834,7 @@
     <String key="Ini.gfx.textures.streaming">Textúrák betöltése a háttérben</String>
     <String key="Ini.gfx.textures.releasedistance">Távoli járművek textúráinak felszabadítása</String>
     <String key="Ini.rendercab">Vezetőfülke megjelenítése</String>
+    <String key="Ini.treegenx.translucency">Napfény a leveleken át</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Mozgási elmosódás záridő</String>
     <String key="Ini.python.vsync">Kijelzőablakok függőleges szinkronizálása</String>
     <String key="Ini.python.displaywindows">Vezetőfülke-kijelzők külön ablakokban</String>

@@ -834,6 +834,7 @@
     <String key="Ini.gfx.textures.streaming">Загружать текстуры в фоне</String>
     <String key="Ini.gfx.textures.releasedistance">Выгружать текстуры удалённых составов</String>
     <String key="Ini.rendercab">Отображать кабину</String>
+    <String key="Ini.treegenx.translucency">Солнце сквозь листву</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Выдержка размытия движения</String>
     <String key="Ini.python.vsync">Вертикальная синхронизация окон экранов</String>
     <String key="Ini.python.displaywindows">Экраны кабины в отдельных окнах</String>

@@ -1214,6 +1214,8 @@
     <String key="Ini.gfx.fog.quality">Fog quality</String>
     <String key="Ini.gfx.clouds">Clouds</String>
     <String key="Ini.gfx.postfx.bloom">Bloom</String>
+    <String key="Ini.treegenx.translucency">Sunlight through the leaves</String>
+    <String key="Ini.treegenx.translucency.Desc">The leaves of the 3D trees (TreeGenX) glow when the sun is behind them.</String>
     <String key="Ini.gfx.grass">Grass</String>
     <String key="Ini.gfx.grass.distance">Grass range</String>
     <String key="Ini.gfx.grass.fadedistance">Grass fades out by</String>

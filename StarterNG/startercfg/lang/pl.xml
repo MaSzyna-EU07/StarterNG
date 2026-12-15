@@ -1036,6 +1036,8 @@
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>
     <String key="Ini.gfx.postfx.bloom">Poświata (bloom)</String>
+    <String key="Ini.treegenx.translucency">Słońce prześwitujące przez liście</String>
+    <String key="Ini.treegenx.translucency.Desc">Liście drzew 3D (TreeGenX) jaśnieją, gdy słońce jest za nimi.</String>
     <String key="Ini.gfx.grass">Trawa</String>
     <String key="Ini.gfx.grass.distance">Zasięg trawy</String>
     <String key="Ini.gfx.grass.fadedistance">Trawa znika do</String>

@@ -108,6 +108,7 @@ public static class SimulatorKeys
     /// </summary>
     public static readonly IReadOnlySet<string> Standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
+        "treegenx.translucency",
         "ui.scale",
         "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
     };
@@ -179,6 +180,7 @@ public static class SimulatorKeys
         Choice("gfx.fog.quality", "medium", QualitySection, new[] { "low", "medium", "high", "ultra" }),
         Choice("gfx.clouds", "medium", QualitySection, new[] { "no", "low", "medium", "high", "ultra" }),
         Toggle("gfx.postfx.bloom", true, Advanced, QualitySection),
+        Toggle("treegenx.translucency", false, Graphics, QualitySection),
         Toggle("gfx.grass", true, Advanced, QualitySection),
         Number("gfx.grass.distance", 60, Advanced, QualitySection, 5, 500, 5, " m"),
         Number("gfx.grass.fadedistance", 70, Advanced, QualitySection, 5, 600, 5, " m"),
