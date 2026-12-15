@@ -78,7 +78,8 @@ public sealed class AppServices
                                               files, paths, Processes, random, log, Gpus, environment,
                                               new WineConfigLink(files, environment, settingsPaths, log), Tapes);
         Aftermath = new SimulatorAftermath(files, paths, log);
-        LaunchGuard = new LaunchGuard(files, paths, log, ProcessRuns);
+        LaunchGuard = new LaunchGuard(files, paths, log, ProcessStarted);
+        GuardedStart = new GuardedStart(LaunchGuard, StartSimulation);
         SaveTrainset = new SaveSceneryTrainset(files, log);
     }
 
@@ -161,16 +162,20 @@ public sealed class AppServices
     /// <summary>The starts that never got to their first frame, and the safe mode offered after them.</summary>
     public LaunchGuard LaunchGuard { get; }
 
-    private static bool ProcessRuns(int processId)
+    /// <summary>A start after the question of the safe mode, counted only once the simulator was started.</summary>
+    public GuardedStart GuardedStart { get; }
+
+    /// <summary>When the process of that id that runs now was started; null when none runs or it can't be read.</summary>
+    private static DateTimeOffset? ProcessStarted(int processId)
     {
         try
         {
             using var process = System.Diagnostics.Process.GetProcessById(processId);
-            return !process.HasExited;
+            return process.HasExited ? null : new DateTimeOffset(process.StartTime);
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
         {
-            return false;
+            return null;
         }
     }
 

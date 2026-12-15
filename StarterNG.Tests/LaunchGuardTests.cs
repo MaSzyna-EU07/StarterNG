@@ -17,10 +17,17 @@ public class LaunchGuardTests
         "\"pid\":4242,\"written_unix\":1796260000,\"git_sha\":\"f4d31e78\",\"phase\":\"scenery_loading\",\"renderer\":\"vulkan\"," +
         "\"launcher\":\"starterng/1.5.0\",\"safe_mode\":false}";
 
-    private static (InMemoryFileSystem Files, LaunchGuard Guard) Setup(bool running = false)
+    /// <summary>The written_unix of <see cref="Marker"/>.</summary>
+    private static readonly DateTimeOffset Written = DateTimeOffset.FromUnixTimeSeconds(1796260000);
+
+    private static (InMemoryFileSystem Files, LaunchGuard Guard) Setup(bool running = false) =>
+        Setup(running ? Written.AddMinutes(-1) : null);
+
+    /// <param name="processStarted">When the process with the marker's id was started, null when none runs.</param>
+    private static (InMemoryFileSystem Files, LaunchGuard Guard) Setup(DateTimeOffset? processStarted)
     {
         var files = new InMemoryFileSystem();
-        return (files, new LaunchGuard(files, new GamePaths("game"), TestLog.Over(files), _ => running));
+        return (files, new LaunchGuard(files, new GamePaths("game"), TestLog.Over(files), _ => processStarted));
     }
 
     [Fact]
@@ -31,12 +38,12 @@ public class LaunchGuardTests
         Assert.Equal(0, guard.ConsecutiveFailures);
     }
 
-    /// <summary>The offer looked at, and the player starts (in the safe mode or not): the failure counted.</summary>
+    /// <summary>The offer looked at, and the simulator started (in the safe mode or not): the failure counted.</summary>
     private static SafeModeOffer? StartAfter(LaunchGuard guard)
     {
         var offer = guard.Offer();
-        if (offer is not null)
-            guard.Consume(offer);
+        if (offer is not null && guard.SetAside())
+            guard.Count(offer);
         return offer;
     }
 
@@ -56,8 +63,8 @@ public class LaunchGuardTests
         Assert.False(files.FileExists(guard.MarkerPath));
         Assert.True(files.FileExists(guard.MarkerPath + ".failed"));
         Assert.Equal(1, guard.ConsecutiveFailures);
-        // counted once: taken again it changes nothing, and the next look finds no failure
-        guard.Consume(offer);
+        // counted once: nothing left to set aside again, and the next look finds no failure
+        Assert.False(guard.SetAside());
         Assert.Equal(1, guard.ConsecutiveFailures);
         Assert.Null(guard.Offer());
     }
@@ -80,7 +87,8 @@ public class LaunchGuardTests
         // Start again: the same offer, and the start then counts it once
         var again = guard.Offer();
         Assert.Equal(first, again);
-        guard.Consume(again!);
+        Assert.True(guard.SetAside());
+        guard.Count(again!);
         Assert.Equal(2, guard.ConsecutiveFailures);
         Assert.False(files.FileExists(guard.MarkerPath));
         Assert.Null(guard.Offer());
@@ -93,6 +101,81 @@ public class LaunchGuardTests
         files.WithFile(guard.MarkerPath, Marker);
         Assert.Null(guard.Offer());
         Assert.True(files.FileExists(guard.MarkerPath));
+    }
+
+    [Fact]
+    public void A_marker_set_aside_for_a_start_that_did_not_happen_goes_back_uncounted()
+    {
+        var (files, guard) = Setup();
+        files.WithFile(guard.MarkerPath, Marker);
+        var offer = guard.Offer();
+
+        Assert.True(guard.SetAside());
+        Assert.False(files.FileExists(guard.MarkerPath));
+        guard.PutBack();
+
+        Assert.Equal(Marker, files.ReadAllText(guard.MarkerPath));
+        Assert.False(files.FileExists(guard.MarkerPath + ".failed"));
+        Assert.Equal(0, guard.ConsecutiveFailures);
+        Assert.Equal(offer, guard.Offer());
+    }
+
+    [Fact]
+    public void A_marker_the_new_run_wrote_is_not_overwritten_when_putting_back()
+    {
+        var (files, guard) = Setup();
+        files.WithFile(guard.MarkerPath, Marker);
+        Assert.True(guard.SetAside());
+        string fresh = Marker.Replace("4242", "5151");
+        files.WithFile(guard.MarkerPath, fresh);
+
+        guard.PutBack();
+
+        Assert.Equal(fresh, files.ReadAllText(guard.MarkerPath));
+    }
+
+    [Fact]
+    public void The_marker_says_when_it_was_written()
+    {
+        var marker = LaunchGuard.Parse(Marker);
+        Assert.Equal(1796260000, marker!.WrittenUnix);
+        Assert.Equal(4242, marker.ProcessId);
+    }
+
+    [Fact]
+    public void A_process_that_got_the_id_of_the_simulator_after_it_crashed_is_not_the_simulator()
+    {
+        // the simulator crashed after writing the marker; its id now belongs to a process started later
+        var (files, guard) = Setup(processStarted: Written.AddMinutes(3));
+        files.WithFile(guard.MarkerPath, Marker);
+
+        var offer = guard.Offer();
+
+        Assert.NotNull(offer);
+        Assert.Equal(4242, offer!.Last.ProcessId);
+    }
+
+    [Theory]
+    [InlineData(-600)]
+    [InlineData(0)]
+    // the marker gives whole seconds, cut down
+    [InlineData(1)]
+    public void The_simulator_started_before_its_marker_was_written_is_still_starting(int secondsAfter)
+    {
+        var (files, guard) = Setup(processStarted: Written.AddSeconds(secondsAfter));
+        files.WithFile(guard.MarkerPath, Marker);
+
+        Assert.Null(guard.Offer());
+        Assert.True(files.FileExists(guard.MarkerPath));
+    }
+
+    [Fact]
+    public void A_marker_without_its_time_goes_by_the_id_alone()
+    {
+        var (files, guard) = Setup(processStarted: Written.AddDays(1));
+        files.WithFile(guard.MarkerPath, Marker.Replace("\"written_unix\":1796260000,", ""));
+
+        Assert.Null(guard.Offer());
     }
 
     [Fact]

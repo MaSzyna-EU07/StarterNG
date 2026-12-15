@@ -168,8 +168,9 @@ public sealed class StartSimulation
     public SimulationStartResult ExecuteNewSceneryEditor() => Launch(new[] { "-edit" });
 
     /// <summary>
-    /// The safe mode for the next start only, chosen by the player after a start that crashed
-    /// (<see cref="LaunchGuard"/>); taken by that start.
+    /// The safe mode for the next start, chosen by the player after a start that crashed
+    /// (<see cref="LaunchGuard"/>). Set and dropped by <see cref="GuardedStart"/>: dropped once the
+    /// simulator was started, kept when the start ended before (the export or the executable).
     /// </summary>
     public SafeModePlan? SafeModeForNextStart { get; set; }
 
@@ -199,9 +200,7 @@ public sealed class StartSimulation
         // the simulator leaves telling of a crash to the starter, which does it only when it stays to watch
         if (watched)
             environment[SafeMode.LauncherVariable] = LauncherName();
-        var safeMode = SafeModeForNextStart;
-        SafeModeForNextStart = null;
-        if (safeMode is not null && SafeModeSettings(safeMode) is { } safeSettings)
+        if (SafeModeForNextStart is { } safeMode && SafeModeSettings(safeMode) is { } safeSettings)
         {
             (program, programArguments) = _executables.LaunchCommand(executable, arguments.Concat(new[] { "-ini", safeSettings }).ToList());
             environment[SafeMode.Variable] = "1";

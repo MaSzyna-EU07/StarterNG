@@ -10,7 +10,8 @@ namespace StarterNG.Application;
 /// phase it reached (startup, gfx_init, scenery_loading, first_frame), the renderer it started
 /// with, whether it ran in the safe mode, and the id its crash report carries.
 /// </summary>
-public sealed record FailedStart(string Phase, string Renderer, bool SafeMode, string ShortId, int ProcessId);
+/// <param name="WrittenUnix">When the simulator last wrote the marker (written_unix), in seconds since 1970; 0 when it doesn't say.</param>
+public sealed record FailedStart(string Phase, string Renderer, bool SafeMode, string ShortId, int ProcessId, long WrittenUnix = 0);
 
 /// <summary>What the starter offers before the next start, after <paramref name="Failures"/> starts in a row failed.</summary>
 public sealed record SafeModeOffer(FailedStart Last, int Failures)
@@ -33,15 +34,24 @@ public sealed class LaunchGuard
     private readonly IFileSystem _files;
     private readonly IGamePaths _paths;
     private readonly IDiagnosticsLog _log;
-    private readonly Func<int, bool> _processRuns;
+    private readonly Func<int, DateTimeOffset?> _processStarted;
 
-    /// <param name="processRuns">Whether the process of that id still runs (the simulator, still starting).</param>
-    public LaunchGuard(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, Func<int, bool> processRuns)
+    /// <summary>
+    /// The leeway between the start of the process and written_unix: the marker gives whole seconds,
+    /// cut down, so a simulator started at 12.7 s may write 12.
+    /// </summary>
+    private static readonly TimeSpan StartLeeway = TimeSpan.FromSeconds(2);
+
+    /// <param name="processStarted">
+    /// When the process of that id that runs now was started; null when none runs, or when its start
+    /// can't be read (a process of another user, which the simulator started by the player is not).
+    /// </param>
+    public LaunchGuard(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, Func<int, DateTimeOffset?> processStarted)
     {
         _files = files;
         _paths = paths;
         _log = log;
-        _processRuns = processRuns;
+        _processStarted = processStarted;
     }
 
     public string MarkerPath => _paths.FromRoot("crashdumps", "session.json");
@@ -68,8 +78,9 @@ public sealed class LaunchGuard
     /// <summary>
     /// What the start before left: null when it went well (the count of failures goes back to 0),
     /// the offer of the safe mode when it didn't. Only a look: the marker and the count stay as they
-    /// are until the player starts (<see cref="Consume"/>), so going back from the question brings
-    /// the same offer at the next start. A marker of a simulator that still runs is no failure yet.
+    /// are until a start has really happened (<see cref="GuardedStart"/>), so going back from the
+    /// question, or a start that failed before the simulator ran, brings the same offer at the next
+    /// start. A marker of a simulator that still runs is no failure yet.
     /// </summary>
     public SafeModeOffer? Offer()
     {
@@ -84,19 +95,57 @@ public sealed class LaunchGuard
     }
 
     /// <summary>
-    /// The player starts after the offer, in the safe mode or not: the failure is counted, once, and
-    /// the marker taken away (kept as session.json.failed). Nothing when it was counted already.
+    /// Right before the start after the offer: the marker moved to session.json.failed, so that the
+    /// marker the new run writes is never taken for the old one. False when there was none to move
+    /// (or it couldn't be moved): then nothing is to be counted or put back.
     /// </summary>
-    public void Consume(SafeModeOffer offer)
+    public bool SetAside()
     {
         if (!_files.FileExists(MarkerPath))
-            return;
+            return false;
+        try
+        {
+            // kept beside for whoever looks at the folder, the next start doesn't count it again
+            _files.CopyFile(MarkerPath, FailedPath, overwrite: true);
+            _files.DeleteFile(MarkerPath);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Log("taking away the start marker", ex);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The start did not happen (the export, the executable or the launch failed): the marker set
+    /// aside goes back, so the next start offers the safe mode again, and nothing is counted.
+    /// </summary>
+    public void PutBack()
+    {
+        try
+        {
+            if (_files.FileExists(MarkerPath) || !_files.FileExists(FailedPath))
+                return;
+            _files.CopyFile(FailedPath, MarkerPath, overwrite: false);
+            _files.DeleteFile(FailedPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Log("putting back the start marker", ex);
+        }
+    }
+
+    /// <summary>The start after the offer happened: the failure counted, once.</summary>
+    public void Count(SafeModeOffer offer)
+    {
         SaveCount(offer.Failures);
-        TakeAwayMarker();
         var failed = offer.Last;
         _log.Log($"The start before did not get to its first frame: phase {failed.Phase}, renderer {failed.Renderer}" +
                  $"{(failed.SafeMode ? ", in the safe mode" : "")}, crash {failed.ShortId}; {offer.Failures} in a row");
     }
+
+    private string FailedPath => MarkerPath + ".failed";
 
     /// <summary>The marker of a start whose process is gone, read; null without one, or while it runs.</summary>
     public FailedStart? LeftBehind()
@@ -111,13 +160,25 @@ public sealed class LaunchGuard
                 _log.Log($"{MarkerPath} is no start marker, left as it is");
                 return null;
             }
-            return marker.ProcessId > 0 && _processRuns(marker.ProcessId) ? null : marker;
+            return StillStarting(marker) ? null : marker;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             _log.Log("reading the start marker", ex);
             return null;
         }
+    }
+
+    /// <summary>
+    /// Whether the process of the marker's id is the simulator that wrote it, still starting: one
+    /// started after the marker was last written is another process that got the same id.
+    /// </summary>
+    private bool StillStarting(FailedStart marker)
+    {
+        if (marker.ProcessId <= 0 || _processStarted(marker.ProcessId) is not { } started)
+            return false;
+        return marker.WrittenUnix <= 0 ||
+               started <= DateTimeOffset.FromUnixTimeSeconds(marker.WrittenUnix) + StartLeeway;
     }
 
     /// <summary>The start marker's JSON, read; null when it isn't one.</summary>
@@ -131,7 +192,8 @@ public sealed class LaunchGuard
                 return null;
             int processId = root.TryGetProperty("pid", out var pid) && pid.TryGetInt32(out int id) ? id : 0;
             bool safeMode = root.TryGetProperty("safe_mode", out var safe) && safe.ValueKind == JsonValueKind.True;
-            return new FailedStart(Text(root, "phase"), Text(root, "renderer"), safeMode, Text(root, "short_id"), processId);
+            long written = root.TryGetProperty("written_unix", out var unix) && unix.TryGetInt64(out long seconds) ? seconds : 0;
+            return new FailedStart(Text(root, "phase"), Text(root, "renderer"), safeMode, Text(root, "short_id"), processId, written);
         }
         catch (JsonException)
         {
@@ -141,20 +203,6 @@ public sealed class LaunchGuard
 
     private static string Text(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
-
-    private void TakeAwayMarker()
-    {
-        try
-        {
-            // kept beside for whoever looks at the folder, the next start doesn't count it again
-            _files.CopyFile(MarkerPath, MarkerPath + ".failed", overwrite: true);
-            _files.DeleteFile(MarkerPath);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _log.Log("taking away the start marker", ex);
-        }
-    }
 
     private void SaveCount(int failures)
     {

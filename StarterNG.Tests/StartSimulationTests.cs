@@ -372,8 +372,10 @@ public class StartSimulationTests
             ? installation.Files.ReadAllText(installation.Paths.FromRoot("eu07.ini"))
             : "";
 
-        start.SafeModeForNextStart = new SafeModePlan(SafeMode.Vulkan, LeastSettings: false, RebuildShaderCache: false);
-        start.Execute(freeFly: true, saveSettings: false);
+        var guarded = new GuardedStart(Guard(installation), start);
+        installation.Files.WithFile(Guard(installation).MarkerPath, CrashedMarker);
+        var offer = guarded.Offer();
+        guarded.Run(offer, SafeModePlan.For(offer!), simulation => simulation.Execute(freeFly: true, saveSettings: false));
 
         int ini = launcher.Arguments!.ToList().IndexOf("-ini");
         Assert.True(ini >= 0);
@@ -386,7 +388,113 @@ public class StartSimulationTests
             : "");
 
         // the next start is the player's own again
-        start.Execute(freeFly: true, saveSettings: false);
+        guarded.Run(guarded.Offer(), null, simulation => simulation.Execute(freeFly: true, saveSettings: false));
+        Assert.DoesNotContain("-ini", launcher.Arguments!);
+        Assert.False(launcher.Environment!.ContainsKey(SafeMode.Variable));
+    }
+
+    private const string CrashedMarker =
+        "{\"schema\":\"eu07.session/1\",\"short_id\":\"MSZ-7K3FQ-9QX2M\",\"pid\":4242,\"written_unix\":1796260000," +
+        "\"phase\":\"gfx_init\",\"renderer\":\"default\",\"safe_mode\":false}";
+
+    private static LaunchGuard Guard(TestInstallation installation) =>
+        new(installation.Files, installation.Paths, installation.Log, _ => null);
+
+    [Fact]
+    public void A_start_that_happened_counts_the_failure_and_drops_the_plan()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        var guard = Guard(installation);
+        installation.Files.WithFile(guard.MarkerPath, CrashedMarker);
+        var guarded = new GuardedStart(guard, start);
+        var offer = guarded.Offer();
+
+        var result = guarded.Run(offer, SafeModePlan.For(offer!), simulation => simulation.Execute(freeFly: true, saveSettings: false));
+
+        Assert.Equal(SimulationStartOutcome.Started, result.Outcome);
+        Assert.Contains("-ini", launcher.Arguments!);
+        Assert.Equal(1, guard.ConsecutiveFailures);
+        Assert.False(installation.Files.FileExists(guard.MarkerPath));
+        Assert.True(installation.Files.FileExists(guard.MarkerPath + ".failed"));
+        Assert.Null(start.SafeModeForNextStart);
+        Assert.Null(guarded.Offer());
+    }
+
+    [Fact]
+    public void A_start_stopped_by_the_executable_keeps_the_marker_and_the_plan_and_offers_again()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithFile(Build, "\u007fELF"));
+        var guard = Guard(installation);
+        installation.Files.WithFile(guard.MarkerPath, CrashedMarker);
+        var guarded = new GuardedStart(guard, start);
+        var offer = guarded.Offer();
+        var plan = SafeModePlan.For(offer!);
+
+        var result = guarded.Run(offer, plan, simulation => simulation.Execute(freeFly: true, saveSettings: false));
+
+        Assert.Equal(SimulationStartOutcome.ExecutableProblem, result.Outcome);
+        Assert.Null(launcher.Executable);
+        Assert.Equal(CrashedMarker, installation.Files.ReadAllText(guard.MarkerPath));
+        Assert.Equal(0, guard.ConsecutiveFailures);
+        Assert.Equal(plan, start.SafeModeForNextStart);
+        // the next start is offered the safe mode again, at the same level
+        Assert.Equal(offer, guarded.Offer());
+
+        // put right, the start happens and counts the failure once
+        installation.Files.WithExecutable(Build);
+        var again = guarded.Offer();
+        Assert.Equal(SimulationStartOutcome.Started,
+                     guarded.Run(again, SafeModePlan.For(again!), simulation => simulation.Execute(freeFly: true, saveSettings: false)).Outcome);
+        Assert.Contains("-ini", launcher.Arguments!);
+        Assert.Equal(1, guard.ConsecutiveFailures);
+        Assert.Null(start.SafeModeForNextStart);
+    }
+
+    [Fact]
+    public void A_launch_that_failed_counts_nothing_and_keeps_the_marker()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        launcher.Fails = true;
+        var guard = Guard(installation);
+        installation.Files.WithFile(guard.MarkerPath, CrashedMarker);
+        var guarded = new GuardedStart(guard, start);
+        var offer = guarded.Offer();
+
+        var result = guarded.Run(offer, null, simulation => simulation.Execute(freeFly: true, saveSettings: false));
+
+        Assert.Equal(SimulationStartOutcome.LaunchFailed, result.Outcome);
+        Assert.Equal(0, guard.ConsecutiveFailures);
+        Assert.Equal(offer, guarded.Offer());
+    }
+
+    [Fact]
+    public void The_marker_the_new_run_writes_is_not_taken_for_the_old_one()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        var guard = Guard(installation);
+        installation.Files.WithFile(guard.MarkerPath, CrashedMarker);
+        string fresh = CrashedMarker.Replace("4242", "5151");
+        // the simulator writes its own marker as soon as it starts
+        launcher.OnStart = () => installation.Files.WithFile(guard.MarkerPath, fresh);
+        var guarded = new GuardedStart(guard, start);
+
+        guarded.Run(guarded.Offer(), null, simulation => simulation.Execute(freeFly: true, saveSettings: false));
+
+        Assert.Equal(fresh, installation.Files.ReadAllText(guard.MarkerPath));
+        Assert.Equal(CrashedMarker, installation.Files.ReadAllText(guard.MarkerPath + ".failed"));
+        Assert.Equal(1, guard.ConsecutiveFailures);
+    }
+
+    [Fact]
+    public void Without_an_offer_a_plan_left_by_a_start_that_did_not_happen_is_not_used()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        var guarded = new GuardedStart(Guard(installation), start);
+        start.SafeModeForNextStart = new SafeModePlan(SafeMode.Vulkan, LeastSettings: false, RebuildShaderCache: false);
+
+        // the wizard of a new scenery, with no start marker left
+        guarded.Run(guarded.Offer(), null, simulation => simulation.ExecuteNewSceneryEditor());
+
         Assert.DoesNotContain("-ini", launcher.Arguments!);
         Assert.False(launcher.Environment!.ContainsKey(SafeMode.Variable));
     }
@@ -440,6 +548,12 @@ public class StartSimulationTests
 
         public IReadOnlyDictionary<string, string>? Environment { get; private set; }
 
+        /// <summary>The process can't be started (Wine missing, blocked by an antivirus).</summary>
+        public bool Fails { get; set; }
+
+        /// <summary>What the started process does right away.</summary>
+        public Action? OnStart { get; set; }
+
         public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                      IReadOnlyDictionary<string, string> environment, bool captureErrors,
                                      out string? error)
@@ -449,7 +563,13 @@ public class StartSimulationTests
             CapturedErrors = captureErrors;
             Arguments = arguments;
             WorkingDirectory = workingDirectory;
+            if (Fails)
+            {
+                error = "not started";
+                return null;
+            }
             error = null;
+            OnStart?.Invoke();
             return new RunningProcess();
         }
 

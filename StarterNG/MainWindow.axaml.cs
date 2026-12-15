@@ -629,7 +629,7 @@ public partial class MainWindow : Window
     private void StartEditorMoreButton_OnClick(object? sender, RoutedEventArgs e)
     {
         var create = new MenuItem { Header = App.Loc["StartEditorWizard"] };
-        create.Click += async (_, _) => await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteNewSceneryEditor);
+        create.Click += async (_, _) => await StartGuardedAsync(start => start.ExecuteNewSceneryEditor());
         var menu = new ContextMenu();
         menu.Items.Add(create);
         menu.Open(startEditorMoreButton);
@@ -701,9 +701,7 @@ public partial class MainWindow : Window
 
             LoadingScreen.Prepare(trainset?.Logo, Path.GetFileNameWithoutExtension(scenery.Path));
 
-            if (!await OfferSafeModeAsync())
-                return;
-            await FollowStartAsync(() => AppServices.Current.StartSimulation.Execute(freeFly, saveSettings));
+            await StartGuardedAsync(start => start.Execute(freeFly, saveSettings));
         }
         finally
         {
@@ -715,11 +713,18 @@ public partial class MainWindow : Window
     /// The scenery editor on the selected scenery; with none selected, the
     /// simulator's wizard makes a new one.
     /// </summary>
-    private async Task LaunchEditorAsync()
+    private Task LaunchEditorAsync() => StartGuardedAsync(start => start.ExecuteEditor());
+
+    /// <summary>
+    /// Every start of the simulator: the safe mode offered after a start that crashed, then the start,
+    /// which counts the failure only once the simulator was started (<see cref="GuardedStart"/>).
+    /// </summary>
+    private async Task StartGuardedAsync(Func<StartSimulation, SimulationStartResult> start)
     {
-        if (!await OfferSafeModeAsync())
+        if (await OfferSafeModeAsync() is not { } answer)
             return;
-        await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
+        var guarded = AppServices.Current.GuardedStart;
+        await FollowStartAsync(() => guarded.Run(answer.Offer, answer.Plan, start));
     }
 
     /// <summary>Reports a start that failed, or steps aside for the simulator that started.</summary>
@@ -766,13 +771,13 @@ public partial class MainWindow : Window
     /// <summary>
     /// After a start that never got to its first frame (the simulator's start marker left behind),
     /// the safe mode for this start: the other renderer and low settings, at a second failure in a
-    /// row the least settings and the shaders made anew. False when the player goes back instead.
+    /// row the least settings and the shaders made anew. The offer and the plan chosen (null for the
+    /// player's own settings), both null without an offer; null when the player goes back instead.
     /// </summary>
-    private async Task<bool> OfferSafeModeAsync()
+    private async Task<(SafeModeOffer? Offer, SafeModePlan? Plan)?> OfferSafeModeAsync()
     {
-        var guard = AppServices.Current.LaunchGuard;
-        if (guard.Offer() is not { } offer)
-            return true;
+        if (AppServices.Current.GuardedStart.Offer() is not { } offer)
+            return (null, null);
 
         var plan = SafeModePlan.For(offer);
         var message = new StringBuilder();
@@ -792,11 +797,8 @@ public partial class MainWindow : Window
                                              App.Loc["SafeModeStart"], App.Loc["SafeModeNormal"]);
         // back: the marker and the count stay, the same offer comes at the next start
         if (choice is null)
-            return false;
-        guard.Consume(offer);
-        if (choice == true)
-            AppServices.Current.StartSimulation.SafeModeForNextStart = plan;
-        return true;
+            return null;
+        return (offer, choice == true ? plan : null);
     }
 
     /// <summary>
