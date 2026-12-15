@@ -19,17 +19,25 @@ public sealed class CrashReportArchive
     public const int MaxPackages = 20;
     public const long MaxBytes = 200L * 1024 * 1024;
 
+    /// <summary>
+    /// How long a report without log.txt is left to the simulator: it writes crash.json before it copies the log, and an
+    /// error report while it goes on running.
+    /// </summary>
+    public static readonly TimeSpan SettleTime = TimeSpan.FromSeconds(10);
+
     private readonly IFileSystem _files;
     private readonly IGamePaths _paths;
     private readonly IDiagnosticsLog _log;
+    private readonly IClock _clock;
     private readonly CrashPackageBuilder _builder;
     private readonly System.Threading.Lock _packing = new();
 
-    public CrashReportArchive(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, CrashPackageBuilder builder)
+    public CrashReportArchive(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, IClock clock, CrashPackageBuilder builder)
     {
         _files = files;
         _paths = paths;
         _log = log;
+        _clock = clock;
         _builder = builder;
     }
 
@@ -90,19 +98,47 @@ public sealed class CrashReportArchive
     public string? ArchiveOfDump(string? dump) =>
         dump is not null && ReportOf(dump) is { } folder ? Archive(folder) : null;
 
-    /// <summary>Every report not yet in the archive packed into it; the packages made now.</summary>
+    /// <summary>
+    /// Every report not yet in the archive packed into it; the packages made now. A report the simulator may still be
+    /// writing (<see cref="IsReady"/>) is left for the next pass. A report older than the oldest package kept is not
+    /// packed: the limits of the archive removed its package, or would remove it as soon as it was made.
+    /// </summary>
     public IReadOnlyList<string> ArchiveNew()
     {
         lock (_packing)
         {
             var made = new List<string>();
+            string? oldestKept = Packages().Select(Path.GetFileNameWithoutExtension).LastOrDefault();
             foreach (string folder in Reports().Where(folder => !_files.FileExists(PackageOf(folder))))
             {
+                if (oldestKept is not null && string.CompareOrdinal(Path.GetFileName(folder), oldestKept) < 0)
+                    continue;
+                if (!IsReady(folder))
+                    continue;
                 if (Pack(folder) is { } package)
                     made.Add(package);
             }
             Prune(keep: null);
             return made;
+        }
+    }
+
+    /// <summary>
+    /// Whether the simulator is done with the report: its log.txt is there, or crash.json was written at least
+    /// <see cref="SettleTime"/> ago (a report the simulator could not copy the log into).
+    /// </summary>
+    public bool IsReady(string folder)
+    {
+        try
+        {
+            if (_files.FileExists(Path.Combine(folder, "log.txt")))
+                return true;
+            return _clock.UtcNow - _files.GetLastWriteTimeUtc(Path.Combine(folder, "crash.json")) >= SettleTime;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Log($"looking at the crash report {folder}", ex);
+            return false;
         }
     }
 

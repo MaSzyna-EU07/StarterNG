@@ -16,7 +16,9 @@ public class CrashReportTests
 {
     private const string Folder = "game/crashdumps/crash_20261203_051200_MSZ-7K3FQ-9QX2M";
     private const string Package = "game/starter/crash-reports/crash_20261203_051200_MSZ-7K3FQ-9QX2M.zip";
-    private const string InstallationId = "0d9a3c6e-61a4-4b8e-9f43-5b2a7e1c0f11";
+
+    /// <summary>A while after the files of <see cref="InMemoryFileSystem"/> were written.</summary>
+    private static readonly DateTime Now = new(2026, 12, 3, 6, 0, 0, DateTimeKind.Utc);
 
     private static readonly string Report =
         "{\"schema\":\"eu07.crash/1\",\"crash_id\":\"5f0c2c7e-9a1b-4c55-8d3e-2b8f61a0c9d4\",\"short_id\":\"MSZ-7K3FQ-9QX2M\"," +
@@ -28,15 +30,17 @@ public class CrashReportTests
     private static CrashReportScrubber Scrubber() =>
         new(new[] { "Jan Kowalski", "jank", "ab" }, new[] { @"C:\Users\Jan Kowalski" }, "JANS-PC");
 
-    private static (InMemoryFileSystem Files, CrashReportArchive Archive, CrashPackageBuilder Builder) Setup()
+    private static (InMemoryFileSystem Files, CrashReportArchive Archive, CrashPackageBuilder Builder) Setup() => Setup(new FixedClock(Now));
+
+    private static (InMemoryFileSystem Files, CrashReportArchive Archive, CrashPackageBuilder Builder) Setup(FixedClock clock)
     {
         var files = new InMemoryFileSystem()
             .WithFile(Folder + "/crash.json", Report)
             .WithFile(Folder + "/crash.dmp", "MDMP the full dump, which never leaves")
             .WithFile(Folder + "/crash.upload.dmp", "MDMP the small dump")
             .WithFile(Folder + "/log.txt", "start\r\nC:\\Users\\Jan Kowalski\\Documents\\x.txt\r\nend\r\n");
-        var builder = new CrashPackageBuilder(files, Scrubber(), () => InstallationId, "starterng/1.6.0");
-        var archive = new CrashReportArchive(files, new GamePaths("game"), TestLog.Over(files), builder);
+        var builder = new CrashPackageBuilder(files, Scrubber(), "starterng/1.6.0");
+        var archive = new CrashReportArchive(files, new GamePaths("game"), TestLog.Over(files), clock, builder);
         return (files, archive, builder);
     }
 
@@ -84,7 +88,8 @@ public class CrashReportTests
         Assert.Equal(@"%HOME%\Games\MaSzyna\eu07.exe", report["build"]!["exe"]!.GetValue<string>());
         Assert.Equal("NVIDIA GeForce RTX 5080", report["gpu"]!["name"]!.GetValue<string>());
         Assert.Equal(512, report["session"]!["uptime_s"]!.GetValue<int>());
-        Assert.Equal(InstallationId, report["install_id"]!.GetValue<string>());
+        // nothing that would tie the reports of one player together
+        Assert.Null(report["install_id"]);
         Assert.Equal("starterng/1.6.0", report["packed_by"]!.GetValue<string>());
         Assert.Null(report["consent"]);
         string all = entries["report.json"] + entries["log.txt"];
@@ -220,8 +225,8 @@ public class CrashReportTests
     public void Without_reports_or_with_their_folder_shut_nothing_is_packed()
     {
         var empty = new InMemoryFileSystem();
-        var nothing = new CrashReportArchive(empty, new GamePaths("game"), TestLog.Over(empty),
-                                             new CrashPackageBuilder(empty, Scrubber(), () => InstallationId, "starterng/1.6.0"));
+        var nothing = new CrashReportArchive(empty, new GamePaths("game"), TestLog.Over(empty), new FixedClock(Now),
+                                             new CrashPackageBuilder(empty, Scrubber(), "starterng/1.6.0"));
         Assert.Empty(nothing.ArchiveNew());
 
         var (files, archive, _) = Setup();
@@ -248,15 +253,93 @@ public class CrashReportTests
     }
 
     [Fact]
-    public void The_installation_id_is_random_kept_and_given_anew_when_removed()
+    public void A_report_without_its_log_is_left_while_the_simulator_may_still_be_writing_it()
     {
-        var files = new InMemoryFileSystem();
-        var paths = new GamePaths("game");
-        var first = new InstallId(files, paths, TestLog.Over(files));
-        string id = first.Get();
-        Assert.True(Guid.TryParse(id, out _));
-        Assert.Equal(id, new InstallId(files, paths, TestLog.Over(files)).Get());
-        files.DeleteFile(first.Path);
-        Assert.NotEqual(id, new InstallId(files, paths, TestLog.Over(files)).Get());
+        var clock = new FixedClock(Now);
+        var (files, archive, _) = Setup(clock);
+        files.DeleteFile(Folder + "/log.txt");
+        // crash.json just written: the log is copied after it
+        files.WrittenAt(Folder + "/crash.json", Now.AddSeconds(-2));
+
+        Assert.Empty(archive.ArchiveNew());
+        Assert.False(files.FileExists(Package));
+
+        // the log came: packed with it
+        files.WithFile(Folder + "/log.txt", "start\r\nend\r\n");
+        Assert.Equal(new[] { Package }, archive.ArchiveNew().Select(Slashed));
+        Assert.True(Unpack(files.ReadAllBytes(Package)).ContainsKey("log.txt"));
+    }
+
+    [Fact]
+    public void A_report_whose_log_never_comes_is_packed_once_it_has_settled()
+    {
+        var clock = new FixedClock(Now);
+        var (files, archive, _) = Setup(clock);
+        files.DeleteFile(Folder + "/log.txt");
+        files.WrittenAt(Folder + "/crash.json", Now);
+
+        Assert.Empty(archive.ArchiveNew());
+        clock.Now = Now + CrashReportArchive.SettleTime;
+
+        Assert.Equal(new[] { Package }, archive.ArchiveNew().Select(Slashed));
+        Assert.False(Unpack(files.ReadAllBytes(Package)).ContainsKey("log.txt"));
+    }
+
+    [Fact]
+    public void A_report_older_than_the_oldest_package_kept_is_not_packed_again()
+    {
+        var (files, archive, _) = Setup();
+        for (int hour = 0; hour < CrashReportArchive.MaxPackages + 3; hour++)
+            files.WithFile(ReportFolder(hour) + "/crash.json", Report);
+        archive.ArchiveNew();
+        var kept = archive.Packages();
+
+        // the four oldest, whose packages the limit removed, are not packed and removed again at every start
+        Assert.Empty(archive.ArchiveNew());
+        Assert.Equal(kept, archive.Packages());
+
+        // a report newer than the oldest kept is still packed
+        files.WithFile(ReportFolder(23) + "/crash.json", Report);
+        Assert.Equal(new[] { archive.PackageOf(ReportFolder(23)) }, archive.ArchiveNew());
+    }
+
+    /// <summary>A log of <paramref name="lines"/> numbered lines, more than <see cref="CrashPackageBuilder.MaxLogBytes"/> when long.</summary>
+    private static string LongLog(int lines)
+    {
+        var text = new StringBuilder();
+        for (int line = 0; line < lines; line++)
+            text.Append("line ").Append(line.ToString("D7")).Append(' ', 120).Append("\r\n");
+        return text.ToString();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Of_a_long_log_only_its_end_is_read_and_its_last_lines_packed(bool forwardOnly)
+    {
+        var (files, _, builder) = Setup();
+        // about 1.4 MB, past the limit of reading
+        string log = LongLog(11000);
+        Assert.True(Encoding.UTF8.GetByteCount(log) > CrashPackageBuilder.MaxLogBytes);
+        files.WithFile(Folder + "/log.txt", log);
+        if (forwardOnly)
+            files.OpenedForwardOnly(Folder + "/log.txt");
+
+        var lines = Unpack(builder.Build(Folder).Zip)["log.txt"].Split('\n');
+
+        Assert.Equal(CrashPackageBuilder.LogLines, lines.Length);
+        // the log ends with its line break, so the last of the 1000 is empty
+        Assert.StartsWith("line 0010001 ", lines[0]);
+        Assert.StartsWith("line 0010999 ", lines[^2]);
+        Assert.Equal("", lines[^1]);
+    }
+
+    [Fact]
+    public void A_log_whose_end_is_one_long_line_gives_no_half_line()
+    {
+        var (files, _, builder) = Setup();
+        files.WithFile(Folder + "/log.txt", "first\n" + new string('x', CrashPackageBuilder.MaxLogBytes + 10));
+
+        Assert.Equal("", Unpack(builder.Build(Folder).Zip)["log.txt"]);
     }
 }

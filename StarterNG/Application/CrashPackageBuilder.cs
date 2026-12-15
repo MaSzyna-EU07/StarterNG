@@ -14,7 +14,7 @@ public sealed record CrashPackage(string CrashId, string? ShortId, byte[] Zip);
 
 /// <summary>
 /// Packs a report folder the simulator left (crashdumps/crash_*/) into the one file a player attaches to a bug report:
-/// report.json (crash.json scrubbed, with the installation's random id), crash.upload.dmp when the simulator wrote one
+/// report.json (crash.json scrubbed), crash.upload.dmp when the simulator wrote one
 /// and it isn't too big, and the end of the log, scrubbed. Never crash.dmp, the full dump, which holds more than a
 /// report needs.
 /// </summary>
@@ -23,16 +23,17 @@ public sealed class CrashPackageBuilder
     public const int MaxDumpBytes = 24 * 1024 * 1024;
     public const int LogLines = 1000;
 
+    /// <summary>How much of the end of log.txt is read for its last <see cref="LogLines"/> lines, whatever the size of the log.</summary>
+    public const int MaxLogBytes = 1024 * 1024;
+
     private readonly IFileSystem _files;
     private readonly CrashReportScrubber _scrubber;
-    private readonly Func<string> _installId;
     private readonly string _packer;
 
-    public CrashPackageBuilder(IFileSystem files, CrashReportScrubber scrubber, Func<string> installId, string packer)
+    public CrashPackageBuilder(IFileSystem files, CrashReportScrubber scrubber, string packer)
     {
         _files = files;
         _scrubber = scrubber;
-        _installId = installId;
         _packer = packer;
     }
 
@@ -45,7 +46,6 @@ public sealed class CrashPackageBuilder
         _scrubber.Scrub(report);
         string crashId = Text(report, "crash_id") ?? throw new InvalidDataException("crash.json has no crash_id as text");
         string? shortId = Text(report, "short_id");
-        report["install_id"] = _installId();
         report["packed_by"] = _packer;
 
         using var buffer = new MemoryStream();
@@ -68,9 +68,53 @@ public sealed class CrashPackageBuilder
 
     private string LogTail(string path)
     {
-        var lines = LegacyText.Decode(_files.ReadAllBytes(path)).Split('\n');
+        var lines = LegacyText.Decode(TailBytes(path)).Split('\n');
         var tail = lines.Skip(Math.Max(0, lines.Length - LogLines)).Select(line => _scrubber.Scrub(line.TrimEnd('\r')));
         return string.Join("\n", tail);
+    }
+
+    /// <summary>
+    /// The last <see cref="MaxLogBytes"/> of the file at most, from the start of a line: a line cut by the limit is left
+    /// out, and with it a letter cut in half.
+    /// </summary>
+    private byte[] TailBytes(string path)
+    {
+        using var stream = _files.OpenRead(path);
+        byte[] tail;
+        bool cut;
+        if (stream.CanSeek)
+        {
+            long length = stream.Length;
+            cut = length > MaxLogBytes;
+            if (cut)
+                stream.Seek(length - MaxLogBytes, SeekOrigin.Begin);
+            tail = new byte[cut ? MaxLogBytes : length];
+            stream.ReadExactly(tail);
+        }
+        else
+        {
+            // read through, keeping only the end
+            var ring = new byte[MaxLogBytes];
+            long total = 0;
+            int read;
+            var chunk = new byte[64 * 1024];
+            while ((read = stream.Read(chunk, 0, chunk.Length)) > 0)
+            {
+                for (int i = 0; i < read; i++)
+                    ring[(total + i) % MaxLogBytes] = chunk[i];
+                total += read;
+            }
+            cut = total > MaxLogBytes;
+            int kept = (int)Math.Min(total, MaxLogBytes);
+            tail = new byte[kept];
+            long start = total - kept;
+            for (int i = 0; i < kept; i++)
+                tail[i] = ring[(start + i) % MaxLogBytes];
+        }
+        if (!cut)
+            return tail;
+        int newline = Array.IndexOf(tail, (byte)'\n');
+        return newline < 0 ? Array.Empty<byte>() : tail[(newline + 1)..];
     }
 
     private static void Add(ZipArchive archive, string name, byte[] bytes)

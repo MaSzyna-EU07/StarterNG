@@ -80,10 +80,9 @@ public sealed class AppServices
         Aftermath = new SimulatorAftermath(files, paths, log);
         LaunchGuard = new LaunchGuard(files, paths, log, ProcessStarted);
         GuardedStart = new GuardedStart(LaunchGuard, StartSimulation);
-        InstallId = new InstallId(files, paths, log);
         GpuPolicy = new GpuPolicyStore(files, paths, clock, log, GpuPolicyStore.BuiltInKeys);
-        CrashReports = new CrashReportArchive(files, paths, log,
-                                              new CrashPackageBuilder(files, CrashReportScrubber.ForThisComputer(), InstallId.Get,
+        CrashReports = new CrashReportArchive(files, paths, log, clock,
+                                              new CrashPackageBuilder(files, CrashReportScrubber.ForThisComputer(),
                                                                       StartSimulation.LauncherName()));
         SaveTrainset = new SaveSceneryTrainset(files, log);
     }
@@ -166,8 +165,6 @@ public sealed class AppServices
 
     /// <summary>The starts that never got to their first frame, and the safe mode offered after them.</summary>
     public LaunchGuard LaunchGuard { get; }
-
-    public InstallId InstallId { get; }
 
     /// <summary>The GPU policy the starter keeps for the simulator (starter/gpupolicy.json).</summary>
     public GpuPolicyStore GpuPolicy { get; }
