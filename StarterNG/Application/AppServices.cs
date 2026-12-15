@@ -80,6 +80,10 @@ public sealed class AppServices
         Aftermath = new SimulatorAftermath(files, paths, log);
         LaunchGuard = new LaunchGuard(files, paths, log, ProcessStarted);
         GuardedStart = new GuardedStart(LaunchGuard, StartSimulation);
+        GpuPolicy = new GpuPolicyStore(files, paths, clock, log, GpuPolicyStore.BuiltInKeys);
+        CrashReports = new CrashReportArchive(files, paths, log, clock,
+                                              new CrashPackageBuilder(files, CrashReportScrubber.ForThisComputer(),
+                                                                      StartSimulation.LauncherName()));
         SaveTrainset = new SaveSceneryTrainset(files, log);
     }
 
@@ -161,6 +165,23 @@ public sealed class AppServices
 
     /// <summary>The starts that never got to their first frame, and the safe mode offered after them.</summary>
     public LaunchGuard LaunchGuard { get; }
+
+    /// <summary>The GPU policy the starter keeps for the simulator (starter/gpupolicy.json).</summary>
+    public GpuPolicyStore GpuPolicy { get; }
+
+    /// <summary>The published GPU policy fetched, once a day at most, when an address is set and a key is trusted.</summary>
+    public void FetchGpuPolicyInBackground()
+    {
+        string? address = Environment.GetVariable("EU07_GPU_POLICY_URL") ?? Settings.GpuPolicyUrl;
+        if (!GpuPolicy.HasKeys || !Uri.TryCreate(address?.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            return;
+        _ = System.Threading.Tasks.Task.Run(() => GpuPolicyFetch.RunAsync(GpuPolicy, Http.Value, uri, Log, System.Threading.CancellationToken.None));
+    }
+
+    /// <summary>The crash reports packed into starter/crash-reports/, to attach to a bug report; nothing is sent.</summary>
+    public CrashReportArchive CrashReports { get; }
+
+    private static readonly Lazy<System.Net.Http.HttpClient> Http = new(() => new System.Net.Http.HttpClient());
 
     /// <summary>A start after the question of the safe mode, counted only once the simulator was started.</summary>
     public GuardedStart GuardedStart { get; }

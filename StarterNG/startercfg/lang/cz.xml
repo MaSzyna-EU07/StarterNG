@@ -314,8 +314,11 @@
     <String key="SimExitSeeLog">Celý průběh je v souboru log.txt ve složce simulátoru.</String>
     <String key="SimExitDump">Simulátor uložil výpis paměti: {0}</String>
     <String key="SimExitOpenDump">Otevřít složku s výpisem? Přiložte jej k hlášení chyby.</String>
+    <String key="SimExitReport">Hlášení o pádu je uloženo: {0}</String>
+    <String key="SimExitOpenReport">Otevřít jeho složku? Přiložte soubor k hlášení chyby.</String>
     <String key="SimExitCrashId">ID pádu: {0} - uveďte ho při hlášení chyby (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">Simulátor se nedostal k prvnímu snímku. Při příštím spuštění starter nabídne nouzový režim.</String>
+    <String key="SimExitGpuUnsupported">Vaše grafická karta nebo její ovladač jsou známé tím, že shazují simulátor: {0}</String>
     <String key="SafeModeTitle">Nouzový režim</String>
     <String key="SafeModeFailed">Předchozí spuštění se nedostalo k prvnímu snímku (neúspěšných za sebou: {0}, fáze: {1}).</String>
     <String key="SafeModeLow">Nouzový režim spustí simulátor s rendererem {0} a nízkým nastavením grafiky.</String>

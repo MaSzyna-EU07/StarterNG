@@ -314,8 +314,11 @@
     <String key="SimExitSeeLog">Полный журнал находится в файле log.txt в папке симулятора.</String>
     <String key="SimExitDump">Симулятор сохранил дамп памяти: {0}</String>
     <String key="SimExitOpenDump">Открыть папку с дампом? Приложите его к сообщению об ошибке.</String>
+    <String key="SimExitReport">Отчёт о сбое сохранён: {0}</String>
+    <String key="SimExitOpenReport">Открыть его папку? Приложите файл к сообщению об ошибке.</String>
     <String key="SimExitCrashId">ID сбоя: {0} - укажите его при сообщении об ошибке (Discord, GitHub).</String>
     <String key="SimExitSafeModeNext">Симулятор не дошёл до первого кадра. При следующем запуске стартер предложит безопасный режим.</String>
+    <String key="SimExitGpuUnsupported">Ваша видеокарта или её драйвер известны тем, что вызывают сбои симулятора: {0}</String>
     <String key="SafeModeTitle">Безопасный режим</String>
     <String key="SafeModeFailed">Предыдущий запуск не дошёл до первого кадра (неудачных подряд: {0}, этап: {1}).</String>
     <String key="SafeModeLow">Безопасный режим запустит симулятор с рендерером {0} и низкими настройками графики.</String>
