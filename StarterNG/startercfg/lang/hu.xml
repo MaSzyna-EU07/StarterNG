@@ -837,6 +837,7 @@
     <String key="Ini.gfx.postfx.motionblur.shutter">Mozgási elmosódás záridő</String>
     <String key="Ini.python.vsync">Kijelzőablakok függőleges szinkronizálása</String>
     <String key="Ini.python.displaywindows">Vezetőfülke-kijelzők külön ablakokban</String>
+    <String key="Ini.treegenx.wind">A fák ringanak a szélben</String>
     <String key="Ini.newaircouplers">Légvezetékek megjelenítése a kapcsolás szerint</String>
     <String key="Ini.sound.maxsources">Hangforrások maximális száma</String>
     <String key="Ini.sound.asyncload">Hangok dekódolása a háttérben</String>

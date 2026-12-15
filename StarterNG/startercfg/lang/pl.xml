@@ -1026,6 +1026,8 @@
     <String key="Ini.gfx.shaders.binaries.Desc">Szybszy start.</String>
     <String key="Ini.gfx.lights.shadows">Cienie lamp</String>
     <String key="Ini.gfx.contactshadows">Cienie kontaktowe</String>
+    <String key="Ini.treegenx.wind">Drzewa kołyszą się na wietrze</String>
+    <String key="Ini.treegenx.wind.Desc">Drzewa 3D (TreeGenX) kołyszą się z wiatrem pogody.</String>
     <String key="Ini.gfx.shadow.sdsm">Kaskady dopasowane do widoku (SDSM)</String>
     <String key="Ini.gfx.ssr">Odbicia w przestrzeni ekranu</String>
     <String key="Ini.gfx.raytracing">Odbicia ray tracing</String>

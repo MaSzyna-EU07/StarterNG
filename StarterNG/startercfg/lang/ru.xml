@@ -837,6 +837,7 @@
     <String key="Ini.gfx.postfx.motionblur.shutter">Выдержка размытия движения</String>
     <String key="Ini.python.vsync">Вертикальная синхронизация окон экранов</String>
     <String key="Ini.python.displaywindows">Экраны кабины в отдельных окнах</String>
+    <String key="Ini.treegenx.wind">Деревья качаются на ветру</String>
     <String key="Ini.newaircouplers">Отображать воздушные рукава по сцепке</String>
     <String key="Ini.sound.maxsources">Максимум источников звука</String>
     <String key="Ini.sound.asyncload">Декодировать звуки в фоне</String>

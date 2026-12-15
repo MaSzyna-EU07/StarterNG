@@ -858,6 +858,7 @@
     <String key="Ini.gfx.postfx.motionblur.shutter">动态模糊快门时间</String>
     <String key="Ini.python.vsync">屏幕窗口的垂直同步</String>
     <String key="Ini.python.displaywindows">驾驶室屏幕放在独立窗口</String>
+    <String key="Ini.treegenx.wind">树木随风摇摆</String>
     <String key="Ini.newaircouplers">按车辆连挂方式绘制风管</String>
     <String key="Ini.sound.maxsources">最大声源数</String>
     <String key="Ini.sound.asyncload">在后台解码声音</String>

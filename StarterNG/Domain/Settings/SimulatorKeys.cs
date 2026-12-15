@@ -109,6 +109,7 @@ public static class SimulatorKeys
     public static readonly IReadOnlySet<string> Standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "ui.scale",
+        "treegenx.wind",
         "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
     };
 
@@ -169,6 +170,7 @@ public static class SimulatorKeys
         // The parts of the picture of the OpenGL 4.6 and Vulkan renderers the levels set, one by one.
         Choice("gfx.lights.shadows", "medium", QualitySection),
         Choice("gfx.contactshadows", "no", QualitySection),
+        Toggle("treegenx.wind", true, Graphics, QualitySection),
         Toggle("gfx.shadow.sdsm", false, Advanced, QualitySection),
         Choice("gfx.ssr", "medium", QualitySection),
         Toggle("gfx.raytracing", false, Advanced, QualitySection),

@@ -837,6 +837,7 @@
     <String key="Ini.gfx.postfx.motionblur.shutter">Doba závěrky rozmazání pohybu</String>
     <String key="Ini.python.vsync">Vertikální synchronizace oken obrazovek</String>
     <String key="Ini.python.displaywindows">Obrazovky z kabiny v samostatných oknech</String>
+    <String key="Ini.treegenx.wind">Stromy se kývají ve větru</String>
     <String key="Ini.newaircouplers">Vzduchové hadice podle spojení vozidel</String>
     <String key="Ini.sound.maxsources">Maximální počet zdrojů zvuku</String>
     <String key="Ini.sound.asyncload">Dekódovat zvuky na pozadí</String>
