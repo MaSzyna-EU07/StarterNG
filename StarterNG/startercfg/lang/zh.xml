@@ -848,6 +848,7 @@
     <String key="Ini.mousecontrol">用鼠标点击驾驶室控件</String>
     <String key="Ini.screenshotsdir">截图文件夹</String>
     <String key="Ini.basedrawrange">基础绘制距离</String>
+    <String key="Ini.gfx.grass.classic">经典场景中的草叶</String>
     <String key="Ini.targetfps">目标帧率</String>
     <String key="Ini.sleeperdistance">轨枕绘制距离</String>
     <String key="Ini.gfx.reflections.range_instances">物体反射范围</String>

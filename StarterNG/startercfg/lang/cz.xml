@@ -827,6 +827,7 @@
     <String key="Ini.mousecontrol">Ovládání prvků v kabině myší</String>
     <String key="Ini.screenshotsdir">Složka snímků obrazovky</String>
     <String key="Ini.basedrawrange">Základní dohled vykreslování</String>
+    <String key="Ini.gfx.grass.classic">Tráva ze stébel v klasických sceneriích</String>
     <String key="Ini.targetfps">Cílová snímková frekvence</String>
     <String key="Ini.sleeperdistance">Dohled vykreslování pražců</String>
     <String key="Ini.gfx.reflections.range_instances">Dosah odrazů objektů</String>

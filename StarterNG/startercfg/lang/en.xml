@@ -1218,6 +1218,8 @@
     <String key="Ini.gfx.grass.distance">Grass range</String>
     <String key="Ini.gfx.grass.fadedistance">Grass fades out by</String>
     <String key="Ini.gfx.grass.density">Grass density</String>
+    <String key="Ini.gfx.grass.classic">Grass of blades in the classic sceneries</String>
+    <String key="Ini.gfx.grass.classic.Desc">Near the camera the flat grass clumps of the sceneries are drawn as blades of grass.</String>
     <String key="Ini.gfx.precipitation.particles">Rain and snow particles</String>
     <String key="Ini.gfx.dlss.preset">DLSS preset</String>
     <String key="Ini.gfx.framegeneration">Frame generation (DLSS)</String>
