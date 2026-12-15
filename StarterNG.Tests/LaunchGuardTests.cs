@@ -268,4 +268,56 @@ public class LaunchGuardTests
         Assert.False(cacheFiles.FileExists(Path.Combine(cache, "pipelines.bin")));
         Assert.True(cacheFiles.FileExists(Path.Combine(cache, "driver_crashes.txt")));
     }
+
+    private const string Home = "/home/kolejarz";
+
+    private static string LinuxFolder(params string[] parts) => Path.Combine(new[] { Home }.Concat(parts).ToArray());
+
+    [Fact]
+    public void On_linux_the_simulators_folder_is_under_an_absolute_xdg_config_home()
+    {
+        var files = new InMemoryFileSystem();
+        var environment = new FakeEnvironment().With("HOME", Home).With("XDG_CONFIG_HOME", "/srv/cfg");
+
+        Assert.Equal(Path.Combine("/srv/cfg", "MaSzyna"), SafeMode.SimulatorFolder(files, environment));
+        // without the variable, ~/.config
+        Assert.Equal(LinuxFolder(".config", "MaSzyna"),
+                     SafeMode.SimulatorFolder(files, new FakeEnvironment().With("HOME", Home)));
+    }
+
+    [Theory]
+    [InlineData("~/cfg")]
+    [InlineData("cfg")]
+    [InlineData("")]
+    public void On_linux_an_xdg_config_home_that_is_not_absolute_counts_as_not_set(string xdg)
+    {
+        var files = new InMemoryFileSystem();
+        var environment = new FakeEnvironment().With("HOME", Home).With("XDG_CONFIG_HOME", xdg);
+
+        Assert.Equal(LinuxFolder(".config", "MaSzyna"), SafeMode.SimulatorFolder(files, environment));
+    }
+
+    [Fact]
+    public void On_linux_the_folder_of_the_earlier_releases_is_kept_while_the_new_one_does_not_exist()
+    {
+        var files = new InMemoryFileSystem();
+        string legacy = LinuxFolder(".config", "MaSzyna");
+        files.WithFile(Path.Combine(legacy, "cache", "vulkan14", "pipelines.bin"), "cache");
+        var environment = new FakeEnvironment().With("HOME", Home).With("XDG_CONFIG_HOME", "/srv/cfg");
+
+        Assert.Equal(legacy, SafeMode.SimulatorFolder(files, environment));
+        // the shader cache there is the one the safe mode removes
+        Assert.Equal(new[] { Path.Combine(legacy, "cache", "vulkan14", "pipelines.bin") },
+                     SafeMode.ShaderCacheFiles(files, environment));
+
+        // once the new folder is there, it is the one
+        files.WithDirectory(Path.Combine("/srv/cfg", "MaSzyna"));
+        Assert.Equal(Path.Combine("/srv/cfg", "MaSzyna"), SafeMode.SimulatorFolder(files, environment));
+    }
+
+    [Fact]
+    public void On_linux_without_a_home_or_an_absolute_xdg_config_home_there_is_no_folder()
+    {
+        Assert.Null(SafeMode.SimulatorFolder(new InMemoryFileSystem(), new FakeEnvironment().With("XDG_CONFIG_HOME", "cfg")));
+    }
 }

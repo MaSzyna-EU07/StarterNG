@@ -79,9 +79,9 @@ public static class SafeMode
     public static IReadOnlyList<string> ShaderCacheFiles(IFileSystem files, IEnvironment environment)
     {
         var found = new List<string>();
-        if (ConfigFolder(environment) is not { } config)
+        if (SimulatorFolder(files, environment) is not { } folder)
             return found;
-        string cache = Path.Combine(config, "MaSzyna", "cache", "vulkan14");
+        string cache = Path.Combine(folder, "cache", "vulkan14");
         string shaders = Path.Combine(cache, "shaders");
         if (files.DirectoryExists(shaders))
             found.AddRange(files.GetFiles(shaders, "*.spv"));
@@ -111,16 +111,35 @@ public static class SafeMode
         return removed;
     }
 
-    /// <summary>Where the simulator keeps its settings and caches (utilities.cpp, user_config_path).</summary>
-    private static string? ConfigFolder(IEnvironment environment)
+    /// <summary>
+    /// The simulator's own folder of settings and caches, the MaSzyna folder itself, found the way
+    /// the simulator finds it (utilities.cpp, user_config_path and xdg_config_folder). On Linux an
+    /// XDG_CONFIG_HOME that isn't an absolute path counts as not set, and ~/.config/MaSzyna, the folder
+    /// of the earlier releases, is kept while the folder under XDG_CONFIG_HOME doesn't exist.
+    /// </summary>
+    public static string? SimulatorFolder(IFileSystem files, IEnvironment environment)
     {
         if (environment.IsWindows)
-            return environment.GetVariable("APPDATA");
+            return environment.GetVariable("APPDATA") is { Length: > 0 } appData ? Path.Combine(appData, "MaSzyna") : null;
+        string? home = environment.GetVariable("HOME");
+        bool hasHome = !string.IsNullOrEmpty(home);
         if (environment.IsMacOS)
-            return environment.GetVariable("HOME") is { } home ? Path.Combine(home, "Library", "Application Support") : null;
+            return hasHome ? Path.Combine(home!, "Library", "Application Support", "MaSzyna") : null;
+
+        // absolute the way a posix system says it, as the simulator checks it
         string? xdg = environment.GetVariable("XDG_CONFIG_HOME");
-        if (!string.IsNullOrEmpty(xdg))
-            return xdg;
-        return environment.GetVariable("HOME") is { } user ? Path.Combine(user, ".config") : null;
+        string? configBase = xdg is { Length: > 0 } && xdg[0] == '/' ? xdg
+            : hasHome ? Path.Combine(home!, ".config")
+            : null;
+        if (configBase is null)
+            return null;
+        string folder = Path.Combine(configBase, "MaSzyna");
+        if (hasHome)
+        {
+            string legacy = Path.Combine(home!, ".config", "MaSzyna");
+            if (legacy != folder && !files.DirectoryExists(folder) && !files.FileExists(folder) && files.DirectoryExists(legacy))
+                return legacy;
+        }
+        return folder;
     }
 }
