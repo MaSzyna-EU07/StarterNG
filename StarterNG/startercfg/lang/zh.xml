@@ -855,6 +855,7 @@
     <String key="Ini.sleeperdistance">轨枕绘制距离</String>
     <String key="Ini.gfx.reflections.range_instances">物体反射范围</String>
     <String key="Ini.gfx.reflections.range_vehicles">车辆反射范围</String>
+    <String key="Ini.gfx.retina">Retina 分辨率</String>
     <String key="Ini.treegenx.classic">经典场景中的三维树木</String>
     <String key="Ini.gfx.textures.streaming">在后台流式加载纹理</String>
     <String key="Ini.gfx.textures.releasedistance">释放远处车辆的纹理</String>

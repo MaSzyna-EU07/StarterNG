@@ -1213,6 +1213,8 @@
     <String key="Ini.gfx.raytracing.Desc">Vulkan, on a card with ray queries.</String>
     <String key="Ini.gfx.cabprobe">Cab light probe</String>
     <String key="Ini.gfx.water.realistic">Realistic water</String>
+    <String key="Ini.gfx.retina">Retina resolution</String>
+    <String key="Ini.gfx.retina.Desc">The game is drawn at every pixel of a Retina screen. Turned off, it is drawn at the size of the screen in points, a quarter of the pixels, which macOS scales up to the screen: much faster, a little less sharp.</String>
     <String key="Ini.treegenx.classic">3D trees in the classic sceneries</String>
     <String key="Ini.treegenx.classic.Desc">The flat trees and bushes of the sceneries drawn as 3D trees (TreeGenX). The first load of a scenery takes longer.</String>
     <String key="Ini.gfx.postfx.ao">Ambient occlusion</String>
