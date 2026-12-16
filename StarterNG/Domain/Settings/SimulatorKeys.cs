@@ -111,6 +111,7 @@ public static class SimulatorKeys
         "treegenx.classic",
         "ui.scale",
         "gfx.grass.classic",
+        "gfx.grass.far",
         "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
     };
 
@@ -187,6 +188,7 @@ public static class SimulatorKeys
         Number("gfx.grass.fadedistance", 70, Advanced, QualitySection, 5, 600, 5, " m"),
         Number("gfx.grass.density", 1, Advanced, QualitySection, 0, 4, 0.25, "×"),
         Toggle("gfx.grass.classic", false, Graphics, QualitySection),
+        Toggle("gfx.grass.far", false, Graphics, QualitySection),
         Number("gfx.precipitation.particles", 65536, Advanced, QualitySection, 0, 262144, 4096),
         Choice("gfx.dlss.preset", "default", QualitySection, new[] { "default", "j", "k", "l", "m" }),
         Choice("gfx.framegeneration", "off", QualitySection, new[] { "off", "x2", "x3", "x4" }),
