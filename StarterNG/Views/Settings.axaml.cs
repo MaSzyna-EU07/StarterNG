@@ -101,6 +101,14 @@ public partial class Settings : UserControl, ISettingsCapture
         _keyRows.Changed += QueuePresetMarks;
         BuildPresetButtons();
         BuildRayTracing();
+        // macOS has no OpenGL 4.6: the simulator draws only with Vulkan there, through MoltenVK.
+        if (AppServices.Current.Environment.IsMacOS)
+            RenderEngineCb.Items.RemoveAt(IndexOfTag(RenderEngineCb, SimulatorSettings.WordOf(GraphicsBackend.OpenGL)));
+        // DLSS and DLAA need an NVIDIA card, which no Mac has; MetalFX is Apple's and works only on macOS.
+        foreach (var mode in AppServices.Current.Environment.IsMacOS
+                     ? new[] { AntiAliasingMode.Dlss, AntiAliasingMode.Dlaa }
+                     : new[] { AntiAliasingMode.MetalFx })
+            AntiAliasingCb.Items.RemoveAt(IndexOfTag(AntiAliasingCb, AntiAliasingTag(mode)));
         BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
@@ -1007,7 +1015,14 @@ public partial class Settings : UserControl, ISettingsCapture
         foreach (string key in VulkanOnlyKeys)
             if (_keyRows.RowOf(key) is { } row)
                 row.IsEnabled = vulkan;
+        if (AppServices.Current.Environment.IsMacOS)
+            foreach (string key in NvidiaOnlyKeys)
+                if (_keyRows.RowOf(key) is { } row)
+                    row.IsEnabled = false;
     }
+
+    /// <summary>What only an NVIDIA card does (DLSS, its frame generation, Reflex), which no Mac has.</summary>
+    private static readonly string[] NvidiaOnlyKeys = { "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex" };
 
     /// <summary>The keys only the Vulkan renderer reads (utilities/Globals.cpp).</summary>
     private static readonly string[] VulkanOnlyKeys =

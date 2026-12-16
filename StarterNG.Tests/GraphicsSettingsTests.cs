@@ -139,6 +139,7 @@ public class GraphicsSettingsTests
     [InlineData("gfx.antialiasing taa\nmultisampling 3\n", AntiAliasingMode.Msaa8)]
     [InlineData("multisampling 2\ngfx.antialiasing dlaa\n", AntiAliasingMode.Dlaa)]
     [InlineData("multisampling 1\ngfx.antialiasing off\n", AntiAliasingMode.Off)]
+    [InlineData("multisampling 2\ngfx.antialiasing metalfx\n", AntiAliasingMode.MetalFx)]
     public void The_anti_aliasing_is_read_from_the_key_further_down(string text, AntiAliasingMode expected)
     {
         Assert.Equal(expected, Read(text).AntiAliasing);
@@ -148,6 +149,7 @@ public class GraphicsSettingsTests
     [InlineData(AntiAliasingMode.Msaa2, "1", "msaax2")]
     [InlineData(AntiAliasingMode.Taa, "0", "taa")]
     [InlineData(AntiAliasingMode.Dlss, "0", "dlss")]
+    [InlineData(AntiAliasingMode.MetalFx, "0", "metalfx")]
     [InlineData(AntiAliasingMode.Off, "0", "off")]
     public void The_anti_aliasing_is_written_to_both_keys(AntiAliasingMode mode, string multisampling, string word)
     {

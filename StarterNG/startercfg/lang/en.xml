@@ -588,6 +588,8 @@
     <String key="Controls">Controls</String>
     <String key="BindingsHint">Click a binding, then press the key (hold Shift / Ctrl for a combination):</String>
     <String key="RestoreDefaults">Restore defaults</String>
+    <String key="BindingsMacBook">MacBook layout</String>
+    <String key="BindingsMacKeys">On a Mac, F1–F12 reach the game with Fn, or always after "Use F1, F2, etc. keys as standard function keys" in System Settings → Keyboard. Ctrl+←/→, Ctrl+↑/↓ and Ctrl+F1–F8 belong to macOS until they are turned off in System Settings → Keyboard → Keyboard Shortcuts (Mission Control, Keyboard).</String>
     <String key="PressKey">Press a key…</String>
     <String key="ClearBinding">Clear binding</String>
     <String key="ConflictTooltip">Conflict: this shortcut is used by more than one command</String>
@@ -1151,7 +1153,7 @@
     <String key="GfxColPostFx">Post-processing</String>
     <String key="GfxColNature">Smoke and weather</String>
     <String key="AntiAliasing">Anti-aliasing</String>
-    <String key="AntiAliasingDesc">Smooths jagged edges. TAA costs least; MSAA is sharper and costs more with every step; DLSS and DLAA need an NVIDIA RTX card, Vulkan and a simulator built with DLSS, else TAA is used.</String>
+    <String key="AntiAliasingDesc">Smooths jagged edges. TAA costs least; MSAA is sharper and costs more with every step; DLSS and DLAA need an NVIDIA RTX card, Vulkan and a simulator built with DLSS, else TAA is used. MetalFX, on a Mac only, draws the picture at the render scale and has Apple's scaler smooth it and bring it up to the window: at a render scale of 50% it draws a quarter of the pixels.</String>
     <String key="SettingsFile">eu07.ini file</String>
     <String key="ImportIni">Import…</String>
     <String key="ImportIniTitle">Import settings from eu07.ini</String>
@@ -1179,6 +1181,7 @@
     <String key="GroupParticles">Smoke, rain and snow</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="REVulkan">Vulkan (recommended)</String>
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
@@ -1212,6 +1215,8 @@
     <String key="Ini.gfx.raytracing.Desc">Vulkan, on a card with ray queries.</String>
     <String key="Ini.gfx.cabprobe">Cab light probe</String>
     <String key="Ini.gfx.water.realistic">Realistic water</String>
+    <String key="Ini.treegenx.classic">3D trees in the classic sceneries</String>
+    <String key="Ini.treegenx.classic.Desc">The flat trees and bushes of the sceneries drawn as 3D trees (TreeGenX). The first load of a scenery takes longer.</String>
     <String key="Ini.gfx.postfx.ao">Ambient occlusion</String>
     <String key="Ini.gfx.fog.quality">Fog quality</String>
     <String key="Ini.gfx.clouds">Clouds</String>
@@ -1220,6 +1225,8 @@
     <String key="Ini.gfx.grass.distance">Grass range</String>
     <String key="Ini.gfx.grass.fadedistance">Grass fades out by</String>
     <String key="Ini.gfx.grass.density">Grass density</String>
+    <String key="Ini.gfx.grass.classic">Grass of blades in the classic sceneries</String>
+    <String key="Ini.gfx.grass.classic.Desc">Near the camera the flat grass clumps of the sceneries are drawn as blades of grass.</String>
     <String key="Ini.gfx.precipitation.particles">Rain and snow particles</String>
     <String key="Ini.gfx.dlss.preset">DLSS preset</String>
     <String key="Ini.gfx.framegeneration">Frame generation (DLSS)</String>
