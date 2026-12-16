@@ -220,6 +220,8 @@
                                         <ctl:ReadableSlider Name="bufferScale" Minimum="50" Maximum="100" TickFrequency="5"
                                                 IsSnapToTickEnabled="True" Value="100" />
                                     </ctl:SettingRow>
+                                    <!-- macOS only: the simulator reads it there (Retina screens); hidden elsewhere, see the constructor. -->
+                                    <ctl:KeySlot x:Name="RetinaSlot" Key="gfx.retina" />
                                     <ctl:SettingRow ConfigKey="vsync" Description="{Binding [VSyncDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="VSyncCb" Content="{Binding [VSync], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>

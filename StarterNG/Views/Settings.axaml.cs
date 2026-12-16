@@ -109,6 +109,8 @@ public partial class Settings : UserControl, ISettingsCapture
                      ? new[] { AntiAliasingMode.Dlss, AntiAliasingMode.Dlaa }
                      : new[] { AntiAliasingMode.MetalFx })
             AntiAliasingCb.Items.RemoveAt(IndexOfTag(AntiAliasingCb, AntiAliasingTag(mode)));
+        // Retina screens are the Mac's: only the simulator on macOS reads gfx.retina.
+        RetinaSlot.IsVisible = AppServices.Current.Environment.IsMacOS;
         BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
