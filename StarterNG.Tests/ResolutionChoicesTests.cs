@@ -100,4 +100,26 @@ public class ResolutionChoicesTests
         Assert.DoesNotContain("0x0", listed);
         Assert.NotEmpty(listed);
     }
+
+    [Fact]
+    public void An_ultrawide_monitor_gets_sizes_of_its_own_shape()
+    {
+        // A 21:9 monitor as macOS gives it in points.
+        var listed = Listed(new[] { new ScreenSize(3008, 1269) }, new ScreenSize(3008, 1269));
+
+        Assert.Contains("2560x1080", listed);
+        Assert.Contains("2304x972", listed);
+        Assert.Contains("2048x864", listed);
+        Assert.Contains("1920x810", listed);
+        Assert.DoesNotContain("3416x1440", listed);
+    }
+
+    [Fact]
+    public void A_monitor_of_a_usual_shape_gets_no_sizes_of_its_own()
+    {
+        var listed = Listed(new[] { new ScreenSize(1920, 1080) }, new ScreenSize(1920, 1080));
+
+        Assert.DoesNotContain("1440x810", listed);
+        Assert.DoesNotContain("1728x972", listed);
+    }
 }
