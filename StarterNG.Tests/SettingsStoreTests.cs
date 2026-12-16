@@ -866,6 +866,25 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void On_macos_the_ini_is_saved_where_the_simulator_reads_it_first()
+    {
+        // utilities.cpp of the simulator: ~/Library/Application Support/MaSzyna, the game folder's only without it.
+        string home = Path.Combine("Users", "kolejarz");
+        string own = Path.Combine(home, "Library", "Application Support", "MaSzyna", "eu07.ini");
+        var installation = new TestInstallation(new InMemoryFileSystem().WithFile(TestInstallation.At("eu07.ini"), "fullscreen yes\n"));
+        installation.Environment.IsLinux = false;
+        installation.Environment.IsMacOS = true;
+        installation.Environment.With("HOME", home);
+
+        installation.SettingsStore.Load();
+        installation.SettingsStore.Save();
+
+        Assert.Equal(TestInstallation.At("eu07.ini"), installation.SettingsStore.LoadedFrom);
+        Assert.True(installation.Files.FileExists(own));
+        Assert.Contains("fullscreen yes", installation.Files.ReadAllText(own));
+    }
+
+    [Fact]
     public void On_windows_the_ini_lives_under_appdata()
     {
         var installation = new TestInstallation();

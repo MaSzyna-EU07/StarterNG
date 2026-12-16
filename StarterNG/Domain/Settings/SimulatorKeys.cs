@@ -109,7 +109,9 @@ public static class SimulatorKeys
     public static readonly IReadOnlySet<string> Standard = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "treegenx.translucency",
+        "treegenx.classic",
         "ui.scale",
+        "gfx.grass.classic",
         "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
     };
 
@@ -176,6 +178,7 @@ public static class SimulatorKeys
         Number("gfx.raytracing.range", 500, Advanced, QualitySection, 10, 5000, 10, " m"),
         Choice("gfx.cabprobe", "medium", QualitySection),
         Toggle("gfx.water.realistic", false, Advanced, QualitySection),
+        Toggle("treegenx.classic", false, Graphics, QualitySection),
         Choice("gfx.postfx.ao", "gtao", QualitySection, new[] { "no", "ssao", "gtao" }),
         Choice("gfx.fog.quality", "medium", QualitySection, new[] { "low", "medium", "high", "ultra" }),
         Choice("gfx.clouds", "medium", QualitySection, new[] { "no", "low", "medium", "high", "ultra" }),
@@ -185,6 +188,7 @@ public static class SimulatorKeys
         Number("gfx.grass.distance", 60, Advanced, QualitySection, 5, 500, 5, " m"),
         Number("gfx.grass.fadedistance", 70, Advanced, QualitySection, 5, 600, 5, " m"),
         Number("gfx.grass.density", 1, Advanced, QualitySection, 0, 4, 0.25, "×"),
+        Toggle("gfx.grass.classic", false, Graphics, QualitySection),
         Number("gfx.precipitation.particles", 65536, Advanced, QualitySection, 0, 262144, 4096),
         Choice("gfx.dlss.preset", "default", QualitySection, new[] { "default", "j", "k", "l", "m" }),
         Choice("gfx.framegeneration", "off", QualitySection, new[] { "off", "x2", "x3", "x4" }),

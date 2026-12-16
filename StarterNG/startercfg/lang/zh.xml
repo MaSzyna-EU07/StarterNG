@@ -582,6 +582,8 @@
     <String key="Controls">控制</String>
     <String key="BindingsHint">点击一个绑定，然后按下按键（按住 Shift / Ctrl 组合）：</String>
     <String key="RestoreDefaults">恢复默认</String>
+    <String key="BindingsMacBook">MacBook 键位</String>
+    <String key="BindingsMacKeys">在 Mac 上，F1–F12 需配合 Fn 才能传给游戏；在“系统设置 → 键盘”中打开“将 F1、F2 等键用作标准功能键”后则总能传给游戏。Ctrl+←/→、Ctrl+↑/↓ 和 Ctrl+F1–F8 由 macOS 占用，需在“系统设置 → 键盘 → 键盘快捷键”（调度中心、键盘）中关闭。</String>
     <String key="PressKey">请按键…</String>
     <String key="ClearBinding">清除绑定</String>
     <String key="ConflictTooltip">冲突：此快捷键被多个命令使用</String>
@@ -848,10 +850,12 @@
     <String key="Ini.mousecontrol">用鼠标点击驾驶室控件</String>
     <String key="Ini.screenshotsdir">截图文件夹</String>
     <String key="Ini.basedrawrange">基础绘制距离</String>
+    <String key="Ini.gfx.grass.classic">经典场景中的草叶</String>
     <String key="Ini.targetfps">目标帧率</String>
     <String key="Ini.sleeperdistance">轨枕绘制距离</String>
     <String key="Ini.gfx.reflections.range_instances">物体反射范围</String>
     <String key="Ini.gfx.reflections.range_vehicles">车辆反射范围</String>
+    <String key="Ini.treegenx.classic">经典场景中的三维树木</String>
     <String key="Ini.gfx.textures.streaming">在后台流式加载纹理</String>
     <String key="Ini.gfx.textures.releasedistance">释放远处车辆的纹理</String>
     <String key="Ini.rendercab">绘制驾驶室</String>
@@ -1145,6 +1149,7 @@
     <String key="RayTracingDesc">光线追踪反射：更精确，但开销很大。仅限 Vulkan 及支持光线追踪的显卡（NVIDIA RTX、AMD RX 6000 及更新）。级别即光线的距离；画质预设不会开启它。</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="Effects">效果</String>
     <String key="GfxColImage">分辨率与抗锯齿</String>
     <String key="GfxColLights">光照</String>

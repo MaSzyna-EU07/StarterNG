@@ -588,6 +588,8 @@
     <String key="Controls">Sterowanie</String>
     <String key="BindingsHint">Kliknij przypisanie i naciśnij klawisz (przytrzymaj Shift / Ctrl dla kombinacji):</String>
     <String key="RestoreDefaults">Przywróć domyślne</String>
+    <String key="BindingsMacBook">Układ dla MacBooka</String>
+    <String key="BindingsMacKeys">Na Macu F1–F12 trafiają do gry z Fn, a zawsze po włączeniu „Używaj klawiszy F1, F2 itd. jako standardowych klawiszy funkcyjnych” w Ustawieniach systemowych → Klawiatura. Ctrl+←/→, Ctrl+↑/↓ i Ctrl+F1–F8 zabiera macOS, dopóki nie wyłączy się ich w Ustawieniach systemowych → Klawiatura → Skróty klawiszowe (Mission Control, Klawiatura).</String>
     <String key="PressKey">Naciśnij klawisz…</String>
     <String key="ClearBinding">Wyczyść przypisanie</String>
     <String key="ConflictTooltip">Konflikt: ten skrót jest używany przez więcej niż jedną komendę</String>
@@ -973,7 +975,7 @@
     <String key="GfxColPostFx">Postprocessing</String>
     <String key="GfxColNature">Dym i opady</String>
     <String key="AntiAliasing">Wygładzanie krawędzi</String>
-    <String key="AntiAliasingDesc">Wygładza poszarpane krawędzie. TAA kosztuje najmniej; MSAA jest ostrzejsze i każdy poziom kosztuje więcej; DLSS i DLAA wymagają karty NVIDIA RTX, Vulkana i symulatora zbudowanego z DLSS, w innym razie działa TAA.</String>
+    <String key="AntiAliasingDesc">Wygładza poszarpane krawędzie. TAA kosztuje najmniej; MSAA jest ostrzejsze i każdy poziom kosztuje więcej; DLSS i DLAA wymagają karty NVIDIA RTX, Vulkana i symulatora zbudowanego z DLSS, w innym razie działa TAA. MetalFX, tylko na Macu, rysuje obraz w skali renderowania, a skaler Apple wygładza go i powiększa do rozmiaru okna: przy skali 50% rysuje czwartą część pikseli.</String>
     <String key="SettingsFile">Plik eu07.ini</String>
     <String key="ImportIni">Importuj…</String>
     <String key="ImportIniTitle">Importuj ustawienia z eu07.ini</String>
@@ -1001,6 +1003,7 @@
     <String key="GroupParticles">Dym, deszcz i śnieg</String>
     <String key="AaDlss">DLSS (NVIDIA RTX, Vulkan)</String>
     <String key="AaDlaa">DLAA (NVIDIA RTX, Vulkan)</String>
+    <String key="AaMetalFx">MetalFX (Mac)</String>
     <String key="REVulkan">Vulkan (zalecany)</String>
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
@@ -1032,6 +1035,8 @@
     <String key="Ini.gfx.raytracing.Desc">Vulkan, na karcie z obsługą ray query.</String>
     <String key="Ini.gfx.cabprobe">Sonda światła kabiny</String>
     <String key="Ini.gfx.water.realistic">Realistyczna woda</String>
+    <String key="Ini.treegenx.classic">Drzewa 3D w klasycznych sceneriach</String>
+    <String key="Ini.treegenx.classic.Desc">Płaskie drzewa i krzaki scenerii rysowane jako drzewa 3D (TreeGenX). Pierwsze wczytanie scenerii trwa dłużej.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>
@@ -1042,6 +1047,8 @@
     <String key="Ini.gfx.grass.distance">Zasięg trawy</String>
     <String key="Ini.gfx.grass.fadedistance">Trawa znika do</String>
     <String key="Ini.gfx.grass.density">Gęstość trawy</String>
+    <String key="Ini.gfx.grass.classic">Trawa ze źdźbeł w klasycznych sceneriach</String>
+    <String key="Ini.gfx.grass.classic.Desc">Blisko kamery płaskie kępy trawy scenerii są rysowane jako źdźbła.</String>
     <String key="Ini.gfx.precipitation.particles">Cząsteczki deszczu i śniegu</String>
     <String key="Ini.gfx.dlss.preset">Profil DLSS</String>
     <String key="Ini.gfx.framegeneration">Generowanie klatek (DLSS)</String>

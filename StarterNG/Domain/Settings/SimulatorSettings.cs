@@ -10,7 +10,8 @@ public enum ExeProblem { None, NotFound, NotExecutable, WrongPlatform, NotAProgr
 
 // gfx.antialiasing (and the older multisampling, 0 off, then 2, 4 and 8 samples). Dlss and Dlaa are the Vulkan
 // renderer's only, on an NVIDIA RTX card with a build that has DLSS; the simulator falls back to TAA elsewhere.
-public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Msaa16, Taa, Dlss, Dlaa }
+// MetalFx is macOS's only: Apple's scaler upscales the picture drawn at gfx.buffer.percent; other systems ignore it.
+public enum AntiAliasingMode { Off, Msaa2, Msaa4, Msaa8, Msaa16, Taa, Dlss, Dlaa, MetalFx }
 
 // gfxrenderer: the Vulkan 1.4 renderer, which the simulator leaves for the OpenGL one where it cannot run, or the
 // OpenGL 4.6 one ("default").

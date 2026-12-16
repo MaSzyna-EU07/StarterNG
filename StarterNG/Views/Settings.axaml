@@ -260,6 +260,7 @@
                                             <ComboBoxItem Tag="msaax16" Content="MSAA x16" />
                                             <ComboBoxItem Tag="dlss" Content="{Binding [AaDlss], Source={x:Static starterNg:App.Loc}}" />
                                             <ComboBoxItem Tag="dlaa" Content="{Binding [AaDlaa], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="metalfx" Content="{Binding [AaMetalFx], Source={x:Static starterNg:App.Loc}}" />
                                         </ComboBox>
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupTexturesRow" Label="{Binding [GroupTextures], Source={x:Static starterNg:App.Loc}}"
@@ -310,10 +311,12 @@
                                     <ctl:SettingRow ConfigKey="gfx.postfx.chromaticaberration.enabled">
                                         <CheckBox x:Name="ChromaticAberrationCb" Content="{Binding [ChromaticAberration], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="gfx.grass.classic" />
                                     <ctl:SettingRow ConfigKey="gfx.smoke">
                                         <CheckBox x:Name="SmokeDisplayCb" Content="{Binding [SmokeDisplay], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                     <ctl:KeySlot Key="treegenx.translucency" />
+                                    <ctl:KeySlot Key="treegenx.classic" />
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
