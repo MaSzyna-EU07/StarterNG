@@ -1037,6 +1037,8 @@
     <String key="Ini.gfx.water.realistic">Realistyczna woda</String>
     <String key="Ini.treegenx.classic">Drzewa 3D w klasycznych sceneriach</String>
     <String key="Ini.treegenx.classic.Desc">Płaskie drzewa i krzaki scenerii rysowane jako drzewa 3D (TreeGenX). Pierwsze wczytanie scenerii trwa dłużej.</String>
+    <String key="Ini.treegenx.lodfade">Płynna zmiana szczegółowości drzew 3D</String>
+    <String key="Ini.treegenx.lodfade.Desc">Drzewo 3D (TreeGenX) przechodzi z jednego poziomu szczegółowości w następny stopniowo, zamiast zmieniać się nagle w danej odległości.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>

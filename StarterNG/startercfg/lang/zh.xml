@@ -856,6 +856,7 @@
     <String key="Ini.gfx.reflections.range_instances">物体反射范围</String>
     <String key="Ini.gfx.reflections.range_vehicles">车辆反射范围</String>
     <String key="Ini.treegenx.classic">经典场景中的三维树木</String>
+    <String key="Ini.treegenx.lodfade">三维树木细节平滑过渡</String>
     <String key="Ini.gfx.textures.streaming">在后台流式加载纹理</String>
     <String key="Ini.gfx.textures.releasedistance">释放远处车辆的纹理</String>
     <String key="Ini.rendercab">绘制驾驶室</String>

@@ -1215,6 +1215,8 @@
     <String key="Ini.gfx.water.realistic">Realistic water</String>
     <String key="Ini.treegenx.classic">3D trees in the classic sceneries</String>
     <String key="Ini.treegenx.classic.Desc">The flat trees and bushes of the sceneries drawn as 3D trees (TreeGenX). The first load of a scenery takes longer.</String>
+    <String key="Ini.treegenx.lodfade">Smooth detail change of 3D trees</String>
+    <String key="Ini.treegenx.lodfade.Desc">A 3D tree (TreeGenX) passes from one level of detail to the next gradually, instead of changing at once at a given distance.</String>
     <String key="Ini.gfx.postfx.ao">Ambient occlusion</String>
     <String key="Ini.gfx.fog.quality">Fog quality</String>
     <String key="Ini.gfx.clouds">Clouds</String>
