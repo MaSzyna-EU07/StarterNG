@@ -835,12 +835,15 @@
     <String key="Ini.gfx.reflections.range_instances">Tárgyak tükröződési távolsága</String>
     <String key="Ini.gfx.reflections.range_vehicles">Járművek tükröződési távolsága</String>
     <String key="Ini.treegenx.classic">3D fák a klasszikus pályákon</String>
+    <String key="Ini.treegenx.lodfade">3D fák fokozatos részletességváltása</String>
     <String key="Ini.gfx.textures.streaming">Textúrák betöltése a háttérben</String>
     <String key="Ini.gfx.textures.releasedistance">Távoli járművek textúráinak felszabadítása</String>
     <String key="Ini.rendercab">Vezetőfülke megjelenítése</String>
+    <String key="Ini.treegenx.translucency">Napfény a leveleken át</String>
     <String key="Ini.gfx.postfx.motionblur.shutter">Mozgási elmosódás záridő</String>
     <String key="Ini.python.vsync">Kijelzőablakok függőleges szinkronizálása</String>
     <String key="Ini.python.displaywindows">Vezetőfülke-kijelzők külön ablakokban</String>
+    <String key="Ini.treegenx.wind">A fák ringanak a szélben</String>
     <String key="Ini.newaircouplers">Légvezetékek megjelenítése a kapcsolás szerint</String>
     <String key="Ini.sound.maxsources">Hangforrások maximális száma</String>
     <String key="Ini.sound.asyncload">Hangok dekódolása a háttérben</String>

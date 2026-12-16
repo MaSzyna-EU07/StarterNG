@@ -311,11 +311,15 @@
                                     <ctl:SettingRow ConfigKey="gfx.postfx.chromaticaberration.enabled">
                                         <CheckBox x:Name="ChromaticAberrationCb" Content="{Binding [ChromaticAberration], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="treegenx.wind" />
                                     <ctl:KeySlot Key="gfx.grass.classic" />
+                                    <ctl:KeySlot Key="gfx.grass.far" />
                                     <ctl:SettingRow ConfigKey="gfx.smoke">
                                         <CheckBox x:Name="SmokeDisplayCb" Content="{Binding [SmokeDisplay], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="treegenx.translucency" />
                                     <ctl:KeySlot Key="treegenx.classic" />
+                                    <ctl:KeySlot Key="treegenx.lodfade" />
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
