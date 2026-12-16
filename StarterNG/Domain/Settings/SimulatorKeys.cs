@@ -178,6 +178,7 @@ public static class SimulatorKeys
         Choice("gfx.cabprobe", "medium", QualitySection),
         Toggle("gfx.water.realistic", false, Advanced, QualitySection),
         Toggle("treegenx.classic", false, Graphics, QualitySection),
+        Toggle("treegenx.shadowlod", false, Advanced, QualitySection),
         Choice("gfx.postfx.ao", "gtao", QualitySection, new[] { "no", "ssao", "gtao" }),
         Choice("gfx.fog.quality", "medium", QualitySection, new[] { "low", "medium", "high", "ultra" }),
         Choice("gfx.clouds", "medium", QualitySection, new[] { "no", "low", "medium", "high", "ultra" }),
