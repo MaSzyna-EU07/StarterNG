@@ -840,6 +840,7 @@
     <String key="Ini.treegenx.classic">Трёхмерные деревья в классических сценариях</String>
     <String key="Ini.treegenx.lodfade">Плавная смена детализации трёхмерных деревьев</String>
     <String key="Ini.gfx.wind.gusts">Общие порывы ветра для деревьев и травы</String>
+    <String key="Ini.treegenx.detail">Деревья 3D вблизи детальнее</String>
     <String key="Ini.gfx.textures.streaming">Загружать текстуры в фоне</String>
     <String key="Ini.gfx.textures.releasedistance">Выгружать текстуры удалённых составов</String>
     <String key="Ini.rendercab">Отображать кабину</String>

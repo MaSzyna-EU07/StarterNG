@@ -324,6 +324,7 @@
                                     <ctl:KeySlot Key="treegenx.classic" />
                                     <ctl:KeySlot Key="treegenx.lodfade" />
                                     <ctl:KeySlot Key="gfx.wind.gusts" />
+                                    <ctl:KeySlot Key="treegenx.detail" />
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>

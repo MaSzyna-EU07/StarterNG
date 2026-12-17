@@ -1047,6 +1047,8 @@
     <String key="Ini.treegenx.lodfade.Desc">Drzewo 3D (TreeGenX) przechodzi z jednego poziomu szczegółowości w następny stopniowo, zamiast zmieniać się nagle w danej odległości.</String>
     <String key="Ini.gfx.wind.gusts">Wspólne podmuchy wiatru drzew i trawy</String>
     <String key="Ini.gfx.wind.gusts.Desc">Podmuch wiatru przechodzi przez trawę i stojące obok drzewa 3D naraz, niesiony przez wiatr nad terenem, zamiast kołysać każde drzewo i każdy kawałek trawy osobno.</String>
+    <String key="Ini.treegenx.detail">Drzewa 3D z bliska dokładniej</String>
+    <String key="Ini.treegenx.detail.Desc">Z bliska liście drzew 3D mają kształt swojego gatunku (dąb, klon, lipa), kora ma swoją rzeźbę, a duże konary kołyszą się na wietrze każdy osobno. Drzewa są tworzone od nowa raz, do osobnego folderu, który zajmuje o około jedną trzecią więcej miejsca na dysku.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>

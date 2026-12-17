@@ -1225,6 +1225,8 @@
     <String key="Ini.treegenx.lodfade.Desc">A 3D tree (TreeGenX) passes from one level of detail to the next gradually, instead of changing at once at a given distance.</String>
     <String key="Ini.gfx.wind.gusts">Shared wind gusts of trees and grass</String>
     <String key="Ini.gfx.wind.gusts.Desc">A gust of wind runs through the grass and the 3D trees beside it at once, carried over the land by the wind, instead of each tree and each patch of grass swaying on its own.</String>
+    <String key="Ini.treegenx.detail">3D trees in more detail up close</String>
+    <String key="Ini.treegenx.detail.Desc">Near by, the leaves of the 3D trees have the shape of their species (oak, maple, lime) and the bark its relief, and the big branches swing each on its own in the wind. The trees are made anew once, into a folder of their own, which takes about a third more disk space.</String>
     <String key="Ini.gfx.postfx.ao">Ambient occlusion</String>
     <String key="Ini.gfx.fog.quality">Fog quality</String>
     <String key="Ini.gfx.clouds">Clouds</String>
