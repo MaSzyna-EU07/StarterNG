@@ -837,6 +837,7 @@
     <String key="Ini.gfx.retina">Retina felbontás</String>
     <String key="Ini.treegenx.classic">3D fák a klasszikus pályákon</String>
     <String key="Ini.treegenx.lodfade">3D fák fokozatos részletességváltása</String>
+    <String key="Ini.gfx.wind.gusts">Közös széllökések fáknak és fűnek</String>
     <String key="Ini.gfx.textures.streaming">Textúrák betöltése a háttérben</String>
     <String key="Ini.gfx.textures.releasedistance">Távoli járművek textúráinak felszabadítása</String>
     <String key="Ini.rendercab">Vezetőfülke megjelenítése</String>

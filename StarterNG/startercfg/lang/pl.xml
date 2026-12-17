@@ -1045,6 +1045,8 @@
     <String key="Ini.treegenx.shadowlod.Desc">Cienie drzew 3D (TreeGenX) blisko kamery rzuca prostszy model drzewa: kilka razy mniej trójkątów, a cień wygląda prawie tak samo.</String>
     <String key="Ini.treegenx.lodfade">Płynna zmiana szczegółowości drzew 3D</String>
     <String key="Ini.treegenx.lodfade.Desc">Drzewo 3D (TreeGenX) przechodzi z jednego poziomu szczegółowości w następny stopniowo, zamiast zmieniać się nagle w danej odległości.</String>
+    <String key="Ini.gfx.wind.gusts">Wspólne podmuchy wiatru drzew i trawy</String>
+    <String key="Ini.gfx.wind.gusts.Desc">Podmuch wiatru przechodzi przez trawę i stojące obok drzewa 3D naraz, niesiony przez wiatr nad terenem, zamiast kołysać każde drzewo i każdy kawałek trawy osobno.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>

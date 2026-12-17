@@ -1223,6 +1223,8 @@
     <String key="Ini.treegenx.shadowlod.Desc">The shadows of the 3D trees (TreeGenX) close to the camera are cast by a simpler model of the tree: several times fewer triangles, the shadow looking nearly the same.</String>
     <String key="Ini.treegenx.lodfade">Smooth detail change of 3D trees</String>
     <String key="Ini.treegenx.lodfade.Desc">A 3D tree (TreeGenX) passes from one level of detail to the next gradually, instead of changing at once at a given distance.</String>
+    <String key="Ini.gfx.wind.gusts">Shared wind gusts of trees and grass</String>
+    <String key="Ini.gfx.wind.gusts.Desc">A gust of wind runs through the grass and the 3D trees beside it at once, carried over the land by the wind, instead of each tree and each patch of grass swaying on its own.</String>
     <String key="Ini.gfx.postfx.ao">Ambient occlusion</String>
     <String key="Ini.gfx.fog.quality">Fog quality</String>
     <String key="Ini.gfx.clouds">Clouds</String>
