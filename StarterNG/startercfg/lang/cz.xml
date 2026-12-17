@@ -831,6 +831,7 @@
     <String key="Ini.basedrawrange">Základní dohled vykreslování</String>
     <String key="Ini.gfx.grass.classic">Tráva ze stébel v klasických sceneriích</String>
     <String key="Ini.gfx.grass.far">Tráva v dálce</String>
+    <String key="Ini.gfx.grass.light">Světlo stébel trávy</String>
     <String key="Ini.targetfps">Cílová snímková frekvence</String>
     <String key="Ini.sleeperdistance">Dohled vykreslování pražců</String>
     <String key="Ini.gfx.reflections.range_instances">Dosah odrazů objektů</String>
