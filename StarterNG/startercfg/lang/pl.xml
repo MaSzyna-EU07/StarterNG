@@ -1008,6 +1008,8 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
     <String key="IniSectionPerformance">Wydajność</String>
+    <String key="IniSectionQuality">Jakość obrazu</String>
+    <String key="IniSectionLogs">Logi i diagnostyka</String>
     <String key="GroupTexturesDesc">Ostrość tekstur, filtrowanie pod kątem i rzeźba powierzchni. Kosztuje głównie pamięć karty.</String>
     <String key="GroupShadowsDesc">Cienie od słońca, od lamp i reflektorów, cienie kontaktowe.</String>
     <String key="GroupReflectionsDesc">Odbicia otoczenia, na ekranie i w kabinie.</String>
