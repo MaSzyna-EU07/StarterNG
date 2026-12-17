@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -84,6 +85,7 @@ public sealed class VehicleBrowser
         _openTextureBase = openTextureBase;
 
         vehicleListBox.ContextRequested += List_OnContextRequested;
+        classCombo.DropDownOpened += (_, _) => KeepDropDownToBoxWidth();
 
         _searchResults = new SearchResultsTeller(searchBox, () => vehicleListBox.ItemCount);
         _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
@@ -221,6 +223,17 @@ public sealed class VehicleBrowser
     }
 
     private const int PickedClassThumbHeight = 30;
+
+    /// <summary>
+    /// The open list of classes is as wide as the box, whatever the thumbnails: it
+    /// grew to the widest one before, so a long multiple unit made it spill out of
+    /// the column. A thumbnail wider than that is scaled down to fit.
+    /// </summary>
+    private void KeepDropDownToBoxWidth()
+    {
+        if (classCombo.GetVisualDescendants().OfType<Popup>().FirstOrDefault()?.Child is Control list)
+            list.MaxWidth = classCombo.Bounds.Width;
+    }
 
     private void FillClassCombo()
     {
