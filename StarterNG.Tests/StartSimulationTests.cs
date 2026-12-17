@@ -430,6 +430,18 @@ public class StartSimulationTests
         Assert.Contains("trainset pociag tor_1 10 0.1\n", Exported(installation));
     }
 
+    [Fact]
+    public void Always_ready_starts_the_driven_consist_ready_even_when_the_scenery_has_it_standing()
+    {
+        // The default scenery of the rig: the player's consist written standing, at 0.
+        var (start, _, installation) = Rig(files => files.WithExecutable(Build));
+        installation.SettingsStore.Settings.ReadyOverride = ConsistReadyOverride.AlwaysReady;
+
+        start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Contains("trainset pociag tor_1 10 0.1\n", Exported(installation));
+    }
+
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
         Action<InMemoryFileSystem> addSimulator, Action<AppState>? arrange = null, string sceneryFile = "td.scn",
         string sceneryClock = "10:30", string? scenery = null)
