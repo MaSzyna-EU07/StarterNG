@@ -268,7 +268,7 @@
     <String key="LoadMaxShort">Maximum</String>
     <String key="ConsistLoadTools">Whole-consist load</String>
     <String key="ConsistReady">Consist ready to go</String>
-    <String key="ConsistReadyDesc">The consist starts prepared: brake pipe charged, driver’s brake valve set, batteries closed. Unchecked it starts cold and braked.</String>
+    <String key="ConsistReadyDesc">The consist starts prepared: brake pipe charged, driver’s brake valve set, batteries closed. Unchecked it starts cold and braked. Driven by the AI, an unchecked consist starts as the scenery has it.</String>
     <String key="ReadyOverride">Consist state at start</String>
     <String key="ReadyOverrideDesc">Every consist you start will be cold or ready to go, whatever the scenario says.</String>
     <String key="ReadyOverrideScenery">As authored</String>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -81,7 +82,9 @@ public sealed class Scenery
             ? ""
             : string.Join("\n", Description.Split('\n').Select(translations.Translate));
 
-    public string BuildExportContent(bool skipDecorTrainsets, IRandomSource random)
+    /// <param name="velocityOf">The speed each trainset is written with, if not its own.</param>
+    public string BuildExportContent(bool skipDecorTrainsets, IRandomSource random,
+                                     Func<Trainset, float>? velocityOf = null)
     {
         string result = Template;
 
@@ -96,7 +99,7 @@ public sealed class Scenery
             bool empty = Trainsets[i].Parsed && Trainsets[i].Vehicles.Count == 0;
             string entry = empty || (skipDecorTrainsets && Trainsets[i].Decor)
                 ? string.Empty
-                : Trainsets[i].ToSceneryEntry();
+                : Trainsets[i].ToSceneryEntry(velocityOf?.Invoke(Trainsets[i]));
             result = result.Replace("{{" + i + "}}", entry);
         }
 
@@ -110,8 +113,10 @@ public sealed class Scenery
     /// <see cref="BuildExportContent"/> as the file to write: each part in the encoding of
     /// the file it came from, so the simulator gets every word as that file has it.
     /// </summary>
-    public byte[] BuildExportBytes(bool skipDecorTrainsets, IRandomSource random) =>
-        SceneryIncludes.Encode(BuildExportContent(skipDecorTrainsets, random), TextEncoding, IncludeEncodings);
+    public byte[] BuildExportBytes(bool skipDecorTrainsets, IRandomSource random,
+                                   Func<Trainset, float>? velocityOf = null) =>
+        SceneryIncludes.Encode(BuildExportContent(skipDecorTrainsets, random, velocityOf), TextEncoding,
+                               IncludeEncodings);
 
     private string AppendLooseVehicles(string text)
     {

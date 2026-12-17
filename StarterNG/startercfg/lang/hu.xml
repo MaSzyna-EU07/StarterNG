@@ -268,7 +268,7 @@
     <String key="LoadMaxShort">Legnagyobb</String>
     <String key="ConsistLoadTools">A teljes szerelvény rakománya</String>
     <String key="ConsistReady">A szerelvény menetkész</String>
-    <String key="ConsistReadyDesc">A szerelvény előkészítve indul: fővezeték feltöltve, mozdonyvezetői fékszelep beállítva, akkumulátorok bekapcsolva. Bejelölés nélkül hidegen és befékezve indul.</String>
+    <String key="ConsistReadyDesc">A szerelvény előkészítve indul: fővezeték feltöltve, mozdonyvezetői fékszelep beállítva, akkumulátorok bekapcsolva. Bejelölés nélkül hidegen és befékezve indul. Ha az AI vezeti, a be nem jelölt szerelvény úgy indul, ahogy a pálya megadja.</String>
     <String key="ReadyOverride">Szerelvény állapotának kényszerítése indításkor</String>
     <String key="ReadyOverrideDesc">Minden indított pályánál felülírja a depó „A szerelvény menetkész” jelölőnégyzetét.</String>
     <String key="ReadyOverrideScenery">A pálya szerint</String>

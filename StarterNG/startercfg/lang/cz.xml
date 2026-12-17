@@ -268,7 +268,7 @@
     <String key="LoadMaxShort">Maximální</String>
     <String key="ConsistLoadTools">Náklad celé soupravy</String>
     <String key="ConsistReady">Souprava připravena k jízdě</String>
-    <String key="ConsistReadyDesc">Souprava startuje připravená: hlavní potrubí naplněné, brzdič strojvedoucího nastavený, baterie zapnuté. Bez zaškrtnutí startuje studená a zabrzděná.</String>
+    <String key="ConsistReadyDesc">Souprava startuje připravená: hlavní potrubí naplněné, brzdič strojvedoucího nastavený, baterie zapnuté. Bez zaškrtnutí startuje studená a zabrzděná. Pokud ji řídí AI, nezaškrtnutá souprava startuje tak, jak ji má scenérie.</String>
     <String key="ReadyOverride">Vynutit stav soupravy při spuštění</String>
     <String key="ReadyOverrideDesc">Přepíše volbu „Souprava připravena k jízdě“ z depa u každé spouštěné scenérie.</String>
     <String key="ReadyOverrideScenery">Podle scenérie</String>
