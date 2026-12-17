@@ -813,6 +813,8 @@
     <String key="IniSectionAudio">Audio engine</String>
     <String key="IniSectionPhysics">More simulation options</String>
     <String key="IniSectionConsole">Console</String>
+    <String key="MissingMini">No thumbnail for this vehicle</String>
+    <String key="MissingVehicle">Vehicle not installed</String>
     <String key="ReplaceVehicle">Replace</String>
     <String key="TipReplaceVehicle">Replace the vehicle in the consist with this one (double-click)</String>
     <String key="ReplaceWithBrowser">Replace with the browser's pick</String>
