@@ -1242,7 +1242,7 @@
     <String key="Ini.gfx.grass.far">Grass in the distance</String>
     <String key="Ini.gfx.grass.far.Desc">Beyond the reach of the blades the ground with grass takes its colour, so the patch of grass around the camera doesn't show.</String>
     <String key="Ini.gfx.grass.light">Grass lit as blades</String>
-    <String key="Ini.gfx.grass.light.Desc">The sun shines through the blades seen against it, their roots are darker and the colour changes in patches.</String>
+    <String key="Ini.gfx.grass.light.Desc">The grass is lit as the physically based materials: the sun shines through the blades, their roots are in the shade of the others, they grow in tufts and the colour changes in patches. The ground among the blades turns into the lower sward, and the grass and the plants of the sceneries take shades by their place.</String>
     <String key="Ini.gfx.precipitation.particles">Rain and snow particles</String>
     <String key="Ini.gfx.dlss.preset">DLSS preset</String>
     <String key="Ini.gfx.framegeneration">Frame generation (DLSS)</String>
