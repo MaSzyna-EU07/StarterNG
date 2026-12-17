@@ -1064,7 +1064,7 @@
     <String key="Ini.gfx.grass.far">Trawa w oddali</String>
     <String key="Ini.gfx.grass.far.Desc">Za zasięgiem źdźbeł teren z trawą ma jej kolor, więc nie widać łaty trawy wokół kamery.</String>
     <String key="Ini.gfx.grass.light">Światło źdźbeł trawy</String>
-    <String key="Ini.gfx.grass.light.Desc">Trawa oświetlona jak materiały fizyczne (PBR): słońce prześwieca przez źdźbła, nasady są w cieniu innych, źdźbła rosną kępami, a kolor zmienia się płatami. Ziemia między źdźbłami staje się dolną warstwą darni, a trawa i rośliny scenerii dostają odcienie zależne od miejsca.</String>
+    <String key="Ini.gfx.grass.light.Desc">Trawa jako materiał fizyczny (PBR): słońce i niebo prześwitują przez źdźbła, nasady są w cieniu innych, źdźbła rosną kępami, trzy razy gęściej, a kolor zmienia się płatami. Trawa i rośliny scenerii dostają odcienie zależne od miejsca.</String>
     <String key="Ini.gfx.precipitation.particles">Cząsteczki deszczu i śniegu</String>
     <String key="Ini.gfx.dlss.preset">Profil DLSS</String>
     <String key="Ini.gfx.framegeneration">Generowanie klatek (DLSS)</String>
