@@ -108,7 +108,10 @@ public sealed class VehicleCards
             else
             {
                 minis.Children.Add(MemberFrame(
-                    MiniTextures.MissingVisual(car.SkinFile, VehicleCardStyle.ThumbHeight),
+                    MiniTextures.MissingVisual(car.SkinFile, VehicleCardStyle.ThumbHeight,
+                        // A vehicle the installation does not have, not just one without a picture.
+                        _db.TextureFor(car.DataFolder, car.SkinFile, car.MmdFile) is null
+                            ? App.Loc["MissingVehicle"] : null),
                     item, car, CardCaption(item, car, index)));
             }
         }

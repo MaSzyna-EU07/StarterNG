@@ -783,6 +783,8 @@
     <String key="IniSectionAudio">Звуковой движок</String>
     <String key="IniSectionPhysics">Дополнительные параметры симуляции</String>
     <String key="IniSectionConsole">Консоль</String>
+    <String key="MissingMini">Нет миниатюры транспортного средства</String>
+    <String key="MissingVehicle">Транспортное средство не установлено</String>
     <String key="ReplaceVehicle">Заменить</String>
     <String key="TipReplaceVehicle">Заменить транспорт в составе на этот (двойной щелчок)</String>
     <String key="ReplaceWithBrowser">Заменить выбранным в каталоге</String>
