@@ -1049,7 +1049,8 @@
     <String key="Ini.gfx.grass.classic.Desc">Blisko kamery płaskie kępy trawy scenerii są rysowane jako źdźbła.</String>
     <String key="Ini.gfx.precipitation.particles">Cząsteczki deszczu i śniegu</String>
     <String key="Ini.gfx.dlss.preset">Profil DLSS</String>
-    <String key="Ini.gfx.framegeneration">Generowanie klatek (DLSS, MetalFX)</String>
+    <String key="Ini.gfx.framegeneration">Generowanie klatek (DLSS, MetalFX eksperymentalnie)</String>
+    <String key="Ini.gfx.framegeneration.Desc">MetalFX na macOS jest eksperymentalny: klatki idą równo tylko, gdy narysowane trzymają 60 fps.</String>
     <String key="Ini.gfx.reflex">NVIDIA Reflex</String>
     <String key="Ini.gfx.gpucull">Odrzucanie obiektów na GPU</String>
     <String key="Ini.gfx.gpucull.Desc">Szybciej przy wielu obiektach w kadrze. Symulator sam tego nie włącza; starter tak.</String>
