@@ -830,6 +830,7 @@
     <String key="Ini.screenshotsdir">Képernyőképek mappája</String>
     <String key="Ini.basedrawrange">Alap megjelenítési távolság</String>
     <String key="Ini.gfx.grass.classic">Fűszálakból álló fű a klasszikus pályákon</String>
+    <String key="Ini.gfx.grass.ground">Fű a klasszikus pályák talaján</String>
     <String key="Ini.targetfps">Cél képkockasebesség</String>
     <String key="Ini.sleeperdistance">Talpfák megjelenítési távolsága</String>
     <String key="Ini.gfx.reflections.range_instances">Tárgyak tükröződési távolsága</String>

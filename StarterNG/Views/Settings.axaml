@@ -315,6 +315,7 @@
                                     </ctl:SettingRow>
                                     <ctl:KeySlot Key="treegenx.wind" />
                                     <ctl:KeySlot Key="gfx.grass.classic" />
+                                    <ctl:KeySlot Key="gfx.grass.ground" />
                                     <ctl:KeySlot Key="gfx.grass.far" />
                                     <ctl:KeySlot Key="gfx.grass.light" />
                                     <ctl:SettingRow ConfigKey="gfx.smoke">

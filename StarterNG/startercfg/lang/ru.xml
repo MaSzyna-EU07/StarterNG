@@ -830,6 +830,7 @@
     <String key="Ini.screenshotsdir">Папка снимков экрана</String>
     <String key="Ini.basedrawrange">Базовая дальность прорисовки</String>
     <String key="Ini.gfx.grass.classic">Трава из травинок в классических сценариях</String>
+    <String key="Ini.gfx.grass.ground">Трава на земле классических сценариев</String>
     <String key="Ini.gfx.grass.far">Трава вдали</String>
     <String key="Ini.gfx.grass.light">Свет травинок</String>
     <String key="Ini.targetfps">Целевая частота кадров</String>

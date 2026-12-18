@@ -1061,6 +1061,8 @@
     <String key="Ini.gfx.grass.density">Gęstość trawy</String>
     <String key="Ini.gfx.grass.classic">Trawa ze źdźbeł w klasycznych sceneriach</String>
     <String key="Ini.gfx.grass.classic.Desc">Blisko kamery płaskie kępy trawy scenerii są rysowane jako źdźbła.</String>
+    <String key="Ini.gfx.grass.ground">Trawa na gruncie klasycznych scenerii</String>
+    <String key="Ini.gfx.grass.ground.Desc">Blisko kamery na gruncie z teksturą trawy rosną źdźbła, z dala od torów i dróg.</String>
     <String key="Ini.gfx.grass.far">Trawa w oddali</String>
     <String key="Ini.gfx.grass.far.Desc">Za zasięgiem źdźbeł teren z trawą ma jej kolor, więc nie widać łaty trawy wokół kamery.</String>
     <String key="Ini.gfx.grass.light">Światło źdźbeł trawy</String>
