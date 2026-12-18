@@ -1240,7 +1240,7 @@
     <String key="Ini.gfx.grass.classic">Grass of blades in the classic sceneries</String>
     <String key="Ini.gfx.grass.classic.Desc">Near the camera the flat grass clumps of the sceneries are drawn as blades of grass.</String>
     <String key="Ini.gfx.grass.ground">Grass on the ground of the classic sceneries</String>
-    <String key="Ini.gfx.grass.ground.Desc">Near the camera blades of grass grow on the ground painted with grass, away from the tracks and the roads.</String>
+    <String key="Ini.gfx.grass.ground.Desc">Near the camera blades of grass grow on the ground painted with grass, away from the tracks and the roads, and young cereal on the field painted with it.</String>
     <String key="Ini.gfx.grass.far">Grass in the distance</String>
     <String key="Ini.gfx.grass.far.Desc">Beyond the reach of the blades the ground with grass takes its colour, so the patch of grass around the camera doesn't show.</String>
     <String key="Ini.gfx.grass.light">Grass lit as blades</String>
