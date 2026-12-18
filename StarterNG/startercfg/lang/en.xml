@@ -1227,7 +1227,8 @@
     <String key="Ini.gfx.grass.classic.Desc">Near the camera the flat grass clumps of the sceneries are drawn as blades of grass.</String>
     <String key="Ini.gfx.precipitation.particles">Rain and snow particles</String>
     <String key="Ini.gfx.dlss.preset">DLSS preset</String>
-    <String key="Ini.gfx.framegeneration">Frame generation (DLSS)</String>
+    <String key="Ini.gfx.framegeneration">Frame generation (DLSS, MetalFX experimental)</String>
+    <String key="Ini.gfx.framegeneration.Desc">MetalFX on macOS is experimental: the frames come evenly only while the drawn ones hold 60 fps.</String>
     <String key="Ini.gfx.reflex">NVIDIA Reflex</String>
     <String key="Ini.gfx.gpucull">Culling on the GPU</String>
     <String key="Ini.gfx.gpucull.Desc">Faster with many objects in view. The simulator's own is off; the starter turns it on.</String>
