@@ -232,6 +232,7 @@ public static class SimulatorKeys
         Toggle("gfx.textures.streaming", true, Advanced, PerformanceSection, writes: true),
         Number("gfx.textures.releasedistance", 0, Advanced, PerformanceSection, 0, 10, 0.5, "×", zeroIsOff: true),
         Toggle("sound.asyncload", true, Advanced, PerformanceSection, writes: true),
+        Toggle("models.asyncload", true, Advanced, PerformanceSection, writes: true),
         Toggle("physics.sleepheld", true, Advanced, PerformanceSection, writes: true),
         Toggle("physics.roadlod", true, Advanced, PerformanceSection, writes: true),
         Toggle("performance.multithreading", true, Advanced, PerformanceSection),

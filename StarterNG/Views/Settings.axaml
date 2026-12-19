@@ -770,6 +770,7 @@
                                     <ctl:KeySlot Key="physics.sleepheld" />
                                     <ctl:KeySlot Key="physics.roadlod" />
                                     <ctl:KeySlot Key="sound.asyncload" />
+                                    <ctl:KeySlot Key="models.asyncload" />
                                     <ctl:KeySlot Key="file.binary.terrain" />
                                     <ctl:SettingRow ConfigKey="convertmodels" Description="{Binding [ExtendedModelConversionDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="ConvertModelsCb" Content="{Binding [ExtendedModelConversion], Source={x:Static starterNg:App.Loc}}" />

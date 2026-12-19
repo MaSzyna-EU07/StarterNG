@@ -872,6 +872,7 @@
     <String key="Ini.newaircouplers">Hoses by coupling</String>
     <String key="Ini.sound.maxsources">Sound sources</String>
     <String key="Ini.sound.asyncload">Sounds in background</String>
+    <String key="Ini.models.asyncload">Models in background</String>
     <String key="Ini.loadtraction">Overhead line</String>
     <String key="Ini.rollfix">Track cant</String>
     <String key="Ini.shakefactor">Camera shake</String>
@@ -898,6 +899,7 @@
     <String key="Ini.python.displaywindows.Desc">For several monitors or a desk with its own displays.</String>
     <String key="Ini.sound.maxsources.Desc">How many sounds play at once.</String>
     <String key="Ini.sound.asyncload.Desc">Faster sound loading.</String>
+    <String key="Ini.models.asyncload.Desc">Faster scenery loading: text models are read ahead on all processor cores.</String>
     <String key="Ini.loadtraction.Desc">Off: pantographs do not break and electric locomotives always have power.</String>
     <String key="Ini.shakefactor.Desc">0 – the camera does not sway.</String>
     <String key="Ini.map.highlightdistance.Desc">How far ahead and behind the vehicle the map lights the track.</String>

@@ -869,6 +869,7 @@
     <String key="Ini.newaircouplers">Węże wg sprzęgnięcia</String>
     <String key="Ini.sound.maxsources">Źródła dźwięku</String>
     <String key="Ini.sound.asyncload">Dźwięki w tle</String>
+    <String key="Ini.models.asyncload">Modele w tle</String>
     <String key="Ini.loadtraction">Sieć trakcyjna</String>
     <String key="Ini.rollfix">Przechyłka torów</String>
     <String key="Ini.shakefactor">Bujanie kamery</String>
@@ -895,6 +896,7 @@
     <String key="Ini.python.displaywindows.Desc">Dla kilku monitorów albo pulpitu z wyświetlaczami.</String>
     <String key="Ini.sound.maxsources.Desc">Ile dźwięków gra naraz.</String>
     <String key="Ini.sound.asyncload.Desc">Szybsze wczytywanie dźwięków.</String>
+    <String key="Ini.models.asyncload.Desc">Szybsze wczytywanie scenerii: modele tekstowe czytane z wyprzedzeniem na wszystkich rdzeniach.</String>
     <String key="Ini.loadtraction.Desc">Wyłączone: pantografy się nie łamią, elektrowozy zawsze mają prąd.</String>
     <String key="Ini.shakefactor.Desc">0 – kamera nie buja.</String>
     <String key="Ini.map.highlightdistance.Desc">Jak daleko przed i za pojazdem mapa podświetla tor.</String>
