@@ -49,7 +49,7 @@ public sealed class MiniTextures
     /// rather than loaded so the consist keeps its length whatever is missing;
     /// a vehicle that is simply absent from the strip reads as a shorter train.
     /// </remarks>
-    public static Control MissingVisual(string? label, int height, string? what = null)
+    public static Control MissingVisual(string? label, int height, bool installed = true)
     {
         double width = height * MiniAspect;
         double bodyTop = height * 0.23;
@@ -93,8 +93,9 @@ public sealed class MiniTextures
         }
 
         // Says what the question marks mean, then which texture it is, so the stand-in
-        // does not pass for a vehicle of its own.
-        what ??= App.Loc["MissingMini"];
+        // does not pass for a vehicle of its own: one the installation does not have, or
+        // just one without a picture.
+        string what = installed ? App.Loc["MissingMini"] : App.Loc["MissingVehicle"];
         string tip = string.IsNullOrWhiteSpace(label) ? what : $"{what}\n{label}";
         ToolTip.SetTip(canvas, tip);
         Avalonia.Automation.AutomationProperties.SetName(canvas, tip);

@@ -85,7 +85,7 @@ public sealed class VehicleBrowser
         _openTextureBase = openTextureBase;
 
         vehicleListBox.ContextRequested += List_OnContextRequested;
-        classCombo.DropDownOpened += (_, _) => KeepDropDownToBoxWidth();
+        classCombo.DropDownOpened += (_, _) => KeepDropDownToBoxWidth(classCombo);
 
         _searchResults = new SearchResultsTeller(searchBox, () => vehicleListBox.ItemCount);
         _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
@@ -229,10 +229,10 @@ public sealed class VehicleBrowser
     /// grew to the widest one before, so a long multiple unit made it spill out of
     /// the column. A thumbnail wider than that is scaled down to fit.
     /// </summary>
-    private void KeepDropDownToBoxWidth()
+    internal static void KeepDropDownToBoxWidth(ComboBox combo)
     {
-        if (classCombo.GetVisualDescendants().OfType<Popup>().FirstOrDefault()?.Child is Control list)
-            list.MaxWidth = classCombo.Bounds.Width;
+        if (combo.GetVisualDescendants().OfType<Popup>().FirstOrDefault()?.Child is Control list)
+            list.MaxWidth = combo.Bounds.Width;
     }
 
     private void FillClassCombo()
