@@ -2,7 +2,13 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.VisualTree;
+using Avalonia.Input;
+using Avalonia.LogicalTree;
 using StarterNG.Application;
+using StarterNG.Classes;
+using StarterNG.Domain;
+using StarterNG.Domain.Vehicles;
+using StarterNG.Tests.Fakes;
 using StarterNG.Views;
 
 namespace StarterNG.Tests;
@@ -45,5 +51,33 @@ public class DepotMissingVehicleTests
         Assert.NotNull(list);
         Assert.Equal(combo.Bounds.Width, list.MaxWidth);
         window.Close();
+    }
+
+    [Fact]
+    public void A_card_of_an_installed_vehicle_with_no_thumbnail_shows_the_stand_in()
+    {
+        var installation = new TestInstallation(new InMemoryFileSystem()
+            .WithFile(TestInstallation.At("dynamic", "pkp", "b111", "textures.txt"),
+                      "!=b\nb111-01.mat=b111,B111"));
+        if (AppServices.CurrentOrNull is null)
+            AppServices.Initialize(installation.Paths, installation.Files, installation.Clock, installation.Environment);
+        installation.Vehicles.Load(installation.Library.Vehicles);
+        var catalog = installation.Library.Vehicles;
+        var info = new VehicleInfo(catalog, installation.Physics);
+        var consist = new Consist(catalog, info);
+        var item = new ConsistItem
+        {
+            Cars = new List<Dynamic> { consist.MakeDynamic(catalog.TextureForSkin("b111-01")!, null) }
+        };
+        consist.Insert(0, item);
+        var cards = new VehicleCards(new StackPanel(), catalog, consist, new Cargo(info, new Random(1)),
+                                     new MiniTextures(), new Cursor(StandardCursorType.Hand),
+                                     () => { }, () => { }, _ => { }, (_, _) => { });
+
+        var card = cards.BuildCard(item, 0);
+
+        string expected = $"{App.Loc["MissingMini"]}\nb111-01";
+        Assert.Contains(card.GetLogicalDescendants().OfType<Control>(),
+                        c => Equals(ToolTip.GetTip(c), expected));
     }
 }
