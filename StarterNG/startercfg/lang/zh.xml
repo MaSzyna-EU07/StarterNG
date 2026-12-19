@@ -806,6 +806,8 @@
     <String key="IniSectionAudio">音频引擎</String>
     <String key="IniSectionPhysics">更多模拟选项</String>
     <String key="IniSectionConsole">控制台</String>
+    <String key="MissingMini">此车辆没有缩略图</String>
+    <String key="MissingVehicle">未安装此车辆</String>
     <String key="ReplaceVehicle">替换</String>
     <String key="TipReplaceVehicle">用该车辆替换编组中的车辆（双击）</String>
     <String key="ReplaceWithBrowser">用浏览器中所选替换</String>

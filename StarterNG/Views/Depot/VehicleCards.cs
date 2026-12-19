@@ -107,8 +107,9 @@ public sealed class VehicleCards
             }
             else
             {
+                bool installed = _db.TextureFor(car.DataFolder, car.SkinFile, car.MmdFile) is not null;
                 minis.Children.Add(MemberFrame(
-                    MiniTextures.MissingVisual(car.SkinFile, VehicleCardStyle.ThumbHeight),
+                    MiniTextures.MissingVisual(car.SkinFile, VehicleCardStyle.ThumbHeight, installed),
                     item, car, CardCaption(item, car, index)));
             }
         }

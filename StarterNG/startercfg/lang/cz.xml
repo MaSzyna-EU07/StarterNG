@@ -783,6 +783,8 @@
     <String key="IniSectionAudio">Zvukový engine</String>
     <String key="IniSectionPhysics">Další možnosti simulace</String>
     <String key="IniSectionConsole">Konzole</String>
+    <String key="MissingMini">Vozidlo nemá miniaturu</String>
+    <String key="MissingVehicle">Vozidlo není nainstalováno</String>
     <String key="ReplaceVehicle">Nahradit</String>
     <String key="TipReplaceVehicle">Nahradit vozidlo v soupravě tímto (dvojklik)</String>
     <String key="ReplaceWithBrowser">Nahradit vozidlem vybraným v prohlížeči</String>
