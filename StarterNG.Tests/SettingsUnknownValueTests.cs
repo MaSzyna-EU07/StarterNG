@@ -77,11 +77,26 @@ public class SettingsUnknownValueTests
             Assert.DoesNotContain("dlss", Tags(list));
             Assert.DoesNotContain("dlaa", Tags(list));
             Assert.Equal("metalfx", (list.SelectedItem as ComboBoxItem)?.Tag);
-            Assert.All(new[] { "gfx.dlss.preset", "gfx.framegeneration", "gfx.reflex" }, key => Assert.False(Row(page, key).IsEnabled));
+            Assert.All(new[] { "gfx.dlss.preset", "gfx.reflex" }, key => Assert.False(Row(page, key).IsEnabled));
+            Assert.True(Row(page, "gfx.framegeneration").IsEnabled);
 
             page.Save();
 
             Assert.Contains("gfx.antialiasing metalfx\n", saved());
+        }, macOS: true);
+    }
+
+    [Fact]
+    public void On_macos_frame_generation_goes_with_metalfx_only()
+    {
+        WithPage(Standard + "gfx.antialiasing taa\n", (page, _, _) =>
+        {
+            Assert.False(Row(page, "gfx.framegeneration").IsEnabled);
+
+            var list = List(page, "AntiAliasingCb");
+            list.SelectedItem = list.Items.OfType<ComboBoxItem>().First(i => (i.Tag as string) == "metalfx");
+
+            Assert.True(Row(page, "gfx.framegeneration").IsEnabled);
         }, macOS: true);
     }
 

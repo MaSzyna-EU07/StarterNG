@@ -1249,7 +1249,8 @@
     <String key="Ini.gfx.grass.light.Desc">The grass is a physically based material, lit as the pbr materials: the sun and the sky shine through the blades, their roots are in the shade of the others, they grow in tufts, three times as dense, and the colour changes in patches. The grass and the plants of the sceneries take shades by their place.</String>
     <String key="Ini.gfx.precipitation.particles">Rain and snow particles</String>
     <String key="Ini.gfx.dlss.preset">DLSS preset</String>
-    <String key="Ini.gfx.framegeneration">Frame generation (DLSS)</String>
+    <String key="Ini.gfx.framegeneration">Frame generation (DLSS, MetalFX experimental)</String>
+    <String key="Ini.gfx.framegeneration.Desc">MetalFX on macOS is experimental: the frames come evenly only while the drawn ones hold 60 fps.</String>
     <String key="Ini.gfx.reflex">NVIDIA Reflex</String>
     <String key="Ini.gfx.gpucull">Culling on the GPU</String>
     <String key="Ini.gfx.gpucull.Desc">Faster with many objects in view. The simulator's own is off; the starter turns it on.</String>
