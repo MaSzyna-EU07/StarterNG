@@ -85,8 +85,11 @@ public sealed class SceneryRepository : ISceneryRepository
             bool binaryTerrain = sbt is not null;
             string sbtPath = Path.Combine(_paths.Scenery, sbt ?? sbtName);
             sources[sbtPath] = FileStamp.Of(_files, sbtPath);
+            // The maps in their packages, the files they were read from can be gone.
+            var index = ReadIndex(path, sources);
             bool OpensInclude(string name) =>
-                Opens(name) || (binaryTerrain && SimulatorNames.Lower(name).Contains("_ter.scm"));
+                Opens(name) || index?.Holds(name) == true ||
+                (binaryTerrain && SimulatorNames.Lower(name).Contains("_ter.scm"));
 
             (string File, string Text)? ReadInclude(string name)
             {
@@ -94,9 +97,21 @@ public sealed class SceneryRepository : ISceneryRepository
                 string full = Path.Combine(_paths.Scenery, file ?? name.Replace('\\', '/'));
                 sources[full] = FileStamp.Of(_files, full);
                 if (file is null)
-                    return null;
+                    return FromIndex(name);
 
                 string included = LegacyText.Decode(_files.ReadAllBytes(full), out var encoding);
+                encodings[file] = encoding;
+                return (file, included);
+            }
+
+            // A file there wins over its text in the index: it may have been edited since.
+            (string File, string Text)? FromIndex(string name)
+            {
+                if (index?.Text(name) is not { } bytes)
+                    return null;
+
+                string file = name.Replace('\\', '/');
+                string included = LegacyText.Decode(bytes, out var encoding);
                 encodings[file] = encoding;
                 return (file, included);
             }
@@ -115,6 +130,19 @@ public sealed class SceneryRepository : ISceneryRepository
             _log.Log($"scenery/{Path.GetFileName(path)}", ex);
             return null;
         }
+    }
+
+    /// <summary>
+    /// The index the simulator wrote of the scenery beside the packages of its maps, if
+    /// there is one it reads. Watched with the text: a conversion writes it anew.
+    /// </summary>
+    private ScenarioIndex? ReadIndex(string path, Dictionary<string, FileStamp?> sources)
+    {
+        string name = ScenarioIndex.FileName(path);
+        string? file = ResolveInclude(name);
+        string full = Path.Combine(_paths.Scenery, file ?? name);
+        sources[full] = FileStamp.Of(_files, full);
+        return file is null ? null : ScenarioIndex.Parse(_files.ReadAllBytes(full));
     }
 
     /// <summary>
