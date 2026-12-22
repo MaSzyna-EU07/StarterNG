@@ -21,16 +21,20 @@ public sealed class SceneryRepository : ISceneryRepository
     private readonly IGamePaths _paths;
     private readonly IDiagnosticsLog _log;
     private readonly SceneryParser _parser;
+    private readonly IStoredScenarioText? _storedTexts;
 
     /// <summary>The scenery folders' files and folders, listed once per load of them all.</summary>
     private readonly CaseInsensitivePaths _names;
 
-    public SceneryRepository(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, SceneryParser parser)
+    /// <param name="storedTexts">The text of a scenario stored only; without it such a scenario is not listed.</param>
+    public SceneryRepository(IFileSystem files, IGamePaths paths, IDiagnosticsLog log, SceneryParser parser,
+                             IStoredScenarioText? storedTexts = null)
     {
         _files = files;
         _paths = paths;
         _log = log;
         _parser = parser;
+        _storedTexts = storedTexts;
         _names = new CaseInsensitivePaths(files, keepListings: true);
     }
 
@@ -70,12 +74,11 @@ public sealed class SceneryRepository : ISceneryRepository
     {
         try
         {
-            if (!_files.FileExists(path))
-                return null;
-
             // Looked at ahead of the reading: changed meanwhile, it counts as changed.
             var sources = new Dictionary<string, FileStamp?> { [path] = FileStamp.Of(_files, path) };
             var encodings = new Dictionary<string, Encoding>(StringComparer.Ordinal);
+            if (OwnBytes(path, sources) is not { } ownBytes)
+                return null;
 
             // With its own .sbt the scenery's terrain comes from it, and the simulator
             // passes its terrain includes over without opening them.
@@ -116,7 +119,7 @@ public sealed class SceneryRepository : ISceneryRepository
                 return (file, included);
             }
 
-            string own = LegacyText.Decode(_files.ReadAllBytes(path), out var ownEncoding);
+            string own = LegacyText.Decode(ownBytes, out var ownEncoding);
             string text = SceneryIncludes.Inline(own, ReadInclude);
             var scenery = _parser.Parse(path, text, OpensInclude, LoadsVehicle);
             scenery.HasCompanionTimetable = binaryTerrain;
@@ -131,6 +134,27 @@ public sealed class SceneryRepository : ISceneryRepository
             return null;
         }
     }
+
+    /// <summary>
+    /// The bytes of the scenery file; of a scenario stored only, with its file gone, the text the
+    /// simulator gives of its stored scenario, which is watched then. Null when there is neither.
+    /// </summary>
+    private byte[]? OwnBytes(string path, Dictionary<string, FileStamp?> sources)
+    {
+        if (_files.FileExists(path))
+            return _files.ReadAllBytes(path);
+
+        string scenario = Path.GetFileName(path);
+        if (_storedTexts is null || ResolveInclude(StoredName(scenario)) is not { } stored)
+            return null;
+
+        string full = Path.Combine(_paths.Scenery, stored);
+        sources[full] = FileStamp.Of(_files, full);
+        return _storedTexts.Read(scenario);
+    }
+
+    /// <summary>The stored scenario of a scenario, from the scenery folder.</summary>
+    private static string StoredName(string scenario) => $"source/files/{scenario}.eu07";
 
     /// <summary>
     /// The index the simulator wrote of the scenery beside the packages of its maps, if
@@ -169,7 +193,30 @@ public sealed class SceneryRepository : ISceneryRepository
     /// </summary>
     private string? ResolveInclude(string name) => _names.Resolve(_paths.Scenery, name);
 
-    private IEnumerable<string> SceneryFiles() =>
-        _files.GetFiles(_paths.Scenery, "*.scn")
-              .Where(path => Path.GetFileName(path).FirstOrDefault() != ExcludedPrefix);
+    private IEnumerable<string> SceneryFiles()
+    {
+        var files = _files.GetFiles(_paths.Scenery, "*.scn")
+                          .Where(path => Path.GetFileName(path).FirstOrDefault() != ExcludedPrefix)
+                          .ToList();
+        return _storedTexts is null ? files : files.Concat(StoredOnlyScenarios());
+    }
+
+    /// <summary>
+    /// The scenarios stored only, named as their files would be: a stored scenario whose
+    /// <c>.scn</c> is not there. The simulator loads them from the packages of the world source.
+    /// </summary>
+    private IEnumerable<string> StoredOnlyScenarios()
+    {
+        string folder = Path.Combine(_paths.Scenery, "source", "files");
+        if (!_files.DirectoryExists(folder))
+            yield break;
+
+        const string extension = ".eu07";
+        foreach (string stored in _files.GetFiles(folder, "*.scn" + extension))
+        {
+            string scenario = Path.GetFileName(stored)[..^extension.Length];
+            if (scenario.FirstOrDefault() != ExcludedPrefix && !Opens(scenario))
+                yield return Path.Combine(_paths.Scenery, scenario);
+        }
+    }
 }
