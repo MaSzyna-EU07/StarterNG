@@ -207,6 +207,25 @@ public sealed class KeyboardConfig
         return sb.ToString();
     }
 
+    private static string BundledMacBookPath() =>
+        Path.Combine(AppContext.BaseDirectory, "startercfg", "eu07_input-keyboard-macbook.ini");
+
+    /// <summary>
+    /// The bindings of the simulator's MacBook preset (data/eu07_input-keyboard-macbook.ini of the simulator): every
+    /// command on a key a MacBook has, which lacks the numeric keypad, Insert, Delete, Home, End, Page Up, Page Down
+    /// and Pause. False, with the bindings as they were, when the starter was shipped without it.
+    /// </summary>
+    public bool LoadMacBookPreset()
+    {
+        string source = BundledMacBookPath();
+        if (!File.Exists(source))
+            return false;
+        if (string.IsNullOrEmpty(_savePath))
+            _savePath = UserConfigPath();
+        ParseSource(source);
+        return true;
+    }
+
     public void LoadDefaults()
     {
         if (string.IsNullOrEmpty(_savePath))

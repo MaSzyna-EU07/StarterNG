@@ -28,6 +28,9 @@ public partial class MainWindow : Window
 
     private const int TitleBarHeight = 32;
 
+    /// <summary>The close, minimize and zoom buttons of a macOS window with the room around them.</summary>
+    private const int MacWindowButtonsWidth = 78;
+
     // The smallest window the pages are laid out for, as MainWindow.axaml sets it.
     private const double DesignMinWidth = 1010;
     private const double DesignMinHeight = 666;
@@ -76,6 +79,9 @@ public partial class MainWindow : Window
 
         if (OperatingSystem.IsWindows())
             TopBar.Padding = new Thickness(0, TitleBarHeight, 0, 0);
+        // macOS keeps its window buttons at the top left of the bar, over the first tab otherwise.
+        else if (OperatingSystem.IsMacOS())
+            TopBar.Padding = new Thickness(MacWindowButtonsWidth, 0, 0, 0);
 
         PopulateLangCombo();
         App.Loc.LanguageChanged += OnLanguageChanged;
@@ -202,7 +208,7 @@ public partial class MainWindow : Window
 
         VersionPanel.IsVisible = true;
         LogoLink.IsVisible = true;
-        double room = width - Needed(TopBarLeft);
+        double room = width - TopBar.Padding.Left - Needed(TopBarLeft);
         if (Needed(TopBarRight) > room)
             VersionPanel.IsVisible = false;
         if (Needed(TopBarRight) > room)
@@ -701,20 +707,10 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// The scenery editor, which only some simulator builds have - said up front,
-    /// since one without it simply does not open it, and it writes to the scenery
-    /// itself. With none selected there is nothing to write to: the simulator's
-    /// wizard makes a new one.
+    /// The scenery editor on the selected scenery; with none selected, the
+    /// simulator's wizard makes a new one.
     /// </summary>
-    private async Task LaunchEditorAsync()
-    {
-        if (AppServices.Current.State.CurrentScenery is { } scenery &&
-            !await MessageBox.Show(this, string.Format(App.Loc["StartEditorWarning"], Path.GetFileName(scenery.Path)),
-                                   App.Loc["StartEditor"], MessageBoxButtons.YesNo))
-            return;
-
-        await FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
-    }
+    private Task LaunchEditorAsync() => FollowStartAsync(AppServices.Current.StartSimulation.ExecuteEditor);
 
     /// <summary>Reports a start that failed, or steps aside for the simulator that started.</summary>
     /// <param name="start">The start, run again once what stopped it is put right.</param>

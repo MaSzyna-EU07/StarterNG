@@ -220,6 +220,8 @@
                                         <ctl:ReadableSlider Name="bufferScale" Minimum="50" Maximum="100" TickFrequency="5"
                                                 IsSnapToTickEnabled="True" Value="100" />
                                     </ctl:SettingRow>
+                                    <!-- macOS only: the simulator reads it there (Retina screens); hidden elsewhere, see the constructor. -->
+                                    <ctl:KeySlot x:Name="RetinaSlot" Key="gfx.retina" />
                                     <ctl:SettingRow ConfigKey="vsync" Description="{Binding [VSyncDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="VSyncCb" Content="{Binding [VSync], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
@@ -260,6 +262,7 @@
                                             <ComboBoxItem Tag="msaax16" Content="MSAA x16" />
                                             <ComboBoxItem Tag="dlss" Content="{Binding [AaDlss], Source={x:Static starterNg:App.Loc}}" />
                                             <ComboBoxItem Tag="dlaa" Content="{Binding [AaDlaa], Source={x:Static starterNg:App.Loc}}" />
+                                            <ComboBoxItem Tag="metalfx" Content="{Binding [AaMetalFx], Source={x:Static starterNg:App.Loc}}" />
                                         </ComboBox>
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupTexturesRow" Label="{Binding [GroupTextures], Source={x:Static starterNg:App.Loc}}"
@@ -310,9 +313,19 @@
                                     <ctl:SettingRow ConfigKey="gfx.postfx.chromaticaberration.enabled">
                                         <CheckBox x:Name="ChromaticAberrationCb" Content="{Binding [ChromaticAberration], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="treegenx.wind" />
+                                    <ctl:KeySlot Key="gfx.grass.classic" />
+                                    <ctl:KeySlot Key="gfx.grass.ground" />
+                                    <ctl:KeySlot Key="gfx.grass.far" />
+                                    <ctl:KeySlot Key="gfx.grass.light" />
                                     <ctl:SettingRow ConfigKey="gfx.smoke">
                                         <CheckBox x:Name="SmokeDisplayCb" Content="{Binding [SmokeDisplay], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:KeySlot Key="treegenx.translucency" />
+                                    <ctl:KeySlot Key="treegenx.classic" />
+                                    <ctl:KeySlot Key="treegenx.lodfade" />
+                                    <ctl:KeySlot Key="gfx.wind.gusts" />
+                                    <ctl:KeySlot Key="treegenx.detail" />
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
@@ -798,6 +811,7 @@
                                     <ctl:KeySlot Key="physics.sleepheld" />
                                     <ctl:KeySlot Key="physics.roadlod" />
                                     <ctl:KeySlot Key="sound.asyncload" />
+                                    <ctl:KeySlot Key="models.asyncload" />
                                     <ctl:KeySlot Key="file.binary.terrain" />
                                     <ctl:SettingRow ConfigKey="convertmodels" Description="{Binding [ExtendedModelConversionDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="ConvertModelsCb" Content="{Binding [ExtendedModelConversion], Source={x:Static starterNg:App.Loc}}" />

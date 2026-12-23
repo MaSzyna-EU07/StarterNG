@@ -26,6 +26,23 @@ public class StartSimulationTests
     }
 
     [Fact]
+    public void On_macos_the_program_of_maszyna_app_runs_in_the_game_folder()
+    {
+        string program = TestInstallation.At("MaSzyna.app", "Contents", "MacOS", "eu07");
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(program, "\u00cf\u00fa\u00ed\u00fe"));
+        installation.Environment.IsLinux = false;
+        installation.Environment.IsMacOS = true;
+        installation.SettingsStore.Settings.SelectExeAutomatically = true;
+
+        var result = start.Execute(freeFly: false, saveSettings: false);
+
+        Assert.Equal(SimulationStartOutcome.Started, result.Outcome);
+        Assert.Equal(Path.GetFullPath(program), launcher.Executable);
+        Assert.Equal(installation.Paths.Root, launcher.WorkingDirectory);
+        Assert.Equal("-s", launcher.Arguments![0]);
+    }
+
+    [Fact]
     public void With_the_physics_log_on_the_launch_is_noted_for_the_tapes()
     {
         var (start, launcher, installation) = Rig(files => files.WithExecutable(Build), sceneryClock: "07:52");

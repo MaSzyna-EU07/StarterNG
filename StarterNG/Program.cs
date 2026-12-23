@@ -10,7 +10,8 @@ namespace StarterNG;
 static class Program
 {
 
-    private static bool _softwareRender;
+    // What --software-render is looked for in; none for the designer, which calls BuildAvaloniaApp itself.
+    private static string[] _args = Array.Empty<string>();
 
     [STAThread]
     public static void Main(string[] args)
@@ -19,7 +20,7 @@ static class Program
         var graphics = SystemGraphicsLibraries.TakeOnWindows();
         graphics?.ServeTo(typeof(Win32PlatformOptions).Assembly);
 
-        _softwareRender = SoftwareRender.AskedIn(args);
+        _args = args;
 
         // Composition root first: everything below, including the crash handlers,
         // resolves its collaborators from this graph.
@@ -73,14 +74,14 @@ static class Program
         };
     }
 
-    // Without the switch the graphics card draws, into the window surfaces.
-    private static AppBuilder WithSoftwareRenderIfAsked(this AppBuilder builder) =>
-        WindowSurfaces.ApplyTo(builder, _softwareRender);
+    // On Windows the processor draws; on X11 the graphics card, unless --software-render.
+    private static AppBuilder WithSoftwareRender(this AppBuilder builder) =>
+        SoftwareRender.ApplyTo(builder, _args);
 
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithSoftwareRenderIfAsked()
+            .WithSoftwareRender()
             .WithInterFont()
             .WithDiagnosticsLogging()
             .AfterSetup(_ => LogUiExceptions());

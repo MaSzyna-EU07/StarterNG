@@ -78,9 +78,35 @@ public class SceneryWeatherTests
     {
         var weather = new SceneryWeather { Overcast = 0.42, OvercastRandom = true };
 
-        Assert.Equal(-1.5, weather.EffectiveOvercast(new StubRandom()));
+        Assert.Equal(0, weather.EffectiveOvercast(new StubRandom()));
         Assert.Equal(0.42, new SceneryWeather { Overcast = 0.42 }.EffectiveOvercast(new StubRandom()));
     }
+
+    [Fact]
+    public void No_random_overcast_preset_is_one_the_simulator_would_draw_again()
+    {
+        var weather = new SceneryWeather { OvercastRandom = true };
+
+        for (int i = 0; i < 10; i++)
+            Assert.InRange(weather.EffectiveOvercast(new StubRandom(i)), 0, 2);
+    }
+
+    [Fact]
+    public void A_negative_overcast_in_the_scenery_is_read_as_random()
+    {
+        var weather = TestScenery.Parser(new DateTime(2026, 1, 1))
+            .Parse("scenery/x.scn", "atmo 0 0 0 50 900 0 0 0 -1.5 endatmo").Weather;
+
+        Assert.True(weather.OvercastRandom);
+        Assert.False(weather.Changed);
+    }
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(1, true)]
+    [InlineData(-10, true)]
+    public void Precipitation_is_snow_at_or_below_one_degree(double temperature, bool snow) =>
+        Assert.Equal(snow, SceneryWeather.Snows(temperature));
 
     private static string Rewritten(string scn) =>
         SceneryWeatherWriter.Rewrite(scn, new SceneryWeather(), new StubRandom());

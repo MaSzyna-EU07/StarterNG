@@ -80,6 +80,20 @@ public class TrainsetDisplayTests
     }
 
     [Fact]
+    public void The_standard_mode_changes_the_crew_but_not_in_the_simulators_own_consists()
+    {
+        var standard = Mode(advanced: false);
+        var decor = new Trainset("trainset a tor 0 0 //$decor\nnode -1 0 v1 dynamic d s m 0 headdriver 3 0 enddynamic\nendtrainset");
+
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(), standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(driver: "nobody"), standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(null, standard));
+        Assert.False(TrainsetDisplay.CrewEditableIn(Consist(description: "-ai"), standard));
+        Assert.False(TrainsetDisplay.CrewEditableIn(decor, standard));
+        Assert.True(TrainsetDisplay.CrewEditableIn(Consist(description: "-ai"), Mode(advanced: true)));
+    }
+
+    [Fact]
     public void The_filters_work_in_the_advanced_mode()
     {
         var settings = Mode(advanced: true);

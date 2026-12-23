@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -32,12 +33,19 @@ public static class ResolutionChoices
         new(1280, 1024), new(1024, 768)
     };
 
+    /// <summary>The heights the sizes of a monitor of its own shape are offered at (as macOS lists them for an ultrawide).</summary>
+    private static readonly int[] ShapeHeights = { 2160, 1600, 1440, 1200, 1080, 972, 900, 864, 810, 720 };
+
+    /// <summary>The shapes of <see cref="Usual"/>: a monitor of another one (21:9, 32:9) gets sizes of its own shape too.</summary>
+    private static readonly double[] UsualShapes = { 16.0 / 9, 16.0 / 10, 5.0 / 4, 4.0 / 3 };
+
     /// <param name="monitors">The monitors, the primary one first; empty where they cannot be told.</param>
     /// <param name="current">The size asked for now, kept on the list whatever it is.</param>
     public static IReadOnlyList<ResolutionChoice> For(IReadOnlyCollection<ScreenSize> monitors, ScreenSize current)
     {
         var known = monitors.Where(IsReal).Distinct().ToList();
-        var rest = Usual.Where(size => known.Count == 0 || known.Any(m => Fits(size, m)));
+        var rest = Usual.Where(size => known.Count == 0 || known.Any(m => Fits(size, m)))
+            .Concat(known.SelectMany(OfTheShapeOf));
         if (IsReal(current))
             rest = rest.Append(current);
 
@@ -50,6 +58,20 @@ public static class ResolutionChoices
     }
 
     private static bool IsReal(ScreenSize size) => size.Width > 0 && size.Height > 0;
+
+    /// <summary>
+    /// Sizes of the monitor's own shape that fit on it, where the usual ones have another: an ultrawide of 3008x1269 gets
+    /// 2560x1080, 2304x972, 1920x810 and the like. The width is rounded to 8 pixels.
+    /// </summary>
+    private static IEnumerable<ScreenSize> OfTheShapeOf(ScreenSize monitor)
+    {
+        double shape = (double)monitor.Width / monitor.Height;
+        if (UsualShapes.Any(usual => Math.Abs(shape / usual - 1) < 0.02))
+            return Enumerable.Empty<ScreenSize>();
+        return ShapeHeights
+            .Select(height => new ScreenSize((int)Math.Round(height * shape / 8) * 8, height))
+            .Where(size => Fits(size, monitor));
+    }
 
     private static bool Fits(ScreenSize size, ScreenSize monitor) =>
         size.Width <= monitor.Width && size.Height <= monitor.Height;

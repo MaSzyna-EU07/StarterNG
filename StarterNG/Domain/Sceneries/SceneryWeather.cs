@@ -8,7 +8,14 @@ public sealed class SceneryWeather
     public const int FogMin = 10;
     public const int FogMax = 10000;
 
-    private static readonly double[] OvercastPresets = { -1.5, 0, 0.3, 0.7, 1, 1.1, 1.5 };
+    /// <summary>
+    /// What the simulator makes of each: up to 0.1 clear, 0.5 scattered, 0.9 broken,
+    /// 1 overcast; above 1 it rains or snows, the denser from 1.35 on.
+    /// </summary>
+    private static readonly double[] OvercastPresets = { 0, 0.3, 0.7, 1, 1.1, 1.5 };
+
+    /// <summary>The simulator rains above 1 °C and snows at that or below.</summary>
+    public static bool Snows(double temperature) => temperature <= 1;
 
     private string _authoredTime = "10:30";
     private string _authoredTimeOverride = "10:30";

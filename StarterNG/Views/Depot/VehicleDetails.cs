@@ -280,8 +280,8 @@ public sealed class VehicleDetails
         };
         driver.MinWidth = 0;
         driver.HorizontalAlignment = HorizontalAlignment.Stretch;
-        // Shown but not changed in the standard mode: who drives is for the advanced one.
-        driver.IsEnabled = AppServices.Current.Settings.AdvancedSettings;
+        // Shown but not changed in the standard mode in the simulator's own consists.
+        driver.IsEnabled = TrainsetDisplay.CrewEditableIn(_consist.EditingTrainset, AppServices.Current.Settings);
 
         var rows = new StackPanel();
         rows.Children.Add(Row(App.Loc["CrewLabel"], driver));

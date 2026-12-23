@@ -286,7 +286,11 @@ public sealed class SceneryParser
 
         if (numbers.Count >= 6 &&
             double.TryParse(numbers[^1], NumberStyles.Float, CultureInfo.InvariantCulture, out double overcast))
-            weather.Overcast = overcast;
+        {
+            // The simulator draws a negative overcast anew each run, from 0 up to its size.
+            weather.OvercastRandom = overcast < 0;
+            weather.Overcast = Math.Max(overcast, 0);
+        }
     }
 
     private static string? MatchAllDirectives(string content, string letter)

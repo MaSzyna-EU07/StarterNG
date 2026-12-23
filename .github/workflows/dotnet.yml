@@ -26,7 +26,7 @@ env:
   TEST_PROJECT_PATH: StarterNG.Tests/StarterNG.Tests.csproj
 
 jobs:
-  # On both systems the packages are built for: paths, encodings and the file
+  # On every system the packages are built for: paths, encodings and the file
   # system differ, and that is where these tests earn their keep.
   test:
     name: Tests (${{ matrix.name }})
@@ -41,6 +41,9 @@ jobs:
 
           - name: Linux x64
             os: ubuntu-22.04
+
+          - name: macOS arm64
+            os: macos-15
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -132,6 +135,12 @@ jobs:
             artifact: StarterNG-linux-x64
             package: artifacts/StarterNG-linux-x64.tar.gz
 
+          - name: macOS arm64
+            os: macos-15
+            rid: osx-arm64
+            artifact: StarterNG-macos-arm64
+            package: artifacts/StarterNG-macos-arm64.zip
+
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
 
@@ -197,6 +206,18 @@ jobs:
             -czf "${{ matrix.package }}" \
             .
 
+      # Starter.app, signed ad hoc; ditto keeps its link and modes in the zip.
+      - name: Package macOS build
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.number }}
+        run: |
+          mkdir -p artifacts
+
+          tools/macos_app.sh "publish/${{ matrix.rid }}" publish/app "$VERSION"
+          ditto -c -k --keepParent publish/app/Starter.app "${{ matrix.package }}"
+
       # A fork's pull request is built, to prove it builds, but its binaries are not
       # handed out under the repository's name.
       - name: Upload artifact
@@ -244,7 +265,7 @@ jobs:
 
       - name: Checksum the packages
         working-directory: dist
-        run: sha256sum StarterNG-windows-x64.zip StarterNG-linux-x64.tar.gz | tee SHA256SUMS.txt
+        run: sha256sum StarterNG-windows-x64.zip StarterNG-linux-x64.tar.gz StarterNG-macos-arm64.zip | tee SHA256SUMS.txt
 
       - name: Publish the release
         if: github.ref_name == 'main'
@@ -273,6 +294,7 @@ jobs:
           gh release create "$TAG" \
             dist/StarterNG-windows-x64.zip \
             dist/StarterNG-linux-x64.tar.gz \
+            dist/StarterNG-macos-arm64.zip \
             dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
@@ -296,6 +318,7 @@ jobs:
           gh release create staging \
             dist/StarterNG-windows-x64.zip \
             dist/StarterNG-linux-x64.tar.gz \
+            dist/StarterNG-macos-arm64.zip \
             dist/SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

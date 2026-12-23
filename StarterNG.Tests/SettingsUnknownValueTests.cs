@@ -16,10 +16,20 @@ public class SettingsUnknownValueTests
     // The standard mode already, unless a test moves to it.
     private const string Standard = "starter.settings.standard yes\n";
 
-    private static void WithPage(string ini, Action<StarterNG.Views.Settings, AppServices, Func<string>> act)
+    private static void WithPage(string ini, Action<StarterNG.Views.Settings, AppServices, Func<string>> act,
+                                 bool macOS = false)
     {
         var installation = new TestInstallation(new InMemoryFileSystem());
-        installation.Environment.AsWindows();
+        if (macOS)
+        {
+            installation.Environment.IsLinux = false;
+            installation.Environment.IsMacOS = true;
+            installation.Environment.With("HOME", "/Users/kolejarz");
+        }
+        else
+        {
+            installation.Environment.AsWindows();
+        }
         var services = AppServices.Initialize(installation.Paths, installation.Files, installation.Clock,
                                               installation.Environment);
         string path = services.SettingsPaths.UserConfigPath();
@@ -54,6 +64,66 @@ public class SettingsUnknownValueTests
     private static string? Note(StarterNG.Views.Settings page, string key) =>
         Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
             .First(row => row.ConfigKey == key).UnknownValue;
+
+    private static List<string?> Tags(ComboBox list) => list.Items.OfType<ComboBoxItem>().Select(i => i.Tag as string).ToList();
+
+    [Fact]
+    public void On_macos_metalfx_is_offered_in_place_of_dlss_shown_and_kept_on_a_save()
+    {
+        WithPage(Standard + "gfx.antialiasing metalfx\n", (page, _, saved) =>
+        {
+            var list = List(page, "AntiAliasingCb");
+            Assert.Contains("metalfx", Tags(list));
+            Assert.DoesNotContain("dlss", Tags(list));
+            Assert.DoesNotContain("dlaa", Tags(list));
+            Assert.Equal("metalfx", (list.SelectedItem as ComboBoxItem)?.Tag);
+            Assert.All(new[] { "gfx.dlss.preset", "gfx.reflex" }, key => Assert.False(Row(page, key).IsEnabled));
+            Assert.True(Row(page, "gfx.framegeneration").IsEnabled);
+
+            page.Save();
+
+            Assert.Contains("gfx.antialiasing metalfx\n", saved());
+        }, macOS: true);
+    }
+
+    [Fact]
+    public void On_macos_frame_generation_goes_with_metalfx_only()
+    {
+        WithPage(Standard + "gfx.antialiasing taa\n", (page, _, _) =>
+        {
+            Assert.False(Row(page, "gfx.framegeneration").IsEnabled);
+
+            var list = List(page, "AntiAliasingCb");
+            list.SelectedItem = list.Items.OfType<ComboBoxItem>().First(i => (i.Tag as string) == "metalfx");
+
+            Assert.True(Row(page, "gfx.framegeneration").IsEnabled);
+        }, macOS: true);
+    }
+
+    [Theory]
+    [InlineData("metalfx", false)]
+    [InlineData("dlss", true)]
+    public void An_anti_aliasing_this_system_does_not_offer_stays_in_the_file(string word, bool macOS)
+    {
+        WithPage(Standard + $"gfx.antialiasing {word}\nfieldofview 45\n", (page, _, saved) =>
+        {
+            Assert.False(page.HasUnsavedChanges);
+
+            page.Save();
+
+            Assert.Contains($"gfx.antialiasing {word}\n", saved());
+        }, macOS);
+    }
+
+    [Fact]
+    public void Elsewhere_metalfx_is_not_offered()
+    {
+        WithPage(Standard, (page, _, _) =>
+        {
+            Assert.DoesNotContain("metalfx", Tags(List(page, "AntiAliasingCb")));
+            Assert.True(Row(page, "gfx.reflex").IsEnabled);
+        });
+    }
 
     [Fact]
     public void A_renderer_word_is_on_the_list_chosen_and_saved_as_it_is()

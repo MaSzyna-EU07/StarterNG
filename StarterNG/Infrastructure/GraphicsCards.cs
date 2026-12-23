@@ -13,7 +13,7 @@ namespace StarterNG.Infrastructure;
 
 /// <summary>
 /// The names and memory of the machine's graphics cards, the one a simulator
-/// runs on first. Nothing on macOS, where the simulator does not run natively.
+/// runs on first. Nothing on macOS: an Apple Silicon Mac has one GPU, which the simulator gets without asking.
 /// </summary>
 public sealed class GraphicsCards
 {

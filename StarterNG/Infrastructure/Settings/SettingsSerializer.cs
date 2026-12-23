@@ -546,6 +546,7 @@ public sealed class SettingsSerializer
         "taa" => AntiAliasingMode.Taa,
         "dlss" => AntiAliasingMode.Dlss,
         "dlaa" => AntiAliasingMode.Dlaa,
+        "metalfx" => AntiAliasingMode.MetalFx,
         _ => null
     };
 
@@ -558,6 +559,7 @@ public sealed class SettingsSerializer
         AntiAliasingMode.Taa => "taa",
         AntiAliasingMode.Dlss => "dlss",
         AntiAliasingMode.Dlaa => "dlaa",
+        AntiAliasingMode.MetalFx => "metalfx",
         _ => "off"
     };
 
