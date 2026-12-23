@@ -92,7 +92,8 @@ public sealed class StartSimulation
         return trainset.Vehicles.Any(CanStart);
     }
 
-    public SimulationStartResult Execute(bool freeFly, bool saveSettings)
+    /// <param name="vr">In a VR headset, for this run alone; the simulator has to take it (<see cref="VrSupport"/>).</param>
+    public SimulationStartResult Execute(bool freeFly, bool saveSettings, bool vr = false)
     {
         var scenery = _state.CurrentScenery;
         var trainset = _state.CurrentTrainset;
@@ -151,7 +152,7 @@ public sealed class StartSimulation
             ? new[] { "-s", exportName }
             : new[] { "-s", exportName, "-v", vehicle };
 
-        return Launch(arguments);
+        return Launch(vr ? [.. arguments, VrSupport.Argument] : arguments);
     }
 
     /// <summary>

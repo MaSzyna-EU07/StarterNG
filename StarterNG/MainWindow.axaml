@@ -100,7 +100,7 @@
             <!-- The other ways to start - without saving, free fly - were only under the
                  right button; the arrow beside it says they exist. The editor is not one
                  of them: it opens the scenery itself, so it has a button of its own. -->
-            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" Margin="3">
+            <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="4" Margin="3">
                 <Button Name="startButton" Classes="Start" Height="42"
                         TabIndex="9"
                         Click="StartButton_OnClick"
@@ -111,11 +111,22 @@
                         ToolTip.Tip="{Binding [StartMore], Source={x:Static starterNg:App.Loc}}">
                     <materialIcons:MaterialIcon Kind="ChevronUp" Width="20" Height="20" />
                 </Button>
-                <Button Name="startEditorButton" Grid.Column="2" Classes="Flat" Height="42" Padding="14,0"
-                        TabIndex="11" Cursor="Hand" VerticalContentAlignment="Center"
+                <!-- Only with a simulator that takes it; see UpdateVrButton. -->
+                <Button Name="startVrButton" Grid.Column="2" Classes="Flat" Height="42" Padding="14,0"
+                        TabIndex="11" Cursor="Hand" VerticalContentAlignment="Center" IsVisible="False"
+                        Click="StartVrButton_OnClick"
+                        AutomationProperties.Name="{Binding [StartVr], Source={x:Static starterNg:App.Loc}}"
+                        ToolTip.Tip="{Binding [StartVrTip], Source={x:Static starterNg:App.Loc}}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <materialIcons:MaterialIcon Kind="VirtualReality" Width="20" Height="20" />
+                        <TextBlock Text="{Binding [StartVr], Source={x:Static starterNg:App.Loc}}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Name="startEditorButton" Grid.Column="3" Classes="Flat" Height="42" Padding="14,0"
+                        TabIndex="12" Cursor="Hand" VerticalContentAlignment="Center"
                         Click="StartEditorButton_OnClick" />
-                <Button Name="startEditorMoreButton" Grid.Column="3" Classes="Flat" Width="36" Height="42" Padding="0"
-                        TabIndex="12" Cursor="Hand" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                <Button Name="startEditorMoreButton" Grid.Column="4" Classes="Flat" Width="36" Height="42" Padding="0"
+                        TabIndex="13" Cursor="Hand" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         Click="StartEditorMoreButton_OnClick"
                         ToolTip.Tip="{Binding [StartEditorWizard], Source={x:Static starterNg:App.Loc}}">
                     <materialIcons:MaterialIcon Kind="ChevronUp" Width="20" Height="20" />

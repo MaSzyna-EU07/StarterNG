@@ -723,6 +723,8 @@
     <String key="StartUnsavedWithout">Discard changes and start</String>
     <String key="StartMore">More ways to start</String>
     <String key="StartFreeFly">Start with no vehicle</String>
+    <String key="StartVr">Start in VR</String>
+    <String key="StartVrTip">Starts the simulator in a VR headset, through OpenXR. With no headset connected it runs in its window.</String>
     <String key="StartEditorShort">Scenery editor</String>
     <String key="StartEditorWizard">Create a new scenery</String>
     <String key="StartEditorWizardTip">The new scenery wizard in the simulator's editor.</String>

@@ -723,6 +723,8 @@
     <String key="StartUnsavedWithout">Odrzuć zmiany i uruchom</String>
     <String key="StartMore">Inne sposoby uruchomienia</String>
     <String key="StartFreeFly">Uruchom bez pojazdu</String>
+    <String key="StartVr">Uruchom w trybie VR</String>
+    <String key="StartVrTip">Uruchamia symulator w goglach VR, przez OpenXR. Bez podłączonych gogli działa w oknie.</String>
     <String key="StartEditorShort">Edytor scenerii</String>
     <String key="StartEditorWizard">Utwórz nową scenerię</String>
     <String key="StartEditorWizardTip">Kreator nowej scenerii w edytorze symulatora.</String>

@@ -717,6 +717,8 @@
     <String key="StartUnsavedWithout">Discard changes and start</String> <!-- untranslated -->
     <String key="StartMore">更多启动方式</String>
     <String key="StartFreeFly">不加载车辆直接开始</String>
+    <String key="StartVr">以 VR 模式启动</String>
+    <String key="StartVrTip">通过 OpenXR 在 VR 头显中启动模拟器。未连接头显时在窗口中运行。</String>
     <String key="StartEditorShort">线路编辑器</String>
     <String key="StartEditorWizard">创建新线路</String>
     <String key="StartEditorWizardTip">模拟器编辑器中的新线路向导。</String>

@@ -697,6 +697,8 @@
     <String key="StartUnsavedWithout">Módosítások elvetése és indítás</String>
     <String key="StartMore">További indítási módok</String>
     <String key="StartFreeFly">Indítás jármű nélkül</String>
+    <String key="StartVr">Indítás VR módban</String>
+    <String key="StartVrTip">A szimulátort VR-szemüvegben indítja, OpenXR-en keresztül. Csatlakoztatott szemüveg nélkül ablakban fut.</String>
     <String key="StartEditorShort">Pályaszerkesztő</String>
     <String key="StartEditorWizard">Új színtér létrehozása</String>
     <String key="StartEditorWizardTip">Új színtér varázsló a szimulátor szerkesztőjében.</String>
