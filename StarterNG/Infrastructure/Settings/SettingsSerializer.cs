@@ -455,7 +455,7 @@ public sealed class SettingsSerializer
     private static void SetName(ConfigFile c, string key, string name)
     {
         if (name.Length > 0)
-            c.Set(key, name.Contains(' ') ? $"\"{name}\"" : name);
+            c.Set(key, AudioNames.InTheFile(name));
         else if (c.Has(key))
             c.Remove(key);
     }

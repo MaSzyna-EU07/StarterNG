@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace StarterNG.Infrastructure;
 
@@ -18,141 +17,194 @@ public sealed record AudioChoices(IReadOnlyList<string> Devices, IReadOnlyList<s
 /// device open, so the default one is opened for a moment. An older library (OpenAL Soft before
 /// 1.19 lists no resamplers), or none at all, gives what it can and empty lists for the rest.
 /// </summary>
-public static unsafe class OpenAlProbe
+public static class OpenAlProbe
 {
-    private const int AlcDeviceSpecifier = 0x1005;
-    private const int AlcAllDevicesSpecifier = 0x1013;
-    private const int AlcNumHrtfSpecifiers = 0x1994;
-    private const int AlcHrtfSpecifier = 0x1995;
-    private const int AlNumResamplers = 0x1210;
-    private const int AlResamplerName = 0x1213;
-
     /// <summary>The file of the library in the simulator's folder.</summary>
     public static string LibraryFile => OperatingSystem.IsWindows() ? "OpenAL32.dll" : "libopenal.so.1";
 
     public static AudioChoices Read(string gameFolder)
     {
         // The library stays loaded: OpenAL Soft keeps threads of its own, unloading it under them is not safe.
-        if (!NativeLibrary.TryLoad(Path.Combine(gameFolder, LibraryFile), out IntPtr library))
-            return AudioChoices.None;
+        IntPtr library = Load(gameFolder, OperatingSystem.IsLinux(), NativeLibrary.TryLoad);
+        return library == IntPtr.Zero
+            ? AudioChoices.None
+            : Read(name => NativeLibrary.TryGetExport(library, name, out IntPtr address) ? address : IntPtr.Zero);
+    }
+
+    internal delegate bool Loader(string path, out IntPtr library);
+
+    // The simulator on Linux plays through the system's library where its folder holds none.
+    internal static IntPtr Load(string gameFolder, bool systemToo, Loader load)
+    {
+        if (load(Path.Combine(gameFolder, LibraryFile), out IntPtr library))
+            return library;
+        return systemToo && load(LibraryFile, out library) ? library : IntPtr.Zero;
+    }
+
+    /// <summary>Asks a library given by the addresses of its functions, zero for one it lacks.</summary>
+    internal static AudioChoices Read(Func<string, IntPtr> export)
+    {
         try
         {
-            return new Api(library).Read();
+            return new OpenAlLibrary(export).Choices();
         }
         catch (EntryPointNotFoundException)
         {
             return AudioChoices.None;
         }
     }
+}
 
-    /// <summary>The entry points of one library; the extension ones are null where it lacks them.</summary>
-    private sealed class Api
+/// <summary>The functions of one OpenAL library; the extension ones are null where it lacks them.</summary>
+internal sealed class OpenAlLibrary
+{
+    internal const int AlcDeviceSpecifier = 0x1005;
+    internal const int AlcAllDevicesSpecifier = 0x1013;
+    internal const int AlcNumHrtfSpecifiers = 0x1994;
+    internal const int AlcHrtfSpecifier = 0x1995;
+    internal const int AlNumResamplers = 0x1210;
+    internal const int AlResamplerName = 0x1213;
+
+    // Only plain numbers and addresses cross over, so NativeAOT compiles the calls ahead.
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate byte IsExtensionPresent(IntPtr device, IntPtr name);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate IntPtr GetString(IntPtr device, int name);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate IntPtr OpenDevice(IntPtr name);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate byte CloseDevice(IntPtr device);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate IntPtr CreateContext(IntPtr device, IntPtr attributes);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate byte MakeContextCurrent(IntPtr context);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void DestroyContext(IntPtr context);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate void GetDeviceInteger(IntPtr device, int name, int size, out int value);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate int GetInteger(int name);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate IntPtr GetDeviceStringAt(IntPtr device, int name, int index);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    internal delegate IntPtr GetStringAt(int name, int index);
+
+    private readonly IsExtensionPresent _isExtensionPresent;
+    private readonly GetString _getString;
+    private readonly OpenDevice _openDevice;
+    private readonly CloseDevice _closeDevice;
+    private readonly CreateContext _createContext;
+    private readonly MakeContextCurrent _makeContextCurrent;
+    private readonly DestroyContext _destroyContext;
+    private readonly GetDeviceInteger _getDeviceInteger;
+    private readonly GetInteger _getInteger;
+    private readonly GetDeviceStringAt? _getDeviceStringAt;
+    private readonly GetStringAt? _getStringAt;
+
+    public OpenAlLibrary(Func<string, IntPtr> export)
     {
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, byte*, byte> _alcIsExtensionPresent;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, int, byte*> _alcGetString;
-        private readonly delegate* unmanaged[Cdecl]<byte*, IntPtr> _alcOpenDevice;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, byte> _alcCloseDevice;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, int*, IntPtr> _alcCreateContext;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, byte> _alcMakeContextCurrent;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, void> _alcDestroyContext;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, int, int, int*, void> _alcGetIntegerv;
-        private readonly delegate* unmanaged[Cdecl]<int, int> _alGetInteger;
-        private readonly delegate* unmanaged[Cdecl]<IntPtr, int, int, byte*> _alcGetStringiSOFT;
-        private readonly delegate* unmanaged[Cdecl]<int, int, byte*> _alGetStringiSOFT;
+        _isExtensionPresent = Required<IsExtensionPresent>(export, "alcIsExtensionPresent");
+        _getString = Required<GetString>(export, "alcGetString");
+        _openDevice = Required<OpenDevice>(export, "alcOpenDevice");
+        _closeDevice = Required<CloseDevice>(export, "alcCloseDevice");
+        _createContext = Required<CreateContext>(export, "alcCreateContext");
+        _makeContextCurrent = Required<MakeContextCurrent>(export, "alcMakeContextCurrent");
+        _destroyContext = Required<DestroyContext>(export, "alcDestroyContext");
+        _getDeviceInteger = Required<GetDeviceInteger>(export, "alcGetIntegerv");
+        _getInteger = Required<GetInteger>(export, "alGetInteger");
+        // OpenAL Soft exports its extension functions too.
+        _getDeviceStringAt = Optional<GetDeviceStringAt>(export, "alcGetStringiSOFT");
+        _getStringAt = Optional<GetStringAt>(export, "alGetStringiSOFT");
+    }
 
-        public Api(IntPtr library)
+    public AudioChoices Choices()
+    {
+        int deviceList = HasExtension("ALC_ENUMERATE_ALL_EXT") ? AlcAllDevicesSpecifier : AlcDeviceSpecifier;
+        List<string> devices = NameList(_getString(IntPtr.Zero, deviceList));
+
+        IntPtr device = _openDevice(IntPtr.Zero);
+        if (device == IntPtr.Zero)
+            return new AudioChoices(devices, Array.Empty<string>(), Array.Empty<string>());
+        try
         {
-            _alcIsExtensionPresent = (delegate* unmanaged[Cdecl]<IntPtr, byte*, byte>)NativeLibrary.GetExport(library, "alcIsExtensionPresent");
-            _alcGetString = (delegate* unmanaged[Cdecl]<IntPtr, int, byte*>)NativeLibrary.GetExport(library, "alcGetString");
-            _alcOpenDevice = (delegate* unmanaged[Cdecl]<byte*, IntPtr>)NativeLibrary.GetExport(library, "alcOpenDevice");
-            _alcCloseDevice = (delegate* unmanaged[Cdecl]<IntPtr, byte>)NativeLibrary.GetExport(library, "alcCloseDevice");
-            _alcCreateContext = (delegate* unmanaged[Cdecl]<IntPtr, int*, IntPtr>)NativeLibrary.GetExport(library, "alcCreateContext");
-            _alcMakeContextCurrent = (delegate* unmanaged[Cdecl]<IntPtr, byte>)NativeLibrary.GetExport(library, "alcMakeContextCurrent");
-            _alcDestroyContext = (delegate* unmanaged[Cdecl]<IntPtr, void>)NativeLibrary.GetExport(library, "alcDestroyContext");
-            _alcGetIntegerv = (delegate* unmanaged[Cdecl]<IntPtr, int, int, int*, void>)NativeLibrary.GetExport(library, "alcGetIntegerv");
-            _alGetInteger = (delegate* unmanaged[Cdecl]<int, int>)NativeLibrary.GetExport(library, "alGetInteger");
-            // OpenAL Soft exports its extension functions too; a library without them leaves these null.
-            NativeLibrary.TryGetExport(library, "alcGetStringiSOFT", out IntPtr getStringi);
-            _alcGetStringiSOFT = (delegate* unmanaged[Cdecl]<IntPtr, int, int, byte*>)getStringi;
-            NativeLibrary.TryGetExport(library, "alGetStringiSOFT", out IntPtr alGetStringi);
-            _alGetStringiSOFT = (delegate* unmanaged[Cdecl]<int, int, byte*>)alGetStringi;
+            return new AudioChoices(devices, HrtfProfiles(device), Resamplers(device));
         }
-
-        public AudioChoices Read()
+        finally
         {
-            int deviceList = HasExtension("ALC_ENUMERATE_ALL_EXT\0"u8) ? AlcAllDevicesSpecifier : AlcDeviceSpecifier;
-            List<string> devices = NameList(_alcGetString(IntPtr.Zero, deviceList));
-
-            IntPtr device = _alcOpenDevice(null);
-            if (device == IntPtr.Zero)
-                return new AudioChoices(devices, Array.Empty<string>(), Array.Empty<string>());
-            try
-            {
-                return new AudioChoices(devices, HrtfProfiles(device), Resamplers(device));
-            }
-            finally
-            {
-                _alcCloseDevice(device);
-            }
-        }
-
-        private bool HasExtension(ReadOnlySpan<byte> name)
-        {
-            fixed (byte* text = name)
-                return _alcIsExtensionPresent(IntPtr.Zero, text) != 0;
-        }
-
-        private List<string> HrtfProfiles(IntPtr device)
-        {
-            var names = new List<string>();
-            if (_alcGetStringiSOFT == null)
-                return names;
-            int count = 0;
-            _alcGetIntegerv(device, AlcNumHrtfSpecifiers, 1, &count);
-            for (int index = 0; index < count; index++)
-                names.Add(Utf8(_alcGetStringiSOFT(device, AlcHrtfSpecifier, index)));
-            return names;
-        }
-
-        private List<string> Resamplers(IntPtr device)
-        {
-            var names = new List<string>();
-            if (_alGetStringiSOFT == null)
-                return names;
-            IntPtr context = _alcCreateContext(device, null);
-            if (context == IntPtr.Zero)
-                return names;
-            try
-            {
-                _alcMakeContextCurrent(context);
-                int count = _alGetInteger(AlNumResamplers);
-                for (int index = 0; index < count; index++)
-                    names.Add(Utf8(_alGetStringiSOFT(AlResamplerName, index)));
-            }
-            finally
-            {
-                _alcMakeContextCurrent(IntPtr.Zero);
-                _alcDestroyContext(context);
-            }
-            return names;
+            _closeDevice(device);
         }
     }
 
-    private static string Utf8(byte* text) => text == null ? "" : Marshal.PtrToStringUTF8((IntPtr)text) ?? "";
+    private static T? Optional<T>(Func<string, IntPtr> export, string name) where T : Delegate
+    {
+        IntPtr address = export(name);
+        return address == IntPtr.Zero ? null : Marshal.GetDelegateForFunctionPointer<T>(address);
+    }
 
-    /// <summary>A list of null-terminated names ending with an empty one, as OpenAL gives the devices.</summary>
-    private static List<string> NameList(byte* list)
+    private static T Required<T>(Func<string, IntPtr> export, string name) where T : Delegate =>
+        Optional<T>(export, name) ?? throw new EntryPointNotFoundException(name);
+
+    private bool HasExtension(string name)
+    {
+        IntPtr text = Marshal.StringToCoTaskMemUTF8(name);
+        try
+        {
+            return _isExtensionPresent(IntPtr.Zero, text) != 0;
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+        }
+    }
+
+    private List<string> HrtfProfiles(IntPtr device)
     {
         var names = new List<string>();
-        if (list == null)
+        if (_getDeviceStringAt == null)
             return names;
-        while (*list != 0)
+        _getDeviceInteger(device, AlcNumHrtfSpecifiers, 1, out int count);
+        for (int index = 0; index < count; index++)
+            names.Add(Utf8(_getDeviceStringAt(device, AlcHrtfSpecifier, index)));
+        return names;
+    }
+
+    private List<string> Resamplers(IntPtr device)
+    {
+        var names = new List<string>();
+        if (_getStringAt == null)
+            return names;
+        IntPtr context = _createContext(device, IntPtr.Zero);
+        if (context == IntPtr.Zero)
+            return names;
+        try
         {
-            int length = 0;
-            while (list[length] != 0)
-                length++;
-            names.Add(Encoding.UTF8.GetString(list, length));
-            list += length + 1;
+            _makeContextCurrent(context);
+            int count = _getInteger(AlNumResamplers);
+            for (int index = 0; index < count; index++)
+                names.Add(Utf8(_getStringAt(AlResamplerName, index)));
+        }
+        finally
+        {
+            _makeContextCurrent(IntPtr.Zero);
+            _destroyContext(context);
+        }
+        return names;
+    }
+
+    private static string Utf8(IntPtr text) => Marshal.PtrToStringUTF8(text) ?? "";
+
+    /// <summary>A list of null-terminated names ending with an empty one, as OpenAL gives the devices.</summary>
+    internal static List<string> NameList(IntPtr list)
+    {
+        var names = new List<string>();
+        if (list == IntPtr.Zero)
+            return names;
+        while (Marshal.ReadByte(list) != 0)
+        {
+            names.Add(Utf8(list));
+            while (Marshal.ReadByte(list) != 0)
+                list += 1;
+            list += 1;
         }
         return names;
     }

@@ -1783,6 +1783,21 @@ public class SettingsStoreTests
     }
 
     [Fact]
+    public void A_sound_name_with_a_semicolon_comes_back_whole()
+    {
+        var installation = WithHome();
+        installation.SettingsStore.Load();
+        installation.SettingsStore.Settings.AudioDevice = "Out;1";
+
+        installation.SettingsStore.Save();
+
+        Assert.Equal("sound.openal.renderer \"Out;1\"", LineFor(installation, "sound.openal.renderer"));
+        var again = WithHome(new InMemoryFileSystem().WithFile(UserIni, installation.Files.ReadAllText(UserIni)));
+        again.SettingsStore.Load();
+        Assert.Equal("Out;1", again.SettingsStore.Settings.AudioDevice);
+    }
+
+    [Fact]
     public void A_sound_name_set_back_to_the_librarys_choice_takes_its_line_out()
     {
         var installation = WithHome(new InMemoryFileSystem()

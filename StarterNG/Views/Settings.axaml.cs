@@ -114,7 +114,7 @@ public partial class Settings : UserControl, ISettingsCapture
         BuildPhysicsPresets();
         BuildMonitorRates();
         ReadGraphicsCards();
-        ReadAudioChoices();
+        _ = ReadAudioChoicesAsync();
         App.Loc.LanguageChanged += UpdateCardText;
         App.Loc.LanguageChanged += _keyRows.UpdateTexts;
 
