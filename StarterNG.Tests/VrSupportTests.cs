@@ -49,6 +49,46 @@ public class VrSupportTests
     }
 
     [Fact]
+    public void An_own_starter_that_names_no_simulator_takes_no_vr()
+    {
+        string starter = TestInstallation.At(ExecutableLocator.WindowsStarterName);
+        var files = new InMemoryFileSystem().WithExecutable(starter, "MZ eu07_starter.exe");
+
+        Assert.False(Over(files).TakesVr(starter));
+    }
+
+    [Fact]
+    public void A_simulator_replaced_by_another_is_looked_at_again()
+    {
+        string simulator = TestInstallation.At("eu07.exe");
+        var files = new InMemoryFileSystem().WithExecutable(simulator, WithoutVr);
+        var vr = Over(files);
+        Assert.False(vr.TakesVr(simulator));
+
+        files.WithExecutable(simulator, WithVr).WrittenAt(simulator, files.LastWriteTimeUtc.AddDays(1));
+
+        Assert.True(vr.TakesVr(simulator));
+    }
+
+    [Fact]
+    public void A_simulator_that_cannot_be_read_takes_no_vr()
+    {
+        string simulator = TestInstallation.At("eu07.exe");
+        var files = new InMemoryFileSystem().WithExecutable(simulator, WithVr).FailReading(simulator);
+
+        Assert.False(Over(files).TakesVr(simulator));
+    }
+
+    [Fact]
+    public async Task Asked_off_the_ui_thread_the_answer_is_the_same()
+    {
+        string simulator = Path.GetFullPath(TestInstallation.At("eu07.exe"));
+        var files = new InMemoryFileSystem().WithExecutable(simulator, WithVr);
+
+        Assert.True(await Over(files).TakesVrAsync(simulator));
+    }
+
+    [Fact]
     public void On_macos_there_is_no_vr()
     {
         var files = new InMemoryFileSystem().WithExecutable(TestInstallation.At("eu07"), WithVr);

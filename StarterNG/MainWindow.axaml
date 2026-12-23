@@ -111,9 +111,10 @@
                         ToolTip.Tip="{Binding [StartMore], Source={x:Static starterNg:App.Loc}}">
                     <materialIcons:MaterialIcon Kind="ChevronUp" Width="20" Height="20" />
                 </Button>
-                <!-- Only with a simulator that takes it; see UpdateVrButton. -->
+                <!-- Starts what the start button does. Only with a simulator that takes it; see UpdateVrButtonAsync. -->
                 <Button Name="startVrButton" Grid.Column="2" Classes="Flat" Height="42" Padding="14,0"
                         TabIndex="11" Cursor="Hand" VerticalContentAlignment="Center" IsVisible="False"
+                        IsEnabled="{Binding #startButton.IsEnabled}"
                         Click="StartVrButton_OnClick"
                         AutomationProperties.Name="{Binding [StartVr], Source={x:Static starterNg:App.Loc}}"
                         ToolTip.Tip="{Binding [StartVrTip], Source={x:Static starterNg:App.Loc}}">

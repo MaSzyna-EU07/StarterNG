@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using StarterNG.Application.Abstractions;
 
 namespace StarterNG.Infrastructure.Settings;
@@ -22,8 +24,8 @@ public sealed partial class VrSupport
     private readonly IEnvironment _environment;
     private readonly IDiagnosticsLog _log;
 
-    private readonly object _gate = new();
-    private (string Path, DateTime Written, long Size, bool Takes)? _last;
+    // The answers, each good for as long as the file has the same time and size.
+    private readonly ConcurrentDictionary<(string Path, (DateTime, long) Look), bool> _known = new();
 
     public VrSupport(IFileSystem files, IEnvironment environment, IDiagnosticsLog log)
     {
@@ -33,8 +35,13 @@ public sealed partial class VrSupport
     }
 
     /// <summary>
-    /// Whether <paramref name="executable"/> takes the argument. Reads the whole program the first time,
-    /// so not for the UI thread; the answer is kept till the file changes.
+    /// Whether <paramref name="executable"/> takes the argument, off the thread that asks: the whole
+    /// program is read the first time.
+    /// </summary>
+    public Task<bool> TakesVrAsync(string executable) => Task.Run(() => TakesVr(Path.GetFullPath(executable)));
+
+    /// <summary>
+    /// Whether <paramref name="executable"/> takes the argument. The answer is kept till the file changes.
     /// </summary>
     public bool TakesVr(string executable)
     {
@@ -45,17 +52,8 @@ public sealed partial class VrSupport
         try
         {
             string simulator = Simulator(executable);
-            if (_files.LastWriteAndSize(simulator) is not { } file)
-                return false;
-
-            lock (_gate)
-                if (_last is { } last && last.Path == simulator && last.Written == file.LastWriteUtc && last.Size == file.Size)
-                    return last.Takes;
-
-            bool takes = Contains(simulator, Usage);
-            lock (_gate)
-                _last = (simulator, file.LastWriteUtc, file.Size, takes);
-            return takes;
+            return _files.LastWriteAndSize(simulator) is { } look &&
+                   _known.GetOrAdd((simulator, look), program => Contains(program.Path, Usage));
         }
         catch (Exception ex)
         {
@@ -74,7 +72,7 @@ public sealed partial class VrSupport
         string? name = SimulatorName().Matches(text)
             .Select(match => match.Value)
             .FirstOrDefault(found => !string.Equals(found, ExecutableLocator.WindowsStarterName, StringComparison.OrdinalIgnoreCase));
-        return name is null ? executable : Path.Combine(Path.GetDirectoryName(executable) ?? "", name);
+        return name is null ? executable : Path.Join(Path.GetDirectoryName(executable), name);
     }
 
     [GeneratedRegex(@"eu07[\w.\-]*\.exe", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -126,7 +126,7 @@ public partial class MainWindow : Window
         Activated += (_, _) =>
         {
             CheckExternalSettings();
-            UpdateVrButton();
+            _ = UpdateVrButtonAsync();
             // Back from a build or a download: a new simulator is on the list already.
             if (SettingsView.IsVisible)
                 SettingsView.RefreshExecutables();
@@ -346,7 +346,7 @@ public partial class MainWindow : Window
         SettingsView.IsVisible = page == "settings";
         PageScroll.Offset = default;
         // Another simulator may have been picked on the settings page.
-        UpdateVrButton();
+        _ = UpdateVrButtonAsync();
     }
 
     private void ApplyInitialNav()
@@ -501,31 +501,7 @@ public partial class MainWindow : Window
     {
         if (startButton is null) return;
 
-        ShowStartState();
-        // In VR starts what the button beside it does.
-        startVrButton.IsEnabled = startButton.IsEnabled;
-        UpdateVrButton();
-    }
-
-    /// <summary>
-    /// The VR button is there only with a simulator that takes the argument: an older one would end at
-    /// once. The program is read off the UI thread, and once for as long as it stays the same.
-    /// </summary>
-    private async void UpdateVrButton()
-    {
-        try
-        {
-            string executable = Path.GetFullPath(AppServices.Current.SettingsStore.ResolveExecutable());
-            startVrButton.IsVisible = await Task.Run(() => AppServices.Current.Vr.TakesVr(executable));
-        }
-        catch (Exception ex)
-        {
-            Diagnostics.Log("Looking for VR in the simulator", ex);
-        }
-    }
-
-    private void ShowStartState()
-    {
+        _ = UpdateVrButtonAsync();
 
         var scenery = AppServices.Current.State.CurrentScenery;
         var trainset = AppServices.Current.State.CurrentTrainset;
@@ -563,6 +539,12 @@ public partial class MainWindow : Window
         ToolTip.SetTip(startButton, staffed ? null : App.Loc["StartNoStaffConfirm"]);
         startButton.IsEnabled = true;
     }
+
+    /// <summary>
+    /// The VR button is there only with a simulator that takes the argument: an older one would end at once.
+    /// </summary>
+    private async Task UpdateVrButtonAsync() =>
+        startVrButton.IsVisible = await AppServices.Current.Vr.TakesVrAsync(AppServices.Current.SettingsStore.ResolveExecutable());
 
     private static bool HasStartableVehicle(Trainset trainset) =>
         StartSimulation.HasCrewToStart(trainset, AppServices.Current.State.StartingVehicleName);
