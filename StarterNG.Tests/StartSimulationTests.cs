@@ -42,6 +42,21 @@ public class StartSimulationTests
         Assert.Equal("-s", launcher.Arguments![0]);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_start_in_vr_differs_by_its_argument_alone(bool freeFly)
+    {
+        var (start, launcher, _) = Rig(files => files.WithExecutable(Build));
+
+        start.Execute(freeFly, saveSettings: false);
+        var plain = launcher.Arguments!.ToList();
+        start.Execute(freeFly, saveSettings: false, vr: true);
+
+        Assert.DoesNotContain("-vr", plain);
+        Assert.Equal(plain.Append("-vr"), launcher.Arguments);
+    }
+
     [Fact]
     public void With_the_physics_log_on_the_launch_is_noted_for_the_tapes()
     {

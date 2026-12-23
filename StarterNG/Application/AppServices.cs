@@ -65,6 +65,7 @@ public sealed class AppServices
         SceneryFiles = new SceneryFileWatch(files, Sceneries, Library, State);
 
         Executables = new ExecutableLocator(files, paths, environment, log);
+        Vr = new VrSupport(files, environment, log);
         SettingsStore = new SettingsStore(files, clock, log, settingsPaths, new SettingsSerializer(), Executables);
         MissingVehicleLog = new MissingVehicleLog(SettingsStore.Settings, missingAssets, Library, log);
         Favorites = new FavoriteSceneries(files, log, settingsPaths.FavoritesPath());
@@ -139,6 +140,7 @@ public sealed class AppServices
     public SimulatorSettings Settings => SettingsStore.Settings;
 
     public ExecutableLocator Executables { get; }
+    public VrSupport Vr { get; }
 
     public LinuxGpus Gpus { get; }
 

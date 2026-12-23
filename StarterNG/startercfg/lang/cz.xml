@@ -697,6 +697,8 @@
     <String key="StartUnsavedWithout">Zahodit změny a spustit</String>
     <String key="StartMore">Další způsoby spuštění</String>
     <String key="StartFreeFly">Spustit bez vozidla</String>
+    <String key="StartVr">Spustit ve VR</String>
+    <String key="StartVrTip">Spustí simulátor v brýlích VR přes OpenXR. Bez připojených brýlí běží v okně.</String>
     <String key="StartEditorShort">Editor scenérie</String>
     <String key="StartEditorWizard">Vytvořit novou scenérii</String>
     <String key="StartEditorWizardTip">Průvodce novou scenérií v editoru simulátoru.</String>

@@ -697,6 +697,8 @@
     <String key="StartUnsavedWithout">Отменить изменения и запустить</String>
     <String key="StartMore">Другие способы запуска</String>
     <String key="StartFreeFly">Запустить без транспорта</String>
+    <String key="StartVr">Запустить в VR</String>
+    <String key="StartVrTip">Запускает симулятор в шлеме VR через OpenXR. Без подключённого шлема он работает в окне.</String>
     <String key="StartEditorShort">Редактор сценария</String>
     <String key="StartEditorWizard">Создать новый сценарий</String>
     <String key="StartEditorWizardTip">Мастер нового сценария в редакторе симулятора.</String>

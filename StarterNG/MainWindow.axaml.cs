@@ -126,6 +126,7 @@ public partial class MainWindow : Window
         Activated += (_, _) =>
         {
             CheckExternalSettings();
+            _ = UpdateVrButtonAsync();
             // Back from a build or a download: a new simulator is on the list already.
             if (SettingsView.IsVisible)
                 SettingsView.RefreshExecutables();
@@ -344,6 +345,8 @@ public partial class MainWindow : Window
         DepotView.IsVisible = page == "depot";
         SettingsView.IsVisible = page == "settings";
         PageScroll.Offset = default;
+        // Another simulator may have been picked on the settings page.
+        _ = UpdateVrButtonAsync();
     }
 
     private void ApplyInitialNav()
@@ -498,6 +501,8 @@ public partial class MainWindow : Window
     {
         if (startButton is null) return;
 
+        _ = UpdateVrButtonAsync();
+
         var scenery = AppServices.Current.State.CurrentScenery;
         var trainset = AppServices.Current.State.CurrentTrainset;
         startEditorButton.Content = App.Loc[scenery is null ? "StartEditorWizard" : "StartEditorShort"];
@@ -534,6 +539,12 @@ public partial class MainWindow : Window
         ToolTip.SetTip(startButton, staffed ? null : App.Loc["StartNoStaffConfirm"]);
         startButton.IsEnabled = true;
     }
+
+    /// <summary>
+    /// The VR button is there only with a simulator that takes the argument: an older one would end at once.
+    /// </summary>
+    private async Task UpdateVrButtonAsync() =>
+        startVrButton.IsVisible = await AppServices.Current.Vr.TakesVrAsync(AppServices.Current.SettingsStore.ResolveExecutable());
 
     private static bool HasStartableVehicle(Trainset trainset) =>
         StartSimulation.HasCrewToStart(trainset, AppServices.Current.State.StartingVehicleName);
@@ -611,6 +622,9 @@ public partial class MainWindow : Window
     private async void StartButton_OnClick(object? sender, RoutedEventArgs e) =>
         await LaunchAsync(saveSettings: true, freeFly: false);
 
+    private async void StartVrButton_OnClick(object? sender, RoutedEventArgs e) =>
+        await LaunchAsync(saveSettings: true, freeFly: false, vr: true);
+
     private void StartButton_OnRightClick(object? sender, PointerReleasedEventArgs e)
     {
         if (e.InitialPressMouseButton != MouseButton.Right)
@@ -649,7 +663,7 @@ public partial class MainWindow : Window
     /// Runs the start use case and turns whatever it reports into something the
     /// user sees. Everything that is not a dialog lives in <see cref="StartSimulation"/>.
     /// </summary>
-    private async Task LaunchAsync(bool saveSettings, bool freeFly)
+    private async Task LaunchAsync(bool saveSettings, bool freeFly, bool vr = false)
     {
         // A second press while the first is still on its way, or right after it,
         // would start a second simulator.
@@ -698,7 +712,7 @@ public partial class MainWindow : Window
 
             LoadingScreen.Prepare(trainset?.Logo, Path.GetFileNameWithoutExtension(scenery.Path));
 
-            await FollowStartAsync(() => AppServices.Current.StartSimulation.Execute(freeFly, saveSettings));
+            await FollowStartAsync(() => AppServices.Current.StartSimulation.Execute(freeFly, saveSettings, vr));
         }
         finally
         {
