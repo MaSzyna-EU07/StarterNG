@@ -1001,4 +1001,5 @@
     <String key="Choice.physics.trackbuckling.off">Выкл.</String>
     <String key="Choice.physics.trackbuckling.scenery">Из сценерии</String>
     <String key="Choice.physics.trackbuckling.auto">Также от жары</String>
+    <String key="Ini.physics.weather">Погода в физике транспортных средств</String>
 </Language>

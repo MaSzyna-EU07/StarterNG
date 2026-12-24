@@ -1330,7 +1330,50 @@
     <String key="Ini.physics.trackcheck">Suspicious track geometry to the log</String>
 
     <!-- Weather in the physics of vehicles: the keys of weather-schema.txt, which the simulator writes next to itself.
-         Their labels come from that file in English, so only Polish has them; a key this list lacks still shows. -->
+         A key this list lacks is labelled by that file, in English. -->
+    <String key="Ini.physics.weather">Weather in the physics</String>
+    <String key="Ini.physics.weather.adhesion">Heads of the rails</String>
+    <String key="Ini.physics.weather.wet">Adhesion, wet rail</String>
+    <String key="Ini.physics.weather.emulsion">Adhesion, first water on a dirty rail</String>
+    <String key="Ini.physics.weather.ice">Adhesion, ice on the rail</String>
+    <String key="Ini.physics.weather.snow">Adhesion, snow on the rail</String>
+    <String key="Ini.physics.weather.leavesdry">Adhesion, leaves, dry</String>
+    <String key="Ini.physics.weather.leaveswet">Adhesion, leaves, wet</String>
+    <String key="Ini.physics.weather.minimum">Adhesion, the least</String>
+    <String key="Ini.physics.weather.leaves">Leaves falling in the autumn</String>
+    <String key="Ini.physics.weather.passrecovery">Rail cleaned by the wheels, s</String>
+    <String key="Ini.physics.weather.sand">Sand restores, share of the dry rail</String>
+    <String key="Ini.physics.weather.brakes">Wet and iced brakes</String>
+    <String key="Ini.physics.weather.brakewetcastiron">Brake friction wet, cast iron</String>
+    <String key="Ini.physics.weather.brakewetcomposite">Brake friction wet, composite</String>
+    <String key="Ini.physics.weather.brakewetdisc">Brake friction wet, disc</String>
+    <String key="Ini.physics.weather.brakeicecastiron">Brake friction iced, cast iron</String>
+    <String key="Ini.physics.weather.brakeicecomposite">Brake friction iced, composite</String>
+    <String key="Ini.physics.weather.brakeicedisc">Brake friction iced, disc</String>
+    <String key="Ini.physics.weather.wind">Wind in the drag</String>
+    <String key="Ini.physics.weather.windfield">Wind as a field</String>
+    <String key="Ini.physics.weather.airdensity">Density of the air in the drag</String>
+    <String key="Ini.physics.weather.windyaw">Drag growing with the wind across</String>
+    <String key="Ini.physics.weather.cabsway">Cab swayed by the wind</String>
+    <String key="Ini.physics.weather.gustiness">Gustiness of the wind</String>
+    <String key="Ini.physics.weather.pantographs">Ice on the wires and the pantographs</String>
+    <String key="Ini.physics.weather.wirewind">Wires blown aside by the wind, pantographs torn off</String>
+    <String key="Ini.physics.weather.wireshadows">Shadows of the wires blown aside with them</String>
+    <String key="Ini.physics.weather.arcs">Arcs at the breaks of the contact</String>
+    <String key="Ini.physics.weather.arcbrightness">Brightness of the arcs</String>
+    <String key="Ini.physics.weather.glaze">Glaze on the wires (icing)</String>
+    <String key="Ini.physics.weather.rimehard">Hard rime on the wires</String>
+    <String key="Ini.physics.weather.rimesoft">Soft rime and hoarfrost on the wires</String>
+    <String key="Ini.physics.weather.wetsnow">Wet snow on the wires</String>
+    <String key="Ini.physics.weather.wireicebreaks">Breaks of the contact by the ice</String>
+    <String key="Ini.physics.weather.breaktime">Break of the contact at 1 mm of ice, s</String>
+    <String key="Ini.physics.weather.trailingshare">Breaks of a pantograph behind another</String>
+    <String key="Ini.physics.weather.wiretension">Tension of a contact wire, N</String>
+    <String key="Ini.physics.weather.wirediameter">Diameter of a contact wire, m</String>
+    <String key="Ini.physics.weather.breakglaze">Breaks of the contact by the glaze</String>
+    <String key="Ini.physics.weather.breakrimehard">Breaks of the contact by the hard rime</String>
+    <String key="Ini.physics.weather.breakrimesoft">Breaks of the contact by the soft rime</String>
+    <String key="Ini.physics.weather.breakwetsnow">Breaks of the contact by the wet snow</String>
     <String key="Ini.physics.weather.Desc">Off: the adhesion in rain and snow as it was (0.85 and 0.75), none of the rest of the weather model.</String>
     <String key="Ini.physics.weather.adhesion.Desc">Wet, dirty and iced rails and leaves change the adhesion of the wheels.</String>
     <String key="Ini.physics.weather.wet.Desc">Adhesion of a wet rail, as a share of the dry one.</String>

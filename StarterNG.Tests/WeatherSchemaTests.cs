@@ -1,5 +1,8 @@
 using System.Globalization;
+using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using StarterNG.Application;
+using StarterNG.Controls;
 using StarterNG.Domain.Settings;
 using StarterNG.Infrastructure.Settings;
 using StarterNG.Tests.Fakes;
@@ -35,6 +38,8 @@ public class WeatherSchemaTests
         Assert.Equal(SimulatorKeys.Physics, main.Category);
         Assert.Equal("IniSectionWeather.main", main.Section);
         Assert.Equal("Weather in the physics", main.FallbackLabel);
+        // the parameters are the developer tab's, the main switch alone is among the physics of the driving
+        Assert.All(keys.Skip(1), key => Assert.Equal(SimulatorKeys.Advanced, key.Category));
 
         Assert.Equal("no", keys[1].Default);
         Assert.Equal("IniSectionWeather.wires", keys[1].Section);
@@ -116,6 +121,8 @@ public class WeatherSchemaTests
     [InlineData("float\tphysics.weather.wet\t2\t0\t1\t2\tadhesion\tA")]
     [InlineData("float\tphysics.weather.wet\t-1\t0\t1\t2\tadhesion\tA")]
     [InlineData("float\tphysics.weather.wet\t0.5\t0\t1\t-1\tadhesion\tA")]
+    // more decimals than a row shows and eu07.ini is written with
+    [InlineData("float\tphysics.weather.wet\t0.5\t0\t1\t5\tadhesion\tA")]
     [InlineData("float\tphysics.weather.wet\t0.5\t0\t1\t7\tadhesion\tA")]
     [InlineData("float\tphysics.weather.wet\t0.5\t0\t1\ttwo\tadhesion\tA")]
     public void An_entry_that_makes_no_sense_is_left_out(string entry)
@@ -212,6 +219,35 @@ public class WeatherSchemaTests
     }
 
     [Fact]
+    public void The_entries_left_out_are_counted_and_logged()
+    {
+        var text = Header + Toggle("physics.weather.arcs") + "bool\tbasedrawrange\t1\tmain\tA\n" +
+                   Toggle("physics.weather.arcs") + Toggle("physics.weather.glaze", label: new string('x', 1100)) +
+                   "# a comment\n\n";
+        WeatherSchema.Parse(text, out int leftOut);
+        Assert.Equal(3, leftOut);
+
+        var installation = new TestInstallation(new InMemoryFileSystem()
+            .WithFile(Path.Combine(TestInstallation.Root, WeatherSchema.FileName), text));
+        WeatherSchemaFile.Read(installation.Files, installation.Paths.FromRoot(WeatherSchema.FileName), installation.Log);
+
+        Assert.Contains("3 of its entries left out", installation.Log.Text);
+    }
+
+    [Fact]
+    public void A_file_too_large_is_not_read()
+    {
+        var installation = new TestInstallation(new InMemoryFileSystem()
+            .WithFile(Path.Combine(TestInstallation.Root, WeatherSchema.FileName),
+                      Header + Toggle("physics.weather.arcs") + new string('#', WeatherSchema.MaxTextLength)));
+
+        var keys = WeatherSchemaFile.Read(installation.Files, installation.Paths.FromRoot(WeatherSchema.FileName), installation.Log);
+
+        Assert.Empty(keys);
+        Assert.Contains("too large", installation.Log.Text);
+    }
+
+    [Fact]
     public void The_file_is_read_from_the_folder_of_the_simulator()
     {
         var installation = new TestInstallation(new InMemoryFileSystem()
@@ -249,9 +285,10 @@ public class WeatherSchemaTests
 
 /// <summary>
 /// The keys of a simulator's description among the others: they are read from eu07.ini, shown, and written
-/// only once moved. They are set for the whole program, so these tests take turns and leave none behind.
+/// only once moved. They are set for the whole program, and AppServices.Initialize sets them again, so these tests
+/// take turns with every test that calls it (the Avalonia ones) and leave none behind.
 /// </summary>
-[Collection("SimulatorKeys")]
+[Collection(AvaloniaControls.Name)]
 public sealed class DescribedKeysInSettingsTests : IDisposable
 {
     private static readonly string UserIni = Path.Combine("/home/kolejarz", ".config", "MaSzyna", "eu07.ini");
@@ -332,6 +369,39 @@ public sealed class DescribedKeysInSettingsTests : IDisposable
     }
 
     [Fact]
+    public void A_value_the_starter_cannot_read_stays_through_a_save()
+    {
+        Describe();
+        var installation = WithIni("physics.weather.wet abc\nphysics.weather.arcs maybe\n");
+
+        installation.SettingsStore.Load();
+        installation.SettingsStore.Save();
+
+        var lines = SavedLines(installation);
+        Assert.Contains("physics.weather.wet abc", lines);
+        Assert.Contains("physics.weather.arcs maybe", lines);
+        Assert.Equal("abc", installation.SettingsStore.UnreadableValues()["physics.weather.wet"]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_weather_key_the_description_does_not_list_stays_through_a_save(bool described)
+    {
+        if (described)
+            Describe();
+        var installation = WithIni("physics.weather.later 3\nphysics.weather.wet 0.5\n");
+
+        installation.SettingsStore.Load();
+        installation.SettingsStore.Settings.Friction = 2;
+        installation.SettingsStore.Save();
+
+        var lines = SavedLines(installation);
+        Assert.Contains("physics.weather.later 3", lines);
+        Assert.Contains("physics.weather.wet 0.5", lines);
+    }
+
+    [Fact]
     public void A_key_that_was_moved_is_written_with_a_point_whatever_the_language_of_the_machine()
     {
         Describe();
@@ -357,5 +427,173 @@ public sealed class DescribedKeysInSettingsTests : IDisposable
         var lines = SavedLines(installation);
         Assert.Contains("physics.weather.wet 0.55", lines);
         Assert.Contains("physics.weather.arcs no", lines);
+    }
+}
+
+/// <summary>The rows of the described keys on the settings page, with the description in the game folder.</summary>
+[Collection(AvaloniaControls.Name)]
+public sealed class DescribedKeysOnThePageTests : IDisposable
+{
+    private const string Standard = "starter.settings.standard yes\n";
+
+    private const string Schema = "schema\t1\n" +
+                                  "bool\tphysics.weather\t0\tmain\tWeather in the physics\n" +
+                                  "float\tphysics.weather.wet\t0.75\t0.3\t1\t2\tadhesion\tWet\n" +
+                                  "float\tphysics.weather.wirediameter\t0.012\t0.008\t0.02\t4\twires\tWire\n";
+
+    public void Dispose() => SimulatorKeys.Register(Array.Empty<SimulatorKey>());
+
+    private static void WithPage(string ini, Action<StarterNG.Views.Settings, AppServices, Func<string[]>> act,
+                                 string? schema = Schema)
+    {
+        var installation = new TestInstallation(new InMemoryFileSystem());
+        installation.Environment.AsWindows();
+        if (schema is not null)
+            installation.Files.WriteAllText(installation.Paths.FromRoot(WeatherSchema.FileName), schema);
+        var services = AppServices.Initialize(installation.Paths, installation.Files, installation.Clock,
+                                              installation.Environment);
+        string path = services.SettingsPaths.UserConfigPath();
+        installation.Files.WriteAllText(path, ini);
+        services.SettingsStore.Load();
+
+        HeadlessDrawing.Ensure();
+        var context = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new Avalonia.Threading.AvaloniaSynchronizationContext());
+        Window? window = null;
+        try
+        {
+            var page = new StarterNG.Views.Settings();
+            window = Controls.Show(page, 1600, 1000, themed: true);
+            act(page, services, () => installation.Files.ReadAllText(path).Replace("\r\n", "\n").Split('\n'));
+        }
+        finally
+        {
+            window?.Close();
+            SynchronizationContext.SetSynchronizationContext(context);
+        }
+    }
+
+    private static SettingRow Row(StarterNG.Views.Settings page, string key) =>
+        page.GetLogicalDescendants().OfType<SettingRow>().First(row => row.ConfigKey == key);
+
+    private static CheckBox Switch(StarterNG.Views.Settings page) => (CheckBox)Row(page, "physics.weather").Content!;
+
+    private static Slider Number(StarterNG.Views.Settings page, string key) => (Slider)Row(page, key).Content!;
+
+    // What the button of the section's header does; the header has its button once the app's theme templates it.
+    private static void ResetSectionOf(StarterNG.Views.Settings page, string key) =>
+        page.ResetSection(page.GetLogicalDescendants().OfType<SettingsSection>()
+            .First(section => section.GetLogicalDescendants().OfType<SettingRow>().Any(row => row.ConfigKey == key)));
+
+    private static string[] Weather(string[] lines) =>
+        lines.Where(line => line.StartsWith("physics.weather", StringComparison.Ordinal)).Order().ToArray();
+
+    [Fact]
+    public void The_main_switch_is_in_the_standard_mode_and_the_parameters_are_not()
+    {
+        WithPage(Standard, (page, _, _) =>
+        {
+            Assert.False(Row(page, "physics.weather").Advanced);
+            Assert.True(Row(page, "physics.weather.wet").Advanced);
+        });
+    }
+
+    [Fact]
+    public void Without_a_description_there_are_no_rows_and_a_line_of_the_file_stays()
+    {
+        WithPage(Standard + "physics.weather yes\n", (page, _, saved) =>
+        {
+            Assert.DoesNotContain(page.GetLogicalDescendants().OfType<SettingRow>(),
+                                  row => row.ConfigKey?.StartsWith("physics.weather", StringComparison.Ordinal) == true);
+            page.Save();
+
+            Assert.Equal(new[] { "physics.weather yes" }, Weather(saved()));
+        }, schema: null);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(Standard)]
+    public void The_move_to_the_standard_mode_leaves_the_weather_of_the_file_alone(string marker)
+    {
+        WithPage(marker + "physics.weather yes\nphysics.weather.wet 0.6\n", (page, _, saved) =>
+        {
+            page.MoveToStandardOnce();
+
+            Assert.Equal(new[] { "physics.weather yes", "physics.weather.wet 0.6" }, Weather(saved()));
+        });
+    }
+
+    [Fact]
+    public void Leaving_the_advanced_mode_takes_the_parameters_out_of_the_file_and_keeps_the_main_switch()
+    {
+        // 0.75 is the default: the row shows nothing new, and the line has to go all the same
+        WithPage(Standard + "starter.settings.advanced yes\nphysics.weather yes\nphysics.weather.wet 0.75\n" +
+                 "physics.weather.wirediameter 0.0116\n", (page, _, saved) =>
+        {
+            page.LeaveAdvancedMode();
+
+            Assert.Equal(new[] { "physics.weather yes" }, Weather(saved()));
+
+            page.Save();
+            Assert.Equal(new[] { "physics.weather yes" }, Weather(saved()));
+        });
+    }
+
+    [Fact]
+    public void The_defaults_of_a_section_take_its_keys_out_of_the_file_and_a_later_change_writes_them_again()
+    {
+        WithPage(Standard + "physics.weather yes\nphysics.weather.wet 0.6\n", (page, _, saved) =>
+        {
+            ResetSectionOf(page, "physics.weather.wet");
+            Assert.Equal(0.75, Number(page, "physics.weather.wet").Value);
+            page.Save();
+            Assert.Equal(new[] { "physics.weather yes" }, Weather(saved()));
+
+            Number(page, "physics.weather.wet").Value = 0.5;
+            page.Save();
+            Assert.Equal(new[] { "physics.weather yes", "physics.weather.wet 0.5" }, Weather(saved()));
+        });
+    }
+
+    [Fact]
+    public void A_value_past_the_range_stays_until_its_row_is_moved()
+    {
+        WithPage(Standard + "physics.weather yes\nphysics.weather.wet 3\n", (page, _, saved) =>
+        {
+            Assert.Equal(1.0, Number(page, "physics.weather.wet").Value);
+            page.Save();
+
+            Assert.Equal(new[] { "physics.weather yes", "physics.weather.wet 3" }, Weather(saved()));
+        });
+    }
+
+    [Fact]
+    public void The_parameters_wait_for_the_main_switch()
+    {
+        WithPage(Standard, (page, _, saved) =>
+        {
+            Assert.False(Row(page, "physics.weather.wet").IsEnabled);
+
+            Switch(page).IsChecked = true;
+            Assert.True(Row(page, "physics.weather.wet").IsEnabled);
+
+            Switch(page).IsChecked = false;
+            Assert.False(Row(page, "physics.weather.wet").IsEnabled);
+        });
+    }
+
+    [Fact]
+    public void A_number_of_four_decimals_is_shown_and_written_with_four()
+    {
+        WithPage(Standard + "physics.weather yes\n", (page, _, saved) =>
+        {
+            Number(page, "physics.weather.wirediameter").Value = 0.0116;
+
+            Assert.Equal(0.0116.ToString("0.0000", CultureInfo.CurrentCulture),
+                         Row(page, "physics.weather.wirediameter").ValueText);
+            page.Save();
+            Assert.Contains("physics.weather.wirediameter 0.0116", saved());
+        });
     }
 }

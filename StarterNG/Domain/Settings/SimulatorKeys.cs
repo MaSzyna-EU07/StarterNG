@@ -40,6 +40,12 @@ public sealed record SimulatorKey(
 
     public string DescriptionKey => LabelKey + ".Desc";
 
+    /// <summary>
+    /// A key the simulator describes itself (<see cref="WeatherSchema"/>). The starter has no value of its own for
+    /// it: put back to the default, it leaves eu07.ini, so the simulator goes by its own.
+    /// </summary>
+    public bool IsDescribed => FallbackLabel is not null;
+
     public static bool ParseToggle(string raw) =>
         FirstToken(raw).ToLowerInvariant() is "yes" or "true" or "1" or "tak";
 
@@ -126,7 +132,9 @@ public static class SimulatorKeys
         "gfx.grass.ground",
         "gfx.grass.far",
         "gfx.grass.light",
-        "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer"
+        "couplerphysics", "physics.derailment", "physics.collisions", "physics.trackbuckling", "deer",
+        // the main switch of the weather, described by the simulator; its parameters are the developer tab's
+        WeatherSchema.KeyRoot
     };
 
     public const string General = "general";

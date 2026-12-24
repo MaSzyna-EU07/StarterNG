@@ -999,4 +999,5 @@
     <String key="Choice.physics.trackbuckling.off">Ki</String>
     <String key="Choice.physics.trackbuckling.scenery">A pályáról</String>
     <String key="Choice.physics.trackbuckling.auto">Hőségtől is</String>
+    <String key="Ini.physics.weather">Időjárás a járművek fizikájában</String>
 </Language>

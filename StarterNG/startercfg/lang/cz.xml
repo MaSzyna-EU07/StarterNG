@@ -1001,4 +1001,5 @@
     <String key="Choice.physics.trackbuckling.off">Vypnuto</String>
     <String key="Choice.physics.trackbuckling.scenery">Ze scenérie</String>
     <String key="Choice.physics.trackbuckling.auto">I z horka</String>
+    <String key="Ini.physics.weather">Počasí ve fyzice vozidel</String>
 </Language>

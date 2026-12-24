@@ -1228,4 +1228,5 @@
     <String key="Choice.physics.trackbuckling.off">关闭</String>
     <String key="Choice.physics.trackbuckling.scenery">来自场景</String>
     <String key="Choice.physics.trackbuckling.auto">也包括高温</String>
+    <String key="Ini.physics.weather">车辆物理中的天气</String>
 </Language>

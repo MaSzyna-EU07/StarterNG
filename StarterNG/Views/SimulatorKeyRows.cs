@@ -20,6 +20,11 @@ internal sealed class SimulatorKeyRows
     private sealed record Row(SimulatorKey Key, SettingRow Setting, Control Input)
     {
         public string Shown = string.Empty;
+
+        // Whether the settings applied or saved last had the key, and whether it was since put back to the default:
+        // both only for the keys the simulator describes.
+        public bool Held;
+        public bool Unset;
     }
 
     private readonly List<Row> _rows = new();
@@ -138,6 +143,7 @@ internal sealed class SimulatorKeyRows
     /// </summary>
     private void OnEdited(Row row)
     {
+        row.Unset = false;
         Moved?.Invoke(row.Key);
         if (Current(row) != row.Shown)
             Changed?.Invoke();
@@ -205,14 +211,8 @@ internal sealed class SimulatorKeyRows
     /// description to fall back on, in English, so a new parameter of the simulator shows at once, whatever
     /// the texts of the starter have of it yet; the others have all theirs.
     /// </summary>
-    private static string LabelOf(SimulatorKey key)
-    {
-        if (key.FallbackLabel is not { } fallback)
-            return App.Loc[key.LabelKey];
-
-        string own = App.Loc.OptOrEnglish(key.LabelKey);
-        return own.Length > 0 ? own : fallback;
-    }
+    private static string LabelOf(SimulatorKey key) =>
+        Text(key.LabelKey) is { Length: > 0 } named ? named : key.FallbackLabel ?? key.Key;
 
     /// <summary>
     /// The title of a section. One of the simulator's weather groups that the starter has no title for (a group the
@@ -237,6 +237,8 @@ internal sealed class SimulatorKeyRows
         {
             Put(row, row.Key.RawIn(settings));
             row.Shown = Current(row);
+            row.Held = settings.Extra.ContainsKey(row.Key.Key);
+            row.Unset = false;
         }
     }
 
@@ -249,12 +251,19 @@ internal sealed class SimulatorKeyRows
         foreach (var row in _rows)
         {
             string now = Current(row);
-            if (now == row.Shown)
+            if (row.Unset)
+                settings.Extra.Remove(row.Key.Key);
+            else if (now != row.Shown)
+                settings.Extra[row.Key.Key] = now;
+            else
                 continue;
 
-            settings.Extra[row.Key.Key] = now;
             if (remember)
+            {
                 row.Shown = now;
+                row.Held = !row.Unset;
+                row.Unset = false;
+            }
         }
     }
 
@@ -264,15 +273,27 @@ internal sealed class SimulatorKeyRows
     /// </summary>
     public void Show(string key, string raw)
     {
-        if (Find(key) is { } row)
-            Put(row, raw);
+        if (Find(key) is not { } row)
+            return;
+        row.Unset = false;
+        Put(row, raw);
     }
 
-    /// <summary>Puts the simulator's own value in the row of <paramref name="key"/>, as <see cref="Show"/> does.</summary>
+    /// <summary>
+    /// Puts the simulator's own value in the row of <paramref name="key"/>, as <see cref="Show"/> does. A key the
+    /// simulator describes is not written with that value: a save takes it out of the file.
+    /// </summary>
     public void ShowDefault(string key)
     {
-        if (Find(key) is { } row)
-            Put(row, row.Key.Default);
+        if (Find(key) is not { } row)
+            return;
+        Put(row, row.Key.Default);
+        if (!row.Key.IsDescribed)
+            return;
+        row.Unset = true;
+        // The row may show the same as before, and there is still a line to take out of the file.
+        if (row.Held)
+            Changed?.Invoke();
     }
 
     private static void Put(Row row, string raw)
@@ -316,5 +337,5 @@ internal sealed class SimulatorKeyRows
     }
 
     private static string NumberFormat(double step) =>
-        step >= 1 ? "0" : step >= 0.1 ? "0.0" : step >= 0.01 ? "0.00" : "0.000";
+        step >= 1 ? "0" : step >= 0.1 ? "0.0" : step >= 0.01 ? "0.00" : step >= 0.001 ? "0.000" : "0.0000";
 }

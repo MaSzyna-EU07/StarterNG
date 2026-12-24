@@ -7,7 +7,7 @@ namespace StarterNG.Domain.Settings;
 /// <summary>
 /// weather-schema.txt, which the simulator's build writes next to the simulator: the physics.weather.* keys
 /// of that build with their defaults, ranges and groups, out of the tables the simulator reads them with
-/// (McZapkie/weatherschema.h in the simulator's repository describes the format). Each entry becomes a
+/// (weatherschema.h in the simulator's repository describes the format). Each entry becomes a
 /// <see cref="SimulatorKey"/>, so it gets a row of the settings like any other key, writes nothing until the
 /// player moves it, and is clamped to the range of the build it will be started with.
 /// <para>
@@ -28,17 +28,24 @@ public static class WeatherSchema
     public const string KeyRoot = "physics.weather";
 
     private const int SupportedSchema = 1;
-    private const int MaxTextLength = 256 * 1024;
+    /// <summary>A file larger than this is not one of this kind, and is not read.</summary>
+    public const int MaxTextLength = 256 * 1024;
+
     private const int MaxLineLength = 1024;
     private const int MaxEntries = 512;
     private const int MaxKeyLength = 64;
     private const int MaxGroupLength = 32;
     private const int MaxLabelLength = 120;
-    private const int MaxDecimals = 6;
+    // As many as eu07.ini is written with (SimulatorKey.FormatNumber) and a row shows.
+    private const int MaxDecimals = 4;
 
     /// <summary>The keys of a file's text, in its order; none for a text that is not a file of a schema this starter knows.</summary>
-    public static IReadOnlyList<SimulatorKey> Parse(string? text)
+    public static IReadOnlyList<SimulatorKey> Parse(string? text) => Parse(text, out _);
+
+    /// <param name="leftOut">How many entries of the file are not among the keys returned.</param>
+    public static IReadOnlyList<SimulatorKey> Parse(string? text, out int leftOut)
     {
+        leftOut = 0;
         var keys = new List<SimulatorKey>();
         if (string.IsNullOrEmpty(text) || text.Length > MaxTextLength)
             return keys;
@@ -49,8 +56,14 @@ public static class WeatherSchema
         foreach (string raw in text.Split('\n'))
         {
             string line = raw.TrimEnd('\r');
-            if (line.Length == 0 || line[0] == '#' || line.Length > MaxLineLength)
+            if (line.Length == 0 || line[0] == '#')
                 continue;
+            if (line.Length > MaxLineLength)
+            {
+                if (schemaKnown)
+                    leftOut++;
+                continue;
+            }
 
             string[] fields = line.Split('\t');
             if (!schemaKnown)
@@ -64,17 +77,16 @@ public static class WeatherSchema
                 continue;
             }
 
-            if (keys.Count >= MaxEntries)
-                break;
-
             var key = fields[0] switch
             {
                 "bool" => ParseToggle(fields),
                 "float" => ParseNumber(fields),
                 _ => null
             };
-            if (key is not null && seen.Add(key.Key))
+            if (key is not null && keys.Count < MaxEntries && seen.Add(key.Key))
                 keys.Add(key);
+            else
+                leftOut++;
         }
 
         return keys;
@@ -89,7 +101,7 @@ public static class WeatherSchema
             return null;
 
         return new SimulatorKey(fields[1], SimulatorKeyKind.Toggle, SimulatorKey.FormatToggle(fields[2] == "1"),
-                                SimulatorKeys.Physics, SectionPrefix + fields[3],
+                                CategoryOf(fields[1]), SectionPrefix + fields[3],
                                 FallbackLabel: Label(fields[4], fields[1]));
     }
 
@@ -108,9 +120,12 @@ public static class WeatherSchema
             return null;
 
         return new SimulatorKey(fields[1], SimulatorKeyKind.Number, value.ToString(CultureInfo.InvariantCulture),
-                                SimulatorKeys.Physics, SectionPrefix + fields[6], minimum, maximum,
+                                CategoryOf(fields[1]), SectionPrefix + fields[6], minimum, maximum,
                                 1.0 / Math.Pow(10, decimals), FallbackLabel: Label(fields[7], fields[1]));
     }
+
+    // The main switch stands with the other physics of the driving; the parameters are the developer tab's.
+    private static string CategoryOf(string key) => key == KeyRoot ? SimulatorKeys.Physics : SimulatorKeys.Advanced;
 
     // A point and no thousands, whatever the language of the machine: the simulator writes them so and reads them so.
     private static bool TryNumber(string text, out double value) =>

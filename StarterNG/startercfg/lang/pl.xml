@@ -1152,7 +1152,7 @@
     <String key="Ini.physics.trackcheck">Podejrzana geometria torów do logu</String>
 
     <!-- Weather in the physics of vehicles: the keys of weather-schema.txt, which the simulator writes next to itself.
-         Their labels come from that file in English, so only Polish has them; a key this list lacks still shows. -->
+         A key this list lacks is labelled by that file, in English. -->
     <String key="Ini.physics.weather">Pogoda w fizyce pojazdów</String>
     <String key="Ini.physics.weather.adhesion">Stan główek szyn</String>
     <String key="Ini.physics.weather.wet">Mokra szyna</String>
@@ -1207,7 +1207,7 @@
     <String key="Ini.physics.weather.minimum.Desc">Tyle najmniej zostaje, gdy wszystkie czynniki działają razem.</String>
     <String key="Ini.physics.weather.leaves.Desc">0 – bez liści, 1 – normalnie, 2 – dwa razy więcej.</String>
     <String key="Ini.physics.weather.passrecovery.Desc">Po mniej więcej tylu sekundach szyna oczyszczona kołami wraca do stanu, jaki kładzie pogoda.</String>
-    <String key="Ini.physics.weather.sand.Desc">Co najmniej tyle suchej szyny przywraca piasek.</String>
+    <String key="Ini.physics.weather.sand.Desc">Piasek przywraca co najmniej taką część przyczepności suchej szyny.</String>
     <String key="Ini.physics.weather.brakes.Desc">Woda i lód na klockach i tarczach zmniejszają tarcie.</String>
     <String key="Ini.physics.weather.brakewetcastiron.Desc">Tarcie mokrych klocków żeliwnych jako część suchych.</String>
     <String key="Ini.physics.weather.brakewetcomposite.Desc">Tarcie mokrych klocków kompozytowych jako część suchych.</String>

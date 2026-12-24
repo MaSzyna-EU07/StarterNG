@@ -391,6 +391,8 @@
                                     <ctl:KeySlot Key="physics.derailment" />
                                     <ctl:KeySlot Key="physics.collisions" />
                                     <ctl:KeySlot Key="physics.trackbuckling" />
+                                    <!-- the simulator's description of itself names it (weather-schema.txt) -->
+                                    <ctl:KeySlot Key="physics.weather" />
                                     <ctl:SettingRow Description="{Binding [CrashDamageDesc], Source={x:Static starterNg:App.Loc}}" ConfigKey="crashdamage">
                                         <CheckBox x:Name="CrashDamageCb" Content="{Binding [CrashDamage], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
