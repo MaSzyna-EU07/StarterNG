@@ -1323,4 +1323,11 @@
     <String key="Ini.controlcoupling.enginecheck">No multiple-unit control of electric and diesel</String>
     <String key="Ini.ai.brakesetting.cw1">AI sets the brakes by Cw-1</String>
     <String key="Ini.physics.trackcheck">Suspicious track geometry to the log</String>
+    <String key="MinisGenerate">Generate vehicle thumbnails</String>
+    <String key="MinisConsistMissing">This consist: missing thumbnails only</String>
+    <String key="MinisConsistAll">This consist: all thumbnails anew</String>
+    <String key="MinisEveryMissing">Every vehicle: missing thumbnails only</String>
+    <String key="MinisEveryAll">Every vehicle: all thumbnails anew</String>
+    <String key="MinisEveryAllConfirm">Replace every thumbnail in textures/mini, the hand-drawn ones too? This cannot be undone, and it takes a good while.</String>
+    <String key="MinisFailed">The simulator did not make all the thumbnails. Older versions of the simulator cannot make them.</String>
 </Language>

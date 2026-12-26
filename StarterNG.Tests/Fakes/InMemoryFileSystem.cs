@@ -22,6 +22,7 @@ public sealed class InMemoryFileSystem : IFileSystem
     private readonly HashSet<string> _unreadable;
     private readonly HashSet<string> _unseekable;
     private readonly HashSet<string> _unlistable;
+    private readonly HashSet<string> _unwritable;
     private readonly Dictionary<string, DateTime> _written;
 
     public InMemoryFileSystem(bool caseSensitive = false)
@@ -35,6 +36,7 @@ public sealed class InMemoryFileSystem : IFileSystem
         _unreadable = new HashSet<string>(comparer);
         _unseekable = new HashSet<string>(comparer);
         _unlistable = new HashSet<string>(comparer);
+        _unwritable = new HashSet<string>(comparer);
         _written = new Dictionary<string, DateTime>(comparer);
     }
 
@@ -50,6 +52,13 @@ public sealed class InMemoryFileSystem : IFileSystem
     public InMemoryFileSystem FailReading(string path)
     {
         _unreadable.Add(Normalize(path));
+        return this;
+    }
+
+    /// <summary>Writing a text in an encoding of its own to the file throws, as in a folder without the rights to.</summary>
+    public InMemoryFileSystem DenyWriting(string path)
+    {
+        _unwritable.Add(Normalize(path));
         return this;
     }
 
@@ -135,6 +144,8 @@ public sealed class InMemoryFileSystem : IFileSystem
     public void WriteAllText(string path, string contents, Encoding encoding)
     {
         string key = Normalize(path);
+        if (_unwritable.Contains(key))
+            throw new UnauthorizedAccessException($"Access to the path '{path}' is denied.");
         _files[key] = encoding.GetBytes(contents);
         AddParents(key);
     }

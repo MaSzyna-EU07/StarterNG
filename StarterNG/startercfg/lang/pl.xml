@@ -1145,4 +1145,11 @@
     <String key="Ini.controlcoupling.enginecheck">Bez sterowania wielokrotnego elektrycznych ze spalinowymi</String>
     <String key="Ini.ai.brakesetting.cw1">AI nastawia hamulce według Cw-1</String>
     <String key="Ini.physics.trackcheck">Podejrzana geometria torów do logu</String>
+    <String key="MinisGenerate">Generuj miniatury pojazdów</String>
+    <String key="MinisConsistMissing">Miniatury tego składu: tylko brakujące</String>
+    <String key="MinisConsistAll">Miniatury tego składu: wszystkie od nowa</String>
+    <String key="MinisEveryMissing">Wszystkie pojazdy: tylko brakujące miniatury</String>
+    <String key="MinisEveryAll">Wszystkie pojazdy: wszystkie miniatury od nowa</String>
+    <String key="MinisEveryAllConfirm">Zastąpić wszystkie miniatury w textures/mini, także te narysowane ręcznie? Tego nie da się cofnąć, a generowanie potrwa dłuższą chwilę.</String>
+    <String key="MinisFailed">Symulator nie wygenerował wszystkich miniatur. Starsze wersje symulatora tego nie potrafią.</String>
 </Language>

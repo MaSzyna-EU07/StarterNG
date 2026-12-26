@@ -996,4 +996,11 @@
     <String key="Choice.physics.trackbuckling.off">Vypnuto</String>
     <String key="Choice.physics.trackbuckling.scenery">Ze scenérie</String>
     <String key="Choice.physics.trackbuckling.auto">I z horka</String>
+    <String key="MinisGenerate">Vytvořit miniatury vozidel</String>
+    <String key="MinisConsistMissing">Tato souprava: jen chybějící miniatury</String>
+    <String key="MinisConsistAll">Tato souprava: všechny miniatury znovu</String>
+    <String key="MinisEveryMissing">Všechna vozidla: jen chybějící miniatury</String>
+    <String key="MinisEveryAll">Všechna vozidla: všechny miniatury znovu</String>
+    <String key="MinisEveryAllConfirm">Nahradit všechny miniatury v textures/mini, i ty kreslené ručně? Nelze to vrátit zpět a chvíli to potrvá.</String>
+    <String key="MinisFailed">Simulátor nevytvořil všechny miniatury. Starší verze simulátoru to neumějí.</String>
 </Language>

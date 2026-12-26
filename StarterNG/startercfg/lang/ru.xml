@@ -996,4 +996,11 @@
     <String key="Choice.physics.trackbuckling.off">Выкл.</String>
     <String key="Choice.physics.trackbuckling.scenery">Из сценерии</String>
     <String key="Choice.physics.trackbuckling.auto">Также от жары</String>
+    <String key="MinisGenerate">Создать миниатюры подвижного состава</String>
+    <String key="MinisConsistMissing">Этот состав: только недостающие миниатюры</String>
+    <String key="MinisConsistAll">Этот состав: все миниатюры заново</String>
+    <String key="MinisEveryMissing">Все единицы: только недостающие миниатюры</String>
+    <String key="MinisEveryAll">Все единицы: все миниатюры заново</String>
+    <String key="MinisEveryAllConfirm">Заменить все миниатюры в textures/mini, включая нарисованные вручную? Это нельзя отменить, и это займёт время.</String>
+    <String key="MinisFailed">Симулятор создал не все миниатюры. Старые версии симулятора этого не умеют.</String>
 </Language>
