@@ -17,17 +17,34 @@ public sealed class MiniTextures
 {
     private readonly Dictionary<string, Bitmap?> _cache = new();
 
+    private int _version;
+
     /// <summary>
-    /// Draws a mini without smoothing. These files are about 80x30 and get shown up
-    /// to 68 px tall, so bilinear just smears the upscale; nearest keeps the edges.
+    /// Draws a mini without smoothing. The hand-drawn files are about 80x30 and get shown
+    /// up to 68 px tall, so bilinear just smears the upscale; nearest keeps the edges. The
+    /// larger ones the simulator makes are scaled down, which nearest would fray.
     /// (Has to be set in code - Avalonia 12 exposes RenderOptions as a struct with
     /// Get/Set helpers, not as a styleable attached property.)
     /// </summary>
     public static Image Sharp(Image image)
     {
-        RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.None);
+        SetInterpolation(image);
+        image.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Image.SourceProperty)
+                SetInterpolation(image);
+        };
         return image;
     }
+
+    /// <summary>The tallest a hand-drawn mini gets; anything above was made by the simulator.</summary>
+    private const int HandDrawnHeight = 45;
+
+    private static void SetInterpolation(Image image) =>
+        RenderOptions.SetBitmapInterpolationMode(image,
+            image.Source is Bitmap { PixelSize.Height: > HandDrawnHeight }
+                ? BitmapInterpolationMode.HighQuality
+                : BitmapInterpolationMode.None);
 
     /// <summary>Body of the drawn stand-in; the black wagon of the old starter.</summary>
     private static readonly IBrush MissingBody = new SolidColorBrush(Color.Parse("#0B0C0D"));
@@ -105,6 +122,12 @@ public sealed class MiniTextures
         if (strict && !AppServices.Current.MiniTextures.Has(name))
             return null;
 
+        if (_version != AppServices.Current.MiniTextures.Version)
+        {
+            _version = AppServices.Current.MiniTextures.Version;
+            _cache.Clear();
+        }
+
         string key = $"{(strict ? "!" : "")}{name}@{height}";
         if (_cache.TryGetValue(key, out var cached))
             return cached;
@@ -117,14 +140,15 @@ public sealed class MiniTextures
             {
                 // Decode at native size and let the renderer scale. The minis are
                 // about 80x30, so DecodeToHeight would bake a 2x upscale into the
-                // cache - blurry, and five times the memory. Only shrink here.
+                // cache - blurry, and five times the memory. Only shrink here, and to twice
+                // the height asked for: a display scaled up has the pixels to show it.
                 using var fs = File.OpenRead(path);
                 bmp = new Bitmap(fs);
-                if (bmp.PixelSize.Height > height)
+                if (bmp.PixelSize.Height > height * 2)
                 {
                     bmp.Dispose();
                     fs.Position = 0;
-                    bmp = Bitmap.DecodeToHeight(fs, height);
+                    bmp = Bitmap.DecodeToHeight(fs, height * 2);
                 }
             }
             catch (System.Exception ex)

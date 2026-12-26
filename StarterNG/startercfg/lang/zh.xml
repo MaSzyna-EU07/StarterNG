@@ -1223,4 +1223,11 @@
     <String key="Choice.physics.trackbuckling.off">关闭</String>
     <String key="Choice.physics.trackbuckling.scenery">来自场景</String>
     <String key="Choice.physics.trackbuckling.auto">也包括高温</String>
+    <String key="MinisGenerate">生成车辆缩略图</String>
+    <String key="MinisConsistMissing">此编组：仅缺失的缩略图</String>
+    <String key="MinisConsistAll">此编组：重新生成全部缩略图</String>
+    <String key="MinisEveryMissing">所有车辆：仅缺失的缩略图</String>
+    <String key="MinisEveryAll">所有车辆：重新生成全部缩略图</String>
+    <String key="MinisEveryAllConfirm">要替换 textures/mini 中的所有缩略图（包括手绘的）吗？此操作无法撤销，并且需要较长时间。</String>
+    <String key="MinisFailed">模拟器未能生成全部缩略图。旧版模拟器不支持此功能。</String>
 </Language>

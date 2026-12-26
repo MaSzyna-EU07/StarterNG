@@ -113,6 +113,7 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnTabWithNothingFocused, RoutingStrategies.Tunnel);
 
         AppServices.Current.State.Changed += UpdateStartButton;
+        DepotView.MinisMade += ScenariosView.RefreshConsistView;
         Views.Settings.AdvancedModeChanged += UpdateStartButton;
         // Settings an older starter left are brought into the standard mode, once.
         SettingsView.MoveToStandardOnce();

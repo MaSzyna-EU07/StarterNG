@@ -244,6 +244,33 @@ public class StartSimulationTests
     }
 
     [Fact]
+    public void The_thumbnails_of_a_consist_are_drawn_from_a_file_with_its_vehicles()
+    {
+        AppState state = null!;
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build), s => state = s);
+
+        var result = start.ExecuteMinis(state.CurrentTrainset, overwrite: false);
+
+        Assert.Equal(SimulationStartOutcome.Started, result.Outcome);
+        Assert.Equal(new[] { "-generate-vehicle-minis", "-consist" }, launcher.Arguments!.Take(2));
+        Assert.Equal(3, launcher.Arguments!.Count);
+        Assert.Contains("dynamic PKP/EP07 ep07 ep07", installation.Files.ReadAllText(launcher.Arguments[2]));
+    }
+
+    [Fact]
+    public void The_thumbnails_of_every_vehicle_can_be_drawn_anew()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        // the starter doesn't close while they are drawn, so what went wrong is kept
+        installation.SettingsStore.Settings.AutoCloseStarter = true;
+
+        start.ExecuteMinis(null, overwrite: true);
+
+        Assert.Equal(new[] { "-generate-vehicle-minis", "-force" }, launcher.Arguments);
+        Assert.True(launcher.CapturedErrors);
+    }
+
+    [Fact]
     public void A_file_that_cannot_be_run_is_not()
     {
         var (start, launcher, _) = Rig(files => files.WithFile(Build, "\u007fELF"));

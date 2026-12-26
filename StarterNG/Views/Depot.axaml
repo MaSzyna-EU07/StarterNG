@@ -298,6 +298,11 @@
                                 ToolTip.Tip="{Binding [AddToWarehouse], Source={x:Static starterNg:App.Loc}}">
                             <materialIcons:MaterialIcon Kind="ArchiveArrowDownOutline" />
                         </Button>
+                        <Button Name="generateMinisButton" Classes="Basic ConsistTool"
+                                Click="GenerateMinisButton_OnClick"
+                                ToolTip.Tip="{Binding [MinisGenerate], Source={x:Static starterNg:App.Loc}}">
+                            <materialIcons:MaterialIcon Kind="ImageSyncOutline" />
+                        </Button>
                         <Button Classes="Basic ConsistTool" Click="ClearConsistButton_OnClick"
                                 ToolTip.Tip="{Binding [ConsistRemoveAll], Source={x:Static starterNg:App.Loc}}">
                             <materialIcons:MaterialIcon Kind="DeleteSweepOutline" />

@@ -994,4 +994,11 @@
     <String key="Choice.physics.trackbuckling.off">Ki</String>
     <String key="Choice.physics.trackbuckling.scenery">A pályáról</String>
     <String key="Choice.physics.trackbuckling.auto">Hőségtől is</String>
+    <String key="MinisGenerate">Járműbélyegképek készítése</String>
+    <String key="MinisConsistMissing">Ez a szerelvény: csak a hiányzó bélyegképek</String>
+    <String key="MinisConsistAll">Ez a szerelvény: minden bélyegkép újra</String>
+    <String key="MinisEveryMissing">Minden jármű: csak a hiányzó bélyegképek</String>
+    <String key="MinisEveryAll">Minden jármű: minden bélyegkép újra</String>
+    <String key="MinisEveryAllConfirm">Lecseréli a textures/mini összes bélyegképét, a kézzel rajzoltakat is? Ez nem vonható vissza, és eltart egy ideig.</String>
+    <String key="MinisFailed">A szimulátor nem készítette el az összes bélyegképet. A régebbi változatok erre nem képesek.</String>
 </Language>
