@@ -100,6 +100,57 @@ public class CabScreensWindowTests
     }
 
     [Fact]
+    public void A_window_put_on_no_monitor_gets_a_size_of_its_own()
+    {
+        var (window, installation) = Open("width 100\n", Ep09);
+        Click(window, "CabScreensAdd");
+
+        All<ComboBox>(window)[0].SelectedIndex = 0;
+        Controls.Settle();
+        var size = All<NumericUpDown>(window);
+        size[0].Value = 1024;
+        size[1].Value = 768;
+        Click(window, "Save");
+
+        Assert.Equal(["scripts/ente_ep09 none 1024 768 0 0 1 1"], installation.SettingsStore.ScreenWindowLines()
+            .Select(line => line.Replace(ScreenWindow.FreeWindow, "none")));
+    }
+
+    [Fact]
+    public void A_part_of_ones_own_is_taken_from_the_numbers_and_from_the_board()
+    {
+        var (window, installation) = Open("width 100\n", Ep09);
+        Click(window, "CabScreensAdd");
+        var parts = All<ComboBox>(window)[^1];
+        parts.SelectedIndex = parts.ItemCount - 1;
+
+        var numbers = All<NumericUpDown>(window)[^4..];
+        numbers[2].Value = 50;
+        numbers[3].Value = 50;
+        var board = All<ScreenPartBoard>(window).Single();
+        Assert.True(board.Part.IsNear(new ScreenPart(0, 0, 0.5, 0.5)));
+
+        Controls.Lay(board, 320, 240);
+        board.Press(new Point(80, 60));
+        board.DragTo(new Point(240, 60));
+        Assert.Equal(50m, numbers[0].Value);
+        Click(window, "Save");
+
+        var saved = ScreenWindow.Parse(installation.SettingsStore.ScreenWindowLines().Single());
+        Assert.True(saved!.Part.IsNear(new ScreenPart(0.5, 0, 0.5, 0.5)));
+    }
+
+    [Fact]
+    public void With_the_screens_turned_off_the_window_says_so()
+    {
+        var (off, _) = Open("python.enabled no\n", Ep09);
+        var (on, _) = Open("python.enabled yes\n", Ep09);
+
+        Assert.Contains(All<TextBlock>(off), text => text.Text == App.Loc["CabScreensOff"]);
+        Assert.DoesNotContain(All<TextBlock>(on), text => text.Text == App.Loc["CabScreensOff"]);
+    }
+
+    [Fact]
     public void With_no_vehicle_the_window_opens_and_saves()
     {
         var (window, _) = Open("");
