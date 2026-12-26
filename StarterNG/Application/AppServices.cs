@@ -55,6 +55,7 @@ public sealed class AppServices
         Vehicles = new VehicleCacheRepository(files, paths, log, texturesTxt, vehicleJson,
                                               settingsPaths.VehicleCacheDirectory());
         Physics = new FizPhysicsRepository(files, paths, log);
+        CabScreens = new CabScreensReader(files, paths, log);
         var missingAssets = new MissingAssetScanner(files, paths);
         SceneryTexts = new SceneryTranslations(files, log);
         Timetables = new TimetableLocator(files);
@@ -122,6 +123,8 @@ public sealed class AppServices
     public IVehicleRepository Vehicles { get; }
 
     public IPhysicsRepository Physics { get; }
+
+    public CabScreensReader CabScreens { get; }
 
     public ISceneryTranslations SceneryTexts { get; }
 
