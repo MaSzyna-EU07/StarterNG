@@ -329,6 +329,11 @@
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [CabScreensDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <Button x:Name="CabScreensButton" Classes="Flat" Click="CabScreensButton_OnClick"
+                                                IsEnabled="{Binding #RenderScreensCb.IsChecked}"
+                                                Content="{Binding [CabScreensOpen], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>
                         </StackPanel>

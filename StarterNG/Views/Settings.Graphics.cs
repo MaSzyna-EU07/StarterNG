@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -165,6 +166,26 @@ public partial class Settings
         if (IndexOfTag(MonitorCb, id) < 0)
             MonitorCb.Items.Add(new ComboBoxItem { Tag = id, Content = id });
         SelectTag(MonitorCb, id);
+    }
+
+    /// <summary>The window of the cab screens on other monitors, which saves for itself: the rest of the page stays as it is.</summary>
+    private async void CabScreensButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+            return;
+
+        var services = AppServices.Current;
+        var consist = services.State.CurrentTrainset?.Vehicles ?? [];
+        // The vehicle driven first, each kind once.
+        var vehicles = consist.OrderByDescending(v => string.Equals(v.Name, services.State.StartingVehicleName, StringComparison.OrdinalIgnoreCase))
+            .DistinctBy(v => (v.DataFolder?.ToLowerInvariant(), v.MmdFile?.ToLowerInvariant()))
+            .Select(v => new VehicleScreens(v.Name, services.CabScreens.Read(v.DataFolder, v.MmdFile)))
+            .ToList();
+
+        var window = new CabScreensWindow(services.SettingsStore, vehicles, Monitors.List(services.Environment), SimulatorMonitor()?.Id);
+        await window.ShowDialog(owner);
+        if (window.Saved)
+            _keyRows.ShowSaved(SettingsStore.ScreenWindowsKey, SimulatorKey.FormatToggle(window.WindowsShown));
     }
 
     private async void ImportIniButton_OnClick(object? sender, RoutedEventArgs e)
