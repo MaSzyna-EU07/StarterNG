@@ -19,7 +19,8 @@ public sealed class AppServices
 {
     private static AppServices? _current;
 
-    private AppServices(IGamePaths paths, IFileSystem files, IClock clock, IEnvironment environment)
+    private AppServices(IGamePaths paths, IFileSystem files, IClock clock, IEnvironment environment,
+                        IProcessLauncher? processes)
     {
         Paths = paths;
         Files = files;
@@ -29,7 +30,7 @@ public sealed class AppServices
         var log = new FileDiagnosticsLog(files, clock, paths);
         Log = log;
         var random = new SystemRandomSource();
-        Processes = new SystemProcessLauncher(log);
+        Processes = processes ?? new SystemProcessLauncher(log);
         var settingsPaths = new SettingsPaths(environment, paths);
         SettingsPaths = settingsPaths;
         // The player's own first: the game folder may need rights to write to, the user folder never.
@@ -87,13 +88,14 @@ public sealed class AppServices
     public static AppServices? CurrentOrNull => _current;
 
     public static AppServices Initialize(IGamePaths? paths = null, IFileSystem? files = null, IClock? clock = null,
-                                         IEnvironment? environment = null)
+                                         IEnvironment? environment = null, IProcessLauncher? processes = null)
     {
         _current = new AppServices(
             paths ?? GamePaths.ForCurrentDirectory(),
             files ?? new PhysicalFileSystem(),
             clock ?? new SystemClock(),
-            environment ?? new SystemEnvironment());
+            environment ?? new SystemEnvironment(),
+            processes);
         return _current;
     }
 

@@ -258,6 +258,20 @@ public class StartSimulationTests
     }
 
     [Fact]
+    public void A_consist_that_cannot_be_written_starts_nothing()
+    {
+        AppState state = null!;
+        string path = Path.GetFullPath(TestInstallation.At("starter", "minis.scn"));
+        var (start, launcher, _) = Rig(files => files.WithExecutable(Build).DenyWriting(path), s => state = s);
+
+        var result = start.ExecuteMinis(state.CurrentTrainset, overwrite: false);
+
+        Assert.Equal(SimulationStartOutcome.ExportFailed, result.Outcome);
+        Assert.Equal(path, result.ExecutablePath);
+        Assert.Null(launcher.Arguments);
+    }
+
+    [Fact]
     public void The_thumbnails_of_every_vehicle_can_be_drawn_anew()
     {
         var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
