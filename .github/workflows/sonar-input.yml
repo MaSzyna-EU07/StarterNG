@@ -1,0 +1,134 @@
+# .github/workflows/sonar-input.yml
+# UNTRUSTED CONTEXT. This workflow runs fork-authored code.
+# It must never reference `secrets.*` (other than the default GITHUB_TOKEN,
+# which is read-only here). Do not add SONAR_TOKEN to this file.
+#
+# The first half of the analysis, as the Build of maszyna is for its C++: the C#
+# analyzers run inside the compiler, so the build happens here, with the scanner's
+# begin step run before it without a token - the project is public on SonarQube
+# Cloud, so its quality profile is readable anonymously. The end step, which needs
+# the token, runs in sonar.yml on what this workflow uploads, and builds nothing.
+
+name: Sonar input
+
+on:
+  # Main branch only: analysing other branches is a paid feature, pull requests
+  # are not.
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+      - staging
+    types: [ opened, reopened, synchronize ]
+
+permissions: {}
+
+# A newer push to a pull request makes the run for its older commit pointless, so that run is
+# cancelled (sonar.yml then marks the analysis of the older commit as skipped). A push to main
+# gets a group of its own, its commit, so the runs on main are neither cancelled nor held back
+# by one another.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.sha }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: true
+  SOLUTION_PATH: StarterNG.sln
+  TEST_PROJECT_PATH: StarterNG.Tests/StarterNG.Tests.csproj
+
+jobs:
+  build:
+    name: Build and test for SonarQube Cloud
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      # The PR's own head commit rather than its merge with the base: sonar.yml pairs
+      # these sources with the history of that commit, for blame. The history is not
+      # needed here: sonar.yml fetches it itself rather than take a .git directory
+      # this workflow could have changed.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      # Without a token: it only fetches the quality profile and the analyzers. The
+      # Java the end step needs is not fetched here, the end step runs elsewhere.
+      - name: Begin analysis
+        run: >
+          dotnet tool run dotnet-sonarscanner begin
+          /k:"MaSzyna-EU07_StarterNG"
+          /o:"maszyna-eu07"
+          /d:sonar.host.url="https://sonarcloud.io"
+          /d:sonar.scanner.skipJreProvisioning=true
+
+      # A full, non-incremental build: the analyzers only see what is compiled.
+      - name: Build
+        run: >
+          dotnet build "${{ env.SOLUTION_PATH }}"
+          -c Release
+          --no-incremental
+
+      # Coverlet is already referenced by the test project; OpenCover is the
+      # format the C# analyzer reads.
+      - name: Test with coverage
+        run: >
+          dotnet test "${{ env.TEST_PROJECT_PATH }}"
+          -c Release
+          --no-build
+          --results-directory TestResults
+          --logger trx
+          --collect "XPlat Code Coverage"
+          --
+          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+      # Metadata the trusted workflow needs to identify the PR.
+      # Treated as UNVERIFIED input there and re-checked against the API.
+      - name: Record event metadata
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p .sonar-meta
+          printf '%s\n' "$EVENT_NAME"   > .sonar-meta/event
+          printf '%s\n' "$PR_NUMBER"    > .sonar-meta/pr_number
+          printf '%s\n' "$PR_HEAD_SHA"  > .sonar-meta/head_sha
+          printf '%s\n' "$COMMIT_SHA"   > .sonar-meta/sha
+
+      # The sources, the analyzers' results in .sonarqube/out and the test results.
+      # ProjectInfo.xml and the lists of files hold absolute paths, so the trusted
+      # workflow unpacks this at the same $GITHUB_WORKSPACE path - same repository,
+      # so it matches. No compiled output: bin/ and obj/ stay out, and with them
+      # .sonarqube/bin, which the trusted workflow replaces with its own anyway.
+      - name: Pack analysis input
+        run: |
+          tar -czf "$RUNNER_TEMP/workspace.tar.gz" \
+            --exclude='./.git' \
+            --exclude='bin' \
+            --exclude='obj' \
+            -C "$GITHUB_WORKSPACE" .
+
+      - name: Upload analysis input
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: sonar-input
+          path: ${{ runner.temp }}/workspace.tar.gz
+          retention-days: 1
+          if-no-files-found: error

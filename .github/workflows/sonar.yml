@@ -1,117 +1,424 @@
 # .github/workflows/sonar.yml
-# Has SONAR_TOKEN, so it only ever builds code that is already trusted: pushes to
-# main and pull requests opened from a branch of this repository.
+# TRUSTED CONTEXT. Has SONAR_TOKEN.
+# Rule: never execute anything that came out of the artifact. No build, no
+# restore, no scripts, no PR-supplied scanner config. Data only.
 #
-# Unlike the C++ analysis of maszyna, this one cannot be split into an untrusted
-# build and a trusted scan. The C# analyzers run inside the compiler, and the
-# scanner's begin step, which needs the token, has to run before the build on the
-# same machine. A fork's build could leave a process behind to read the token from
-# the end step, so fork pull requests are not analysed here. GitHub withholds the
-# secret from them (and from Dependabot) anyway.
+# The second half of the analysis, after Sonar input (sonar-input.yml) has built
+# and tested the code without the token, as for the C++ of maszyna. Unlike there,
+# the scanner's own files in that artifact are not data: the analysis config of the
+# begin step names the Java and the scanner engine the end step runs. So this job
+# runs a begin step of its own and takes only the analyzers' results, the sources
+# and the test results from the artifact, after checking where they point.
 #
-# The scanner is pinned in .config/dotnet-tools.json, where Dependabot updates it.
-# SonarScanner for .NET takes its settings on the command line only; it refuses
-# to run next to a sonar-project.properties, so there is none.
+# NOTE: workflow_run workflows are only picked up from the DEFAULT branch.
+# Changes to this file take effect after they land on main.
+#
+# The scanner's version is the one pinned in .config/dotnet-tools.json on main,
+# where Dependabot updates it. SonarScanner for .NET takes its settings on the
+# command line only; it refuses to run next to a sonar-project.properties, so
+# there is none.
 
 name: SonarQube Cloud
 
 on:
-  # Main branch only: analysing other branches is a paid feature, pull requests
-  # are not.
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [ "Sonar input" ]
+    types: [ requested, completed ]
 
-  pull_request:
-    branches:
-      - main
-      - staging
-    types: [ opened, reopened, synchronize ]
-
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
+# One analysis per pull request at a time: a newer commit's Sonar input (its "requested" event already)
+# cancels the analysis of the older commit. workflow_run.pull_requests is empty for a pull request from a
+# fork, so the fork and its branch name the group then. A push to main gets a group of its own commit and
+# is never cancelled, as in sonar-input.yml.
 concurrency:
-  group: sonar-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: >-
+    ${{ github.workflow }}-${{ github.event.workflow_run.event == 'pull_request'
+    && format('pr-{0}', github.event.workflow_run.pull_requests[0].number
+    || format('{0}:{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch))
+    || github.event.workflow_run.head_sha }}
+  cancel-in-progress: ${{ github.event.workflow_run.event == 'pull_request' }}
+
+# Default to nothing; each job opts in to exactly what it needs.
+permissions: {}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 1
   DOTNET_NOLOGO: true
-  SOLUTION_PATH: StarterNG.sln
-  TEST_PROJECT_PATH: StarterNG.Tests/StarterNG.Tests.csproj
+  SHA: ${{ github.event.workflow_run.head_sha }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
+  # Sonar input has just started. Park a pending status on the commit so branch
+  # protection blocks the merge until the analysis reports back.
+  pending:
+    name: Mark pending
+    if: github.event.action == 'requested'
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Post pending status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=pending \
+            -f context="SonarQube Cloud" \
+            -f description="Waiting for the build to finish" \
+            -f target_url="$RUN_URL"
+
+  # Sonar input failed or was cancelled, so no analysis will happen. Clear the
+  # pending status, otherwise the PR stays unmergeable forever.
+  aborted:
+    name: Build did not succeed
+    if: github.event.action == 'completed' && github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+    steps:
+      - name: Post error status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=error \
+            -f context="SonarQube Cloud" \
+            -f description="Build ${{ github.event.workflow_run.conclusion }}, analysis skipped" \
+            -f target_url="$RUN_URL"
+
   sonar:
     name: Analyze
-    if: >
-      github.event_name != 'pull_request' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-       github.actor != 'dependabot[bot]')
+    if: github.event.action == 'completed' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-22.04
     timeout-minutes: 30
-
+    permissions:
+      contents: read      # fetch the trusted tool manifest and the history
+      actions: read       # download artifact from the Sonar input run
+      statuses: write     # post the commit status
+      pull-requests: read # verify PR head sha via the API
     steps:
-      # Full history, so new code and blame are told apart correctly.
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+      - name: Post pending status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=pending \
+            -f context="SonarQube Cloud" \
+            -f description="Analysis in progress" \
+            -f target_url="$RUN_URL"
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore tools
-        run: dotnet tool restore
+      # The version main pins, read as a single file through the API rather than
+      # with actions/checkout: nothing gets checked out in this privileged context.
+      # Installed from outside the workspace, so no NuGet.config of the PR is read.
+      - name: Install the scanner
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          url="repos/${{ github.repository }}/contents/.config/dotnet-tools.json?ref=main"
+          version=$(gh api -H "Accept: application/vnd.github.raw" "$url" | jq -r '.tools["dotnet-sonarscanner"].version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad scanner version '$version'"; exit 1; }
+          dotnet tool install dotnet-sonarscanner --version "$version" --tool-path "$RUNNER_TEMP/scanner"
 
-      # sonar.qualitygate.wait=true blocks the end step until the server has
-      # processed the report, so the job's result is the quality gate's.
-      # tools/ holds the developers' helper scripts, outside the app and its tests:
-      # analysed like the rest, but not counted for coverage.
+      - name: Download analysis input
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: sonar-input
+          path: ${{ runner.temp }}/sonar-input
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Unpacked aside first, not over the workspace: the scanner's begin step below
+      # clears .sonarqube, and only part of the archive is let in afterwards.
+      - name: Unpack analysis input
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/sonar-input/workspace.tar.gz"
+          # Nothing may be written outside the stage: reject absolute members and any
+          # member reaching through a parent directory. Only plain files and directories:
+          # a link would let the scanner read, and upload, a file of this machine.
+          tar -tzf "$archive" > "$RUNNER_TEMP/archive-members.txt"
+          if grep -qE '^/|(^|/)[.][.](/|$)' "$RUNNER_TEMP/archive-members.txt"; then
+            echo "::error::archive contains paths outside the workspace"
+            exit 1
+          fi
+          if tar -tvzf "$archive" | grep -qv '^[-d]'; then
+            echo "::error::archive contains links or special files"
+            exit 1
+          fi
+          echo "STAGE=$RUNNER_TEMP/pr" >> "$GITHUB_ENV"
+          STAGE="$RUNNER_TEMP/pr"
+          mkdir -p "$STAGE"
+          tar -xzf "$archive" -C "$STAGE" --no-same-owner --no-same-permissions
+
+      - name: Resolve and verify PR metadata
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          cd "$STAGE"
+          event=$(tr -d '\r\n' < .sonar-meta/event)
+          echo "event=$event" >> "$GITHUB_OUTPUT"
+
+          if [ "$event" != "pull_request" ]; then
+            # A push: the branch comes from the trusted event, not from the artifact. Only
+            # main is pushed to with an analysis (sonar-input.yml); anything else is refused
+            # rather than analysed as a branch of its own.
+            if [ "$RUN_EVENT" != "push" ] || [ "$RUN_REPO" != "$REPO" ]; then
+              echo "::error::branch build that isn't a push to this repository ($RUN_EVENT, $RUN_REPO)"
+              exit 1
+            fi
+            case "$RUN_BRANCH" in
+              main) echo "branch=$RUN_BRANCH" >> "$GITHUB_OUTPUT" ;;
+              *) echo "::error::no analysis for a push to $RUN_BRANCH"; exit 1 ;;
+            esac
+            echo "Branch build of $RUN_BRANCH, no PR parameters."
+            exit 0
+          fi
+
+          pr=$(tr -d '\r\n' < .sonar-meta/pr_number)
+          sha=$(tr -d '\r\n' < .sonar-meta/head_sha)
+
+          # The artifact is attacker-controlled: validate shape, then confirm
+          # against the API that this PR really has this head commit.
+          [[ "$pr"  =~ ^[0-9]+$ ]]       || { echo "::error::bad PR number"; exit 1; }
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad head sha";  exit 1; }
+
+          api_sha=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
+          base=$(gh api "repos/$REPO/pulls/$pr" --jq '.base.ref')
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.ref')
+
+          if [ "$api_sha" != "$sha" ] || [ "$sha" != "$SHA" ]; then
+            echo "::error::head sha mismatch (artifact=$sha api=$api_sha run=$SHA)"
+            exit 1
+          fi
+          [[ "$base" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "::error::bad base branch"; exit 1; }
+
+          {
+            echo "pr=$pr"
+            echo "base=$base"
+            echo "head=$head"
+          } >> "$GITHUB_OUTPUT"
+
+      # In the still empty workspace. sonar.qualitygate.wait=true blocks the end
+      # step until the server has processed the report, so the job's result is the
+      # quality gate's. tools/ holds the developers' helper scripts, outside the app
+      # and its tests: analysed like the rest, but not counted for coverage.
       - name: Begin analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          dotnet tool run dotnet-sonarscanner begin
-          /k:"MaSzyna-EU07_StarterNG"
-          /o:"maszyna-eu07"
-          /n:"StarterNG"
-          /d:sonar.host.url="https://sonarcloud.io"
-          /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.scm.revision="${{ github.event.pull_request.head.sha || github.sha }}"
-          /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
-          /d:sonar.cs.vstest.reportsPaths="TestResults/*.trx"
-          /d:sonar.coverage.exclusions="tools/**"
-          /d:sonar.qualitygate.wait=true
+          EVENT: ${{ steps.meta.outputs.event }}
+          PR: ${{ steps.meta.outputs.pr }}
+          PR_BRANCH: ${{ steps.meta.outputs.head }}
+          PR_BASE: ${{ steps.meta.outputs.base }}
+        run: |
+          set -euo pipefail
+          args=(
+            /k:"MaSzyna-EU07_StarterNG"
+            /o:"maszyna-eu07"
+            /n:"StarterNG"
+            /d:sonar.host.url="https://sonarcloud.io"
+            /d:sonar.token="$SONAR_TOKEN"
+            /d:sonar.scm.revision="$SHA"
+            /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+            /d:sonar.cs.vstest.reportsPaths="TestResults/*.trx"
+            /d:sonar.coverage.exclusions="tools/**"
+            /d:sonar.qualitygate.wait=true
+          )
+          # main is the main branch of the SonarQube Cloud project: no sonar.branch.name.
+          if [ "$EVENT" = "pull_request" ]; then
+            args+=(
+              /d:sonar.pullrequest.key="$PR"
+              /d:sonar.pullrequest.branch="$PR_BRANCH"
+              /d:sonar.pullrequest.base="$PR_BASE"
+            )
+          fi
+          "$RUNNER_TEMP/scanner/dotnet-sonarscanner" begin "${args[@]}"
 
-      # A full, non-incremental build: the analyzers only see what is compiled.
-      - name: Build
-        run: >
-          dotnet build "${{ env.SOLUTION_PATH }}"
-          -c Release
-          --no-incremental
+      # Every path the end step follows from the analyzers' results must stay in the
+      # workspace: ProjectInfo.xml is refused otherwise, and the lists of files to
+      # analyse keep only the files the archive brought (the real ones also name
+      # NuGet packages and obj/, left out of it). Without this, a list naming
+      # /proc/self/environ would upload the token as a source file.
+      - name: Check analysis input
+        run: |
+          set -euo pipefail
+          python3 - "$STAGE" "$GITHUB_WORKSPACE" <<'PY'
+          # --- check-analysis-input ---
+          import glob
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
 
-      # Coverlet is already referenced by the test project; OpenCover is the
-      # format the C# analyzer reads.
-      - name: Test with coverage
-        run: >
-          dotnet test "${{ env.TEST_PROJECT_PATH }}"
-          -c Release
-          --no-build
-          --results-directory TestResults
-          --logger trx
-          --collect "XPlat Code Coverage"
-          --
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+          stage, ws = sys.argv[1], os.path.normpath(sys.argv[2])
+          sonar = os.path.join(ws, ".sonarqube")
+          out = os.path.join(sonar, "out")
+          ns = "{http://www.sonarsource.com/msbuild/integration/2015/1}"
+          elements = {
+              "ProjectName", "ProjectLanguage", "ProjectType", "ProjectGuid", "FullPath", "IsExcluded",
+              "AnalysisResultFiles", "AnalysisSettings", "Configuration", "Platform", "TargetFramework",
+              "Encoding",
+          }
+          settings = {
+              "sonar.cs.roslyn.reportFilePaths",
+              "sonar.cs.analyzer.projectOutPaths",
+              "sonar.cs.scanner.telemetry",
+          }
+
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+
+          def under(path, root):
+              path = path.strip()
+              if not os.path.isabs(path) or ".." in path.replace("\\", "/").split("/"):
+                  return False
+              return os.path.normpath(path).startswith(root + os.sep)
+
+
+          def staged(path):
+              return os.path.join(stage, os.path.relpath(os.path.normpath(path.strip()), ws))
+
+
+          def regular(path):
+              return os.path.isfile(path) and not os.path.islink(path)
+
+
+          def keep_files_in_workspace(listing):
+              copy = staged(listing)
+              if not regular(copy):
+                  fail(f"{listing} is not in the analysis input")
+              with open(copy, encoding="utf-8-sig") as file:
+                  lines = [line.strip() for line in file if line.strip()]
+              kept = [
+                  line for line in lines
+                  if under(line, ws) and not under(line, sonar) and regular(staged(line))
+              ]
+              with open(copy, "w", encoding="utf-8", newline="\n") as file:
+                  file.writelines(line + "\n" for line in kept)
+              return len(kept), len(lines) - len(kept)
+
+
+          infos = glob.glob(os.path.join(stage, ".sonarqube", "out", "*", "ProjectInfo.xml"))
+          if not infos:
+              fail("no ProjectInfo.xml in the analysis input")
+
+          for info in sorted(infos):
+              name = os.path.relpath(info, stage)
+              root = ET.parse(info).getroot()
+              if root.tag != ns + "ProjectInfo":
+                  fail(f"{name}: not a ProjectInfo")
+              for element in root:
+                  tag = element.tag.removeprefix(ns)
+                  if tag not in elements:
+                      fail(f"{name}: unexpected <{tag}>")
+                  if tag == "FullPath" and not under(element.text or "", ws):
+                      fail(f"{name}: project outside the workspace")
+                  if tag == "AnalysisResultFiles":
+                      for result in element:
+                          location = result.get("Location") or ""
+                          parts = os.path.relpath(os.path.normpath(location), sonar).split(os.sep) \
+                              if under(location, sonar) else []
+                          if (result.tag != ns + "AnalysisResultFile"
+                                  or result.get("Id") != "FilesToAnalyze"
+                                  or len(parts) != 3 or parts[0] != "conf" or not parts[1].isdigit()
+                                  or parts[2] != "FilesToAnalyze.txt"):
+                              fail(f"{name}: unexpected analysis result file {result.get('Id')} {location}")
+                          kept, dropped = keep_files_in_workspace(location)
+                          print(f"{name}: {kept} files to analyse, {dropped} outside the input left out")
+                  if tag == "AnalysisSettings":
+                      for setting in element:
+                          key = setting.get("Name")
+                          if setting.tag != ns + "Property" or key not in settings:
+                              fail(f"{name}: unexpected setting {key}")
+                          if not all(under(value, out) for value in (setting.text or "").split(",")):
+                              fail(f"{name}: {key} points outside .sonarqube/out")
+          # --- end check-analysis-input ---
+          PY
+
+      # Only the analyzers' results and the checked lists of files join the trusted
+      # begin step's .sonarqube; the rest of it - the analysis config, the scanner's
+      # binaries - is this job's own. No .git (fetched below instead), no scanner or
+      # SDK configuration from the PR.
+      - name: Move analysis input into the workspace
+        run: |
+          set -euo pipefail
+          find "$STAGE" -name .git -prune -exec rm -rf {} +
+          find "$STAGE/.sonarqube" -mindepth 1 -maxdepth 1 ! -name out ! -name conf -exec rm -rf {} +
+          find "$STAGE/.sonarqube/conf" -type f ! -name FilesToAnalyze.txt -delete
+          find "$STAGE" \( -iname sonar-project.properties -o -iname .sonarcloud.properties \
+            -o -iname SonarQube.Analysis.xml -o -iname global.json -o -iname nuget.config \) -delete
+          cp -a "$STAGE/." "$GITHUB_WORKSPACE/"
+
+      # The history, for blame and for the new code of a pull request, from this
+      # repository rather than from the artifact: a .git directory the PR's build
+      # could write to may hold configuration that makes git run commands. Objects
+      # only; the work tree is the one just unpacked.
+      - name: Fetch history
+        env:
+          EVENT: ${{ steps.meta.outputs.event }}
+          PR_BASE: ${{ steps.meta.outputs.base }}
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "${{ github.server_url }}/${{ github.repository }}.git"
+          git fetch -q --no-tags origin "$SHA"
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch -q --no-tags origin "+refs/heads/$PR_BASE:refs/remotes/origin/$PR_BASE"
+          fi
+          git update-ref refs/heads/analysed "$SHA"
+          git symbolic-ref HEAD refs/heads/analysed
+          git read-tree HEAD
 
       - name: End analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: >
-          dotnet tool run dotnet-sonarscanner end
-          /d:sonar.token="$SONAR_TOKEN"
+        run: |
+          "$RUNNER_TEMP/scanner/dotnet-sonarscanner" end /d:sonar.token="$SONAR_TOKEN"
+
+      - name: Report success
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=success \
+            -f context="SonarQube Cloud" \
+            -f description="Quality gate passed" \
+            -f target_url="$RUN_URL"
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=failure \
+            -f context="SonarQube Cloud" \
+            -f description="Quality gate failed or analysis errored" \
+            -f target_url="$RUN_URL"
+
+      # cancelled by a newer commit of the pull request (concurrency above), or stopped by timeout-minutes:
+      # without this the commit would keep "Analysis in progress" for good
+      - name: Report cancellation
+        if: cancelled()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/statuses/$SHA" \
+            -f state=error \
+            -f context="SonarQube Cloud" \
+            -f description="Analysis cancelled: a newer commit, or over the time limit" \
+            -f target_url="$RUN_URL"
