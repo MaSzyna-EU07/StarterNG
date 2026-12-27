@@ -44,8 +44,8 @@ public sealed class SceneryFileWatch
     private readonly GameLibrary _library;
     private readonly AppState _state;
 
-    // Files that would not load, and how they stood then: not tried, and not logged,
-    // again before something about them changes.
+    // Files that would not load, and how they and the simulator stood then: not tried,
+    // and not logged, again before something about them changes.
     private readonly Dictionary<string, string> _unreadable = new();
 
     private HashSet<string> _away = new();
@@ -85,7 +85,7 @@ public sealed class SceneryFileWatch
 
         var known = held.Select(scenery => scenery.Path).ToHashSet();
         foreach (string file in files.Where(file => !known.Contains(file)))
-            if (LoadOnce(file, new[] { file }) is { } added)
+            if (LoadOnce(file, _sceneries.OwnFiles(file)) is { } added)
                 changes.Add(new SceneryChange(null, added));
 
         return changes;
@@ -97,7 +97,7 @@ public sealed class SceneryFileWatch
 
     private Scenery? LoadOnce(string path, IEnumerable<string> sources)
     {
-        string stood = string.Join('|', sources.Select(source => FileStamp.Of(_files, source)));
+        string stood = string.Join('|', sources.Select(source => FileStamp.Of(_files, source))) + '|' + _sceneries.Simulator;
         if (_unreadable.TryGetValue(path, out string? before) && before == stood)
             return null;
 

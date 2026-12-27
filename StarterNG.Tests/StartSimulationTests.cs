@@ -681,5 +681,7 @@ public class StartSimulationTests
         public IReadOnlyList<string> ErrorTail => Array.Empty<string>();
 
         public Task WaitForExitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public void Kill() => throw new InvalidOperationException("the game was ended");
     }
 }

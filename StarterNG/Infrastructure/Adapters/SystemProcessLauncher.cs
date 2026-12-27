@@ -148,5 +148,11 @@ public sealed class SystemProcessLauncher : IProcessLauncher
 
         public Task WaitForExitAsync(CancellationToken cancellationToken = default) =>
             _process.WaitForExitAsync(cancellationToken);
+
+        public void Kill()
+        {
+            if (_started)
+                _process.Kill();
+        }
     }
 }
