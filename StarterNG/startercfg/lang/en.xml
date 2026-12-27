@@ -1190,6 +1190,8 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
     <String key="IniSectionPerformance">Performance</String>
+    <String key="IniSectionQuality">Picture quality</String>
+    <String key="IniSectionLogs">Logs and diagnostics</String>
     <String key="GroupTexturesDesc">Texture sharpness, filtering at an angle and surface relief. Costs mostly video memory.</String>
     <String key="GroupShadowsDesc">Shadows of the sun, of lamps and headlights, contact shadows.</String>
     <String key="GroupReflectionsDesc">Reflections of the surroundings, on screen and in the cab.</String>
