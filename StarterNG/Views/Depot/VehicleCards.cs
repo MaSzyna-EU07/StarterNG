@@ -108,7 +108,7 @@ public sealed class VehicleCards
             else
             {
                 minis.Children.Add(MemberFrame(
-                    MiniTextures.MissingVisual(car.SkinFile, VehicleCardStyle.ThumbHeight),
+                    MiniTextures.MissingVisual(car, _db, VehicleCardStyle.ThumbHeight),
                     item, car, CardCaption(item, car, index)));
             }
         }
