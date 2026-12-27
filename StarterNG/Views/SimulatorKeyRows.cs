@@ -237,6 +237,15 @@ internal sealed class SimulatorKeyRows
             Put(row, raw);
     }
 
+    /// <summary>Puts a value already in the file in the row of <paramref name="key"/>: no edit, nothing to save.</summary>
+    public void ShowSaved(string key, string raw)
+    {
+        if (Find(key) is not { } row)
+            return;
+        row.Shown = raw;
+        Put(row, raw);
+    }
+
     /// <summary>Puts the simulator's own value in the row of <paramref name="key"/>, as <see cref="Show"/> does.</summary>
     public void ShowDefault(string key)
     {

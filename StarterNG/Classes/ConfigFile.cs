@@ -204,6 +204,50 @@ public sealed class ConfigFile
         _index.Remove(key);
     }
 
+    /// <summary>The values of every line of a key the simulator takes more than one of, in their order.</summary>
+    public IReadOnlyList<string> GetAll(string key) => LinesOf(key).Select(line => line.Value).ToList();
+
+    /// <summary>
+    /// The lines of such a key hold <paramref name="values"/> from now on: a line with one of them stays as it is,
+    /// the others go, and what is new comes where the first line was, or at the end.
+    /// </summary>
+    public void SetAll(string key, IReadOnlyList<string> values)
+    {
+        var added = values.ToList();
+        var lines = LinesOf(key);
+        // Ahead of the first: past a line there may be a comment it opens.
+        int at = lines.Count > 0 ? lines[0].Line : _end >= 0 ? _end : _lines.Count;
+        foreach (var (line, _) in lines.Where(line => !added.Remove(line.Value)).Reverse())
+        {
+            // A comment opened on the line runs on below it.
+            SplitLine(_lines[line], out _, out _, out _, out string comment);
+            if (EndsInBlock(_lines[line], false))
+                _lines[line] = comment;
+            else
+                _lines.RemoveAt(line);
+        }
+        _lines.InsertRange(at, added.Select(value => Line("", key, value, "")));
+        Reindex();
+    }
+
+    private List<(int Line, string Value)> LinesOf(string key)
+    {
+        var found = new List<(int, string)>();
+        bool inBlock = false;
+        int end = _end < 0 ? _lines.Count : _end;
+        for (int line = 0; line < end; line++)
+        {
+            bool startsInBlock = inBlock;
+            inBlock = EndsInBlock(_lines[line], startsInBlock);
+            if (startsInBlock)
+                continue;
+            SplitLine(_lines[line], out _, out string name, out string value, out _);
+            if (name.Equals(key, StringComparison.OrdinalIgnoreCase))
+                found.Add((line, value));
+        }
+        return found;
+    }
+
     /// <summary>
     /// Deletes the lines that set a key again where a later line, the one the simulator goes by, sets it too:
     /// reading top down, it heeds the last of them, so the earlier ones only mislead whoever reads the file.
