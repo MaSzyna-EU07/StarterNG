@@ -10,6 +10,7 @@ using Avalonia.Media.Imaging;
 
 using StarterNG.Classes;
 using StarterNG.Application;
+using StarterNG.Domain.Vehicles;
 
 namespace StarterNG.Views;
 
@@ -39,6 +40,11 @@ public sealed class MiniTextures
     /// <summary>Real minis are about 80x30, and the stand-in keeps that shape.</summary>
     private const double MiniAspect = 80.0 / 30.0;
 
+    /// <summary>The stand-in of <paramref name="vehicle"/>, which says whether <paramref name="catalog"/> has it.</summary>
+    public static Control MissingVisual(Dynamic vehicle, VehicleCatalog catalog, int height) =>
+        MissingVisual(vehicle.SkinFile, height,
+                      catalog.TextureFor(vehicle.DataFolder, vehicle.SkinFile, vehicle.MmdFile) is not null);
+
     /// <summary>
     /// The stand-in for a vehicle with no thumbnail: a dark wagon marked with
     /// question marks, the way the old starter drew textures/mini/other.bmp.
@@ -49,7 +55,7 @@ public sealed class MiniTextures
     /// rather than loaded so the consist keeps its length whatever is missing;
     /// a vehicle that is simply absent from the strip reads as a shorter train.
     /// </remarks>
-    public static Control MissingVisual(string? label, int height, bool installed = true)
+    public static Control MissingVisual(string? label, int height, bool listed = true)
     {
         double width = height * MiniAspect;
         double bodyTop = height * 0.23;
@@ -93,9 +99,9 @@ public sealed class MiniTextures
         }
 
         // Says what the question marks mean, then which texture it is, so the stand-in
-        // does not pass for a vehicle of its own: one the installation does not have, or
-        // just one without a picture.
-        string what = installed ? App.Loc["MissingMini"] : App.Loc["MissingVehicle"];
+        // does not pass for a vehicle of its own: one no textures.txt names, which may
+        // be on the disk all the same, or just one without a picture.
+        string what = listed ? App.Loc["MissingMini"] : App.Loc["MissingVehicle"];
         string tip = string.IsNullOrWhiteSpace(label) ? what : $"{what}\n{label}";
         ToolTip.SetTip(canvas, tip);
         Avalonia.Automation.AutomationProperties.SetName(canvas, tip);

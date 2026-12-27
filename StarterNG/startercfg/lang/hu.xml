@@ -784,7 +784,7 @@
     <String key="IniSectionPhysics">További szimulációs beállítások</String>
     <String key="IniSectionConsole">Konzol</String>
     <String key="MissingMini">A járműnek nincs bélyegképe</String>
-    <String key="MissingVehicle">A jármű nincs telepítve</String>
+    <String key="MissingVehicle">A jármű nincs a járművek listáján</String>
     <String key="ReplaceVehicle">Csere</String>
     <String key="TipReplaceVehicle">A szerelvény járművének cseréje erre (dupla kattintás)</String>
     <String key="ReplaceWithBrowser">Csere a böngészőben kiválasztottra</String>

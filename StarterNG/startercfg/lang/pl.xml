@@ -811,7 +811,7 @@
     <String key="IniSectionPhysics">Więcej opcji symulacji</String>
     <String key="IniSectionConsole">Konsola</String>
     <String key="MissingMini">Brak miniatury pojazdu</String>
-    <String key="MissingVehicle">Brak pojazdu w instalacji</String>
+    <String key="MissingVehicle">Brak pojazdu na liście pojazdów</String>
     <String key="ReplaceVehicle">Zamień</String>
     <String key="TipReplaceVehicle">Zamień pojazd w składzie na ten (dwuklik)</String>
     <String key="ReplaceWithBrowser">Zamień na wybrany w przeglądarce</String>

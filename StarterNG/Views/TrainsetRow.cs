@@ -130,7 +130,7 @@ internal static class TrainsetRow
         }
         else
         {
-            picture = MiniTextures.MissingVisual(v.SkinFile, MiniHeight);
+            picture = MiniTextures.MissingVisual(v, AppServices.Current.Library.Vehicles, MiniHeight);
             width = picture.Width;
         }
 

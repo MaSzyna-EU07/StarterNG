@@ -28,12 +28,28 @@ public class DepotMissingVehicleTests
     }
 
     [Fact]
-    public void The_stand_in_of_a_vehicle_not_installed_says_so()
+    public void The_stand_in_of_a_vehicle_not_in_the_list_says_so()
     {
-        var visual = MiniTextures.MissingVisual(null, 30, installed: false);
+        var visual = MiniTextures.MissingVisual(null, 30, listed: false);
 
         Assert.Equal(App.Loc["MissingVehicle"], ToolTip.GetTip(visual));
         Assert.Equal(App.Loc["MissingVehicle"], AutomationProperties.GetName(visual));
+    }
+
+    [Fact]
+    public void A_vehicle_not_in_the_list_reads_the_same_in_the_list_of_consists()
+    {
+        var installation = new TestInstallation();
+        if (AppServices.CurrentOrNull is null)
+            AppServices.Initialize(installation.Paths, installation.Files, installation.Clock, installation.Environment);
+        var trainset = new Trainset("trainset a tor 0 0\n" +
+                                    "node -1 0 v1 dynamic pkp\\b111 by_hand-99 b111 0 nobody 3 0 enddynamic\n" +
+                                    "endtrainset\n");
+
+        var row = TrainsetRow.Build(trainset);
+
+        string expected = $"{App.Loc["MissingVehicle"]}\nby_hand-99";
+        Assert.Contains(row.GetLogicalDescendants().OfType<Control>(), c => Equals(ToolTip.GetTip(c), expected));
     }
 
     [Fact]

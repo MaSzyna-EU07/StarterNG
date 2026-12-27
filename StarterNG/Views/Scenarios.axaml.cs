@@ -1133,7 +1133,7 @@ public partial class Scenarios : UserControl
                     Stretch = Avalonia.Media.Stretch.Fill,
                     Margin = new Thickness(0)
                 })
-                : MiniTextures.MissingVisual(train.SkinFile, thumbH);
+                : MiniTextures.MissingVisual(train, db, thumbH);
 
             bool selected = ReferenceEquals(train, pickedVehicle);
             // The vehicle started in gets a frame over its picture as well as the lines above and below:
