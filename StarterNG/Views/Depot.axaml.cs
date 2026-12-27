@@ -462,6 +462,59 @@ public partial class Depot : UserControl
     private void SaveToSceneryButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
         _ = SaveToSceneryAsync(_consist.EditingTrainset);
 
+    /// <summary>Thumbnails drawn by the simulator: of this consist or of every vehicle, the missing ones or all anew.</summary>
+    private void GenerateMinisButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        var trainset = _consist.EditingTrainset;
+        bool hasVehicles = trainset is { Vehicles.Count: > 0 };
+        var menu = new ContextMenu();
+        menu.AddItem(App.Loc["MinisConsistMissing"], () => _ = GenerateMinisAsync(trainset, overwrite: false), hasVehicles);
+        menu.AddItem(App.Loc["MinisConsistAll"], () => _ = GenerateMinisAsync(trainset, overwrite: true), hasVehicles);
+        menu.Items.Add(new Separator());
+        menu.AddItem(App.Loc["MinisEveryMissing"], () => _ = GenerateMinisAsync(null, overwrite: false));
+        menu.AddItem(App.Loc["MinisEveryAll"], () => _ = GenerateMinisAsync(null, overwrite: true));
+        menu.Open(generateMinisButton);
+    }
+
+    /// <summary>Thumbnails were made: the other page shows the same vehicles.</summary>
+    public event Action? MinisMade;
+
+    private async Task GenerateMinisAsync(Trainset? trainset, bool overwrite)
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+            return;
+        // Thousands of files, hand-drawn ones among them, and nothing brings them back.
+        if (trainset is null && overwrite &&
+            !await MessageBox.Show(owner, App.Loc["MinisEveryAllConfirm"], App.Loc["MinisGenerate"], MessageBoxButtons.YesNo))
+            return;
+
+        generateMinisButton.IsEnabled = false;
+        try
+        {
+            var result = AppServices.Current.StartSimulation.ExecuteMinis(trainset, overwrite);
+            if (result.Process is not { } process)
+            {
+                await MessageBox.Show(owner, $"{App.Loc["MinisFailed"]}\n\n{result.ExecutablePath}\n{result.Detail}",
+                                      App.Loc["MinisGenerate"], MessageBoxButtons.Ok);
+                return;
+            }
+            await process.WaitForExitAsync();
+
+            // Some may have been made even when others failed.
+            AppServices.Current.MiniTextures.Refresh();
+            RefreshConsistView();
+            MinisMade?.Invoke();
+            if (process.ExitCode is { } code and not 0)
+                await MessageBox.Show(owner,
+                                      $"{App.Loc["MinisFailed"]} ({code})\n\n{string.Join('\n', process.ErrorTail.TakeLast(8))}",
+                                      App.Loc["MinisGenerate"], MessageBoxButtons.Ok);
+        }
+        finally
+        {
+            generateMinisButton.IsEnabled = true;
+        }
+    }
+
     private void RevertSceneryButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
         RevertFromScenery(_consist.EditingTrainset);
 

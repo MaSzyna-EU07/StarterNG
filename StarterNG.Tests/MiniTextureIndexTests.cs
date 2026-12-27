@@ -25,6 +25,22 @@ public class MiniTextureIndexTests
     }
 
     [Fact]
+    public void A_thumbnail_made_since_is_found_after_a_refresh()
+    {
+        var files = new InMemoryFileSystem();
+        files.WithFile(TestInstallation.At("textures", "mini", "other.bmp"), "bitmap");
+        var index = new MiniTextureIndex(files, new GamePaths(TestInstallation.Root));
+        Assert.False(index.Has("ep07"));
+        int version = index.Version;
+
+        files.WithFile(TestInstallation.At("textures", "mini", "ep07.bmp"), "bitmap");
+        index.Refresh();
+
+        Assert.True(index.Has("ep07"));
+        Assert.NotEqual(version, index.Version);
+    }
+
+    [Fact]
     public void A_vehicle_naming_an_unknown_thumbnail_gets_other_bmp()
     {
         var index = Build("ep07", "other");
