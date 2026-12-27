@@ -70,6 +70,11 @@ public sealed class SceneryRepository : ISceneryRepository
     public IReadOnlyList<string>? ListFiles() =>
         _files.DirectoryExists(_paths.Scenery) ? SceneryFiles().ToList() : null;
 
+    public IReadOnlyList<string> OwnFiles(string path) =>
+        !_files.FileExists(path) && StoredFile(path) is { } stored ? new[] { path, stored } : new[] { path };
+
+    public string? Simulator => _storedTexts?.Simulator;
+
     private Scenery? LoadOne(string path)
     {
         try
@@ -144,17 +149,18 @@ public sealed class SceneryRepository : ISceneryRepository
         if (_files.FileExists(path))
             return _files.ReadAllBytes(path);
 
-        string scenario = Path.GetFileName(path);
-        if (_storedTexts is null || ResolveInclude(StoredName(scenario)) is not { } stored)
+        if (_storedTexts is null || StoredFile(path) is not { } stored)
             return null;
 
-        string full = Path.Combine(_paths.Scenery, stored);
-        sources[full] = FileStamp.Of(_files, full);
-        return _storedTexts.Read(scenario);
+        sources[stored] = FileStamp.Of(_files, stored);
+        return _storedTexts.Read(Path.GetFileName(path));
     }
 
-    /// <summary>The stored scenario of a scenario, from the scenery folder.</summary>
-    private static string StoredName(string scenario) => $"source/files/{scenario}.eu07";
+    /// <summary>The stored scenario of a scenario, or null where there is none.</summary>
+    private string? StoredFile(string path) =>
+        ResolveInclude($"source/files/{Path.GetFileName(path)}.eu07") is { } stored
+            ? Path.Combine(_paths.Scenery, stored)
+            : null;
 
     /// <summary>
     /// The index the simulator wrote of the scenery beside the packages of its maps, if
