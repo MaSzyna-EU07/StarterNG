@@ -134,6 +134,31 @@ public class StoredScenarioTests
     }
 
     [Fact]
+    public void A_scenery_without_its_index_is_read_anew_with_another_simulator_only()
+    {
+        var texts = Texts();
+        var files = StoredOnly("kato.scn").WithFile(InScenery("source", "kato.scenario.eu07"), "EU07ESIX");
+        var repository = Build(files, texts);
+        var held = repository.LoadAll();
+        var watch = new SceneryFileWatch(files, repository, new TestInstallation(files).Library, new AppState());
+        Assert.Empty(watch.Look(held));
+
+        // another that gives none either is asked once
+        texts.Simulator = "eu07_older.exe";
+        held = new[] { Assert.Single(watch.Look(held)).Fresh! };
+        Assert.Empty(watch.Look(held));
+
+        texts.Simulator = "eu07_new.exe";
+        texts.Indexes["kato.scn"] = Encoding.ASCII.GetBytes("version\t1\nscenario\tkato.scn\nheld\tmapy/tory.scm\n");
+        var fresh = Assert.Single(watch.Look(held)).Fresh!;
+        Assert.DoesNotContain(fresh.Faults, fault => fault.Kind == SceneryFaultKind.MissingInclude);
+
+        // with its index it stays as it is, whatever the simulator
+        texts.Simulator = "eu07_newest.exe";
+        Assert.Empty(watch.Look(new[] { fresh }));
+    }
+
+    [Fact]
     public void The_simulator_is_not_asked_for_the_index_of_a_scenery_whose_files_are_there()
     {
         var texts = Texts();

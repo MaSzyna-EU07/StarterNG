@@ -101,7 +101,7 @@ public sealed class SimulatorScenarioText : IStoredScenarioText
             }
             if (!process.WaitForExitAsync().Wait(_patience))
             {
-                _log.Log($"scenery/{scenario}: the simulator gave no text of the scenario in {_patience.TotalSeconds:0} s and is ended");
+                _log.Log($"scenery/{scenario}: the simulator gave no {what} in {_patience.TotalSeconds:0} s and is ended");
                 // Gone before its file is removed, which it may hold open or write yet.
                 process.Kill();
                 process.WaitForExitAsync().Wait(EndingPatience);

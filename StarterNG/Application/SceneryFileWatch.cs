@@ -91,8 +91,12 @@ public sealed class SceneryFileWatch
         return changes;
     }
 
-    /// <summary>Whether any of the files it was read from is no longer as it was.</summary>
+    /// <summary>
+    /// Whether any of the files it was read from is no longer as it was, or the simulator
+    /// that gave no index of it is no longer the one asked.
+    /// </summary>
     public bool IsStale(Scenery scenery) =>
+        (scenery.IndexMissedBy is { } asked && asked != _sceneries.Simulator) ||
         scenery.Sources.Any(source => FileStamp.Of(_files, source.Key) != source.Value);
 
     private Scenery? LoadOnce(string path, IEnumerable<string> sources)

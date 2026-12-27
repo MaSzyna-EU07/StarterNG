@@ -94,7 +94,8 @@ public sealed class SceneryRepository : ISceneryRepository
             string sbtPath = Path.Combine(_paths.Scenery, sbt ?? sbtName);
             sources[sbtPath] = FileStamp.Of(_files, sbtPath);
             // The maps in their packages, the files they were read from can be gone.
-            var index = ReadIndex(path, sources);
+            string? missedBy = null;
+            var index = ReadIndex(path, sources, simulator => missedBy = simulator);
             bool OpensInclude(string name) =>
                 Opens(name) || index.Value?.Holds(name) == true ||
                 (binaryTerrain && SimulatorNames.Lower(name).Contains("_ter.scm"));
@@ -129,6 +130,7 @@ public sealed class SceneryRepository : ISceneryRepository
             var scenery = _parser.Parse(path, text, OpensInclude, LoadsVehicle);
             scenery.HasCompanionTimetable = binaryTerrain;
             scenery.Sources = sources;
+            scenery.IndexMissedBy = missedBy;
             scenery.TextEncoding = ownEncoding;
             scenery.IncludeEncodings = encodings;
             return scenery;
@@ -170,7 +172,8 @@ public sealed class SceneryRepository : ISceneryRepository
     /// first looked for in it, so that the simulator is asked only for a scenery whose
     /// files are gone.
     /// </summary>
-    private Lazy<ScenarioIndex?> ReadIndex(string path, Dictionary<string, FileStamp?> sources)
+    /// <param name="missed">Told the simulator that was asked and gave no index that can be read.</param>
+    private Lazy<ScenarioIndex?> ReadIndex(string path, Dictionary<string, FileStamp?> sources, Action<string> missed)
     {
         string name = ScenarioIndex.FileName(path);
         string? file = ResolveInclude(name);
@@ -180,10 +183,18 @@ public sealed class SceneryRepository : ISceneryRepository
         {
             if (file is null)
                 return null;
-            byte[]? bytes = _files.ReadAllBytes(full);
-            if (ScenarioIndex.IsBinary(bytes))
-                bytes = _storedTexts?.Index(Path.GetFileName(path));
-            return bytes is null ? null : ScenarioIndex.Parse(bytes);
+            byte[] bytes = _files.ReadAllBytes(full);
+            if (!ScenarioIndex.IsBinary(bytes))
+                return ScenarioIndex.Parse(bytes);
+            if (_storedTexts is null)
+                return null;
+
+            // Looked at ahead of the asking: picked meanwhile, another one counts as another.
+            string simulator = _storedTexts.Simulator;
+            var index = _storedTexts.Index(Path.GetFileName(path)) is { } given ? ScenarioIndex.Parse(given) : null;
+            if (index is null)
+                missed(simulator);
+            return index;
         });
     }
 
