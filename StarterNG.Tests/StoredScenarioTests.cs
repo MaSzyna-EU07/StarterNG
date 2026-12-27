@@ -35,10 +35,20 @@ public class StoredScenarioTests
 
         public List<string> Asked { get; } = new();
 
+        public Dictionary<string, byte[]> Indexes { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public List<string> AskedIndexes { get; } = new();
+
         public byte[]? Read(string scenario)
         {
             Asked.Add(scenario);
             return Texts.GetValueOrDefault(scenario);
+        }
+
+        public byte[]? Index(string scenario)
+        {
+            AskedIndexes.Add(scenario);
+            return Indexes.GetValueOrDefault(scenario);
         }
     }
 
@@ -98,6 +108,66 @@ public class StoredScenarioTests
     {
         Assert.Empty(Build(StoredOnly("kato.scn"), new FakeStoredTexts()).LoadAll());
         Assert.Empty(Build(StoredOnly("kato.scn"), null).LoadAll());
+    }
+
+    [Fact]
+    public void An_index_of_the_binary_form_is_read_in_its_text_form_from_the_simulator()
+    {
+        var texts = Texts();
+        texts.Indexes["kato.scn"] = Encoding.ASCII.GetBytes("version\t1\nscenario\tkato.scn\nheld\tmapy/tory.scm\n");
+        var files = StoredOnly("kato.scn").WithFile(InScenery("source", "kato.scenario.eu07"), "EU07ESIX");
+
+        var scenery = Assert.Single(Build(files, texts).LoadAll());
+
+        Assert.Equal(new[] { "kato.scn" }, texts.AskedIndexes);
+        Assert.DoesNotContain(scenery.Faults, fault => fault.Kind == SceneryFaultKind.MissingInclude);
+    }
+
+    [Fact]
+    public void Without_the_text_form_of_a_binary_index_the_files_it_holds_are_missing()
+    {
+        var files = StoredOnly("kato.scn").WithFile(InScenery("source", "kato.scenario.eu07"), "EU07ESIX");
+
+        var scenery = Assert.Single(Build(files, Texts()).LoadAll());
+
+        Assert.Contains(scenery.Faults, fault => fault.Kind == SceneryFaultKind.MissingInclude);
+    }
+
+    [Fact]
+    public void A_scenery_without_its_index_is_read_anew_with_another_simulator_only()
+    {
+        var texts = Texts();
+        var files = StoredOnly("kato.scn").WithFile(InScenery("source", "kato.scenario.eu07"), "EU07ESIX");
+        var repository = Build(files, texts);
+        var held = repository.LoadAll();
+        var watch = new SceneryFileWatch(files, repository, new TestInstallation(files).Library, new AppState());
+        Assert.Empty(watch.Look(held));
+
+        // another that gives none either is asked once
+        texts.Simulator = "eu07_older.exe";
+        held = new[] { Assert.Single(watch.Look(held)).Fresh! };
+        Assert.Empty(watch.Look(held));
+
+        texts.Simulator = "eu07_new.exe";
+        texts.Indexes["kato.scn"] = Encoding.ASCII.GetBytes("version\t1\nscenario\tkato.scn\nheld\tmapy/tory.scm\n");
+        var fresh = Assert.Single(watch.Look(held)).Fresh!;
+        Assert.DoesNotContain(fresh.Faults, fault => fault.Kind == SceneryFaultKind.MissingInclude);
+
+        // with its index it stays as it is, whatever the simulator
+        texts.Simulator = "eu07_newest.exe";
+        Assert.Empty(watch.Look(new[] { fresh }));
+    }
+
+    [Fact]
+    public void The_simulator_is_not_asked_for_the_index_of_a_scenery_whose_files_are_there()
+    {
+        var texts = Texts();
+        var files = StoredOnly("kato.scn").WithFile(InScenery("source", "kato.scenario.eu07"), "EU07ESIX")
+                                          .WithFile(InScenery("mapy", "tory.scm"), "");
+
+        Assert.Single(Build(files, texts).LoadAll());
+
+        Assert.Empty(texts.AskedIndexes);
     }
 
     [Fact]

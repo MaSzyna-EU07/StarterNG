@@ -688,6 +688,7 @@ public partial class Scenarios : UserControl
                         App.Loc["SceneryFileChangedTitle"], MessageBoxButtons.YesNo))
                 {
                     change.Current!.Sources = change.Fresh!.Sources;
+                    change.Current.IndexMissedBy = change.Fresh.IndexMissedBy;
                     continue;
                 }
             }

@@ -37,6 +37,13 @@ public sealed class ScenarioIndex
     /// <summary>The bytes of a file the scenario includes with trainsets, named as the include names it; null for another.</summary>
     public byte[]? Text(string name) => _texts.GetValueOrDefault(Key(name));
 
+    /// <summary>
+    /// Whether the file is of the binary form the simulator writes (its first bytes <c>EU07</c>),
+    /// which the simulator gives in the text form read here (<c>eu07 -scenario-index</c>).
+    /// </summary>
+    public static bool IsBinary(byte[] bytes) =>
+        bytes.Length >= 4 && bytes[0] == (byte)'E' && bytes[1] == (byte)'U' && bytes[2] == (byte)'0' && bytes[3] == (byte)'7';
+
     /// <summary>The index, or null for one of a newer version or one that cannot be read.</summary>
     public static ScenarioIndex? Parse(byte[] bytes)
     {

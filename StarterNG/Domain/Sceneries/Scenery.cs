@@ -69,6 +69,12 @@ public sealed class Scenery
     /// </summary>
     public IReadOnlyDictionary<string, FileStamp?> Sources { get; set; } = new Dictionary<string, FileStamp?>();
 
+    /// <summary>
+    /// The simulator that gave no index of the scenery when asked, as it stood then: another
+    /// one may give it. Null when it gave one, or none was needed.
+    /// </summary>
+    public string? IndexMissedBy { get; set; }
+
     /// <summary>What its own file is written in, for the copy written for a start to be in the same.</summary>
     public Encoding TextEncoding { get; set; } = LegacyText.CodePage1250;
 
