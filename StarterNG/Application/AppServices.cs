@@ -43,7 +43,11 @@ public sealed class AppServices
             },
             paths.FromRoot("starter"),
             paths.FromRoot("lang")));
-        Sceneries = new SceneryRepository(files, paths, log, new SceneryParser(clock, random));
+        Executables = new ExecutableLocator(files, paths, environment, log);
+        // A scenario stored only gets its text from the simulator the settings pick, once they are read.
+        Sceneries = new SceneryRepository(files, paths, log, new SceneryParser(clock, random),
+                                          new SimulatorScenarioText(files, paths, Processes, Executables,
+                                                                    () => SettingsStore.ResolveExecutable(), log));
         BinaryTerrain = new BinaryTerrainFiles(files, paths, log, settingsPaths.SbtCleanupPath());
         SceneryImages = new SceneryImageLocator(files);
         MiniTextures = new MiniTextureIndex(files, paths);
@@ -64,7 +68,6 @@ public sealed class AppServices
         State = new AppState();
         SceneryFiles = new SceneryFileWatch(files, Sceneries, Library, State);
 
-        Executables = new ExecutableLocator(files, paths, environment, log);
         // Read when a borderless screen with a smaller buffer is first written, and once.
         var monitors = new Lazy<IReadOnlyList<DisplayMonitor>>(() => Monitors.List(environment));
         SettingsStore = new SettingsStore(files, clock, log, settingsPaths,

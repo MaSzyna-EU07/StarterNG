@@ -15,6 +15,9 @@ public interface IProcessHandle
     IReadOnlyList<string> ErrorTail { get; }
 
     Task WaitForExitAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Ends the process, and only it, if the starter started it and it still runs.</summary>
+    void Kill();
 }
 
 public interface IProcessLauncher

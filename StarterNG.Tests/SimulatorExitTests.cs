@@ -79,4 +79,23 @@ public class SimulatorExitTests
 
         Assert.Equal("1", Assert.Single(process.ErrorTail).Trim());
     }
+
+    [Fact]
+    public async Task A_real_process_is_ended_when_asked_and_ending_it_again_does_nothing()
+    {
+        var launcher = new SystemProcessLauncher(new TestInstallation().Log);
+        // One that starts no process of its own, which would outlive it.
+        var (shell, script) = OperatingSystem.IsWindows()
+            ? ("ping", new[] { "-n", "60", "127.0.0.1" })
+            : ("sleep", new[] { "60" });
+
+        var process = launcher.Start(shell, script, null, new Dictionary<string, string>(), captureErrors: true, out _);
+        Assert.False(process!.HasExited);
+
+        process.Kill();
+        await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        process.Kill();
+
+        Assert.True(process.HasExited);
+    }
 }
