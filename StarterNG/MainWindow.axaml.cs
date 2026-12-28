@@ -554,15 +554,6 @@ public partial class MainWindow : Window
         MessageBox.Show(this, $"{exe}\n\n{App.Loc[ExeProblemText.Key(problem)]}",
             App.Loc["ExeLaunchFailed"], MessageBoxButtons.Ok);
 
-    /// <summary>Says that Windows blocked the simulator, and offers what Microsoft tells of turning that off.</summary>
-    private async Task ShowAppControlBlockAsync(string executable, string? detail)
-    {
-        string blocked = string.IsNullOrEmpty(detail) ? executable : $"{executable}\n{detail}";
-        if (await MessageBox.Show(this, $"{blocked}\n\n{App.Loc["AppControlBlocked"]}", App.Loc["ExeLaunchFailed"],
-                                  MessageBoxButtons.YesNo, App.Loc["AppControlGuide"], App.Loc["Cancel"]))
-            AppServices.Current.Processes.OpenInShell(AppControl.Guide);
-    }
-
     private const string SimulatorBuildGuide = "https://github.com/MaSzyna-EU07/maszyna#getting-started";
 
     /// <summary>
@@ -757,7 +748,7 @@ public partial class MainWindow : Window
                 return;
 
             case SimulationStartOutcome.BlockedByAppControl:
-                await ShowAppControlBlockAsync(result.ExecutablePath, result.Detail);
+                await AppControlNotice.ShowAsync(this, AppServices.Current.Processes, result.ExecutablePath, result.Detail);
                 return;
 
             case SimulationStartOutcome.LaunchFailed:
@@ -837,12 +828,8 @@ public partial class MainWindow : Window
         if (!exit.Failed)
             return;
 
-        if (AppControl.BlockedLibrary(code))
-        {
-            Diagnostics.Log($"{executable}: a library blocked by application control, exit code {exit.DescribeCode()}");
-            await ShowAppControlBlockAsync(executable, string.Format(App.Loc["SimExitCode"], exit.DescribeCode()));
+        if (await AppControlNotice.ShowForLibraryAsync(this, AppServices.Current.Processes, executable, exit))
             return;
-        }
 
         bool throughStarter = string.Equals(Path.GetFileName(executable),
                                             Infrastructure.Settings.ExecutableLocator.WindowsStarterName,
