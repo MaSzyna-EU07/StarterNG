@@ -303,6 +303,8 @@
     <String key="No">Nem</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">A szimulátor indítása sikertelen</String>
+    <String key="AppControlBlocked">A Windows letiltotta a szimulátort, valószínűleg az Intelligens alkalmazáskezelés miatt. A kikapcsolása:&#10;&#10;1. Nyissa meg a Start menüből a „Windows biztonság” alkalmazást.&#10;2. Válassza az „Alkalmazás- és böngészővezérlés” lehetőséget.&#10;3. Kattintson „Az Intelligens alkalmazáskezelés beállításai” hivatkozásra.&#10;4. Kapcsolja ki, erősítse meg, és indítsa el újra a szimulátort.</String>
+    <String key="AppControlGuide">A Microsoft útmutatója</String>
     <String key="ExeNotFound">A szimulátor futtatható fájlja nem található.</String>
     <String key="ExeNotExecutable">A fájl nincs futtathatóként megjelölve (chmod +x).</String>
     <String key="ExeNotAProgram">Ez nem program: nincs benne futtatható fájl vagy szkript.</String>

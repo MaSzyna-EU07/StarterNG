@@ -303,6 +303,8 @@
     <String key="No">No</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Could not start the simulator</String>
+    <String key="AppControlBlocked">Windows blocked the simulator, most likely with Smart App Control. To turn it off:&#10;&#10;1. Open Windows Security from the Start menu.&#10;2. Choose “App &amp; browser control”.&#10;3. Click “Smart App Control settings”.&#10;4. Turn it off, confirm, and start the simulator again.</String>
+    <String key="AppControlGuide">Microsoft's instructions</String>
     <String key="ExeNotFound">The simulator executable was not found.</String>
     <String key="ExeNotExecutable">The file is not marked as executable (chmod +x).</String>
     <String key="ExeNotAProgram">This is not a program: there is no binary or script inside.</String>

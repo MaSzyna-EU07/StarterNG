@@ -280,7 +280,7 @@ public class StoredScenarioTests
 
         public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                      IReadOnlyDictionary<string, string> environment, bool captureErrors,
-                                     out string? error)
+                                     out LaunchError? error)
         {
             error = null;
             lock (_gate)

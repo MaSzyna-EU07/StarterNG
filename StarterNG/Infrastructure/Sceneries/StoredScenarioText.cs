@@ -93,7 +93,7 @@ public sealed class SimulatorScenarioText : IStoredScenarioText
             var (program, arguments) = _executables.LaunchCommand(Path.GetFullPath(_executable()),
                                                                    new[] { option, "scenery", scenario, name });
             var process = _processes.Start(program, arguments, _paths.Root, new Dictionary<string, string>(),
-                                           false, out string? error);
+                                           false, out LaunchError? error);
             if (process is null)
             {
                 _log.Log($"scenery/{scenario}: the simulator could not be started for the {what}: {error}");
