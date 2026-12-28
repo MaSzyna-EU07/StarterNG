@@ -22,7 +22,10 @@ public enum SimulationStartOutcome
 
     ExecutableProblem,
 
-    LaunchFailed
+    LaunchFailed,
+
+    /// <summary>Windows refused the simulator: Smart App Control or a policy of the company (<see cref="AppControl"/>).</summary>
+    BlockedByAppControl
 }
 
 public readonly record struct SimulationStartResult(
@@ -220,10 +223,12 @@ public sealed class StartSimulation
             environment[SafeMode.Variable] = "1";
         }
         var process = _processes.Start(program, programArguments, _paths.Root, environment, watched,
-                                       out string? error);
+                                       out LaunchError? error);
         if (process is null)
-            return new SimulationStartResult(SimulationStartOutcome.LaunchFailed, ExecutablePath: executable,
-                                             Detail: error);
+            return new SimulationStartResult(AppControl.Blocked(error)
+                                                 ? SimulationStartOutcome.BlockedByAppControl
+                                                 : SimulationStartOutcome.LaunchFailed,
+                                             ExecutablePath: executable, Detail: error?.Message);
 
         return new SimulationStartResult(SimulationStartOutcome.Started, process, executable);
     }

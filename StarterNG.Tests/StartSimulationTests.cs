@@ -593,6 +593,23 @@ public class StartSimulationTests
         Assert.Contains("trainset pociag tor_1 10 0.1\n", Exported(installation));
     }
 
+    [Theory]
+    [InlineData(4551, SimulationStartOutcome.BlockedByAppControl)]
+    [InlineData(4559, SimulationStartOutcome.BlockedByAppControl)]
+    [InlineData(4556, SimulationStartOutcome.LaunchFailed)] // called malicious: no word of turning the protection off
+    [InlineData(5, SimulationStartOutcome.LaunchFailed)]
+    public void A_simulator_windows_application_control_refused_is_told_apart(int code, SimulationStartOutcome outcome)
+    {
+        var (start, launcher, _) = Rig(files => files.WithExecutable(Build));
+        launcher.Fails = true;
+        launcher.FailureCode = code;
+
+        var result = start.Execute(freeFly: true, saveSettings: false);
+
+        Assert.Equal(outcome, result.Outcome);
+        Assert.Equal("not started", result.Detail);
+    }
+
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
         Action<InMemoryFileSystem> addSimulator, Action<AppState>? arrange = null, string sceneryFile = "td.scn",
         string sceneryClock = "10:30", string? scenery = null)
@@ -645,12 +662,15 @@ public class StartSimulationTests
         /// <summary>The process can't be started (Wine missing, blocked by an antivirus).</summary>
         public bool Fails { get; set; }
 
+        /// <summary>The error code of the system when it <see cref="Fails"/>.</summary>
+        public int FailureCode { get; set; }
+
         /// <summary>What the started process does right away.</summary>
         public Action? OnStart { get; set; }
 
         public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                      IReadOnlyDictionary<string, string> environment, bool captureErrors,
-                                     out string? error)
+                                     out LaunchError? error)
         {
             Environment = environment;
             Executable = executablePath;
@@ -659,7 +679,7 @@ public class StartSimulationTests
             WorkingDirectory = workingDirectory;
             if (Fails)
             {
-                error = "not started";
+                error = new LaunchError("not started", FailureCode);
                 return null;
             }
             error = null;

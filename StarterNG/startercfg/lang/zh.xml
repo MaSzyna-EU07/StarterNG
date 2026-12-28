@@ -303,6 +303,8 @@
     <String key="No">否</String>
     <String key="Ok">确定</String>
     <String key="ExeLaunchFailed">无法启动模拟器</String>
+    <String key="AppControlBlocked">Windows 阻止了模拟器。这通常是智能应用控制（Smart App Control）所为，它会阻止其不认识的程序。它不支持为单个程序设置例外：要启动模拟器，必须在“Windows 安全中心”的“应用和浏览器控制”中将其关闭。这会降低整台电脑的保护，而且如果没有安装最新的 Windows 更新，重新开启可能需要重装系统。在公司电脑上，阻止也可能来自管理员的设置。</String>
+    <String key="AppControlGuide">微软的说明</String>
     <String key="ExeNotFound">未找到模拟器可执行文件。</String>
     <String key="ExeNotExecutable">该文件未标记为可执行（chmod +x）。</String>
     <String key="ExeNotAProgram">这不是程序：内部没有二进制文件或脚本。</String>

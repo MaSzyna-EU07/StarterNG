@@ -20,6 +20,13 @@ public interface IProcessHandle
     void Kill();
 }
 
+/// <summary>Why a process was not started.</summary>
+/// <param name="Code">The error code of the system, 0 when it gave none.</param>
+public sealed record LaunchError(string Message, int Code = 0)
+{
+    public override string ToString() => Message;
+}
+
 public interface IProcessLauncher
 {
     /// <summary>
@@ -29,7 +36,8 @@ public interface IProcessLauncher
     /// kill the writer.
     /// </summary>
     IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
-                          IReadOnlyDictionary<string, string> environment, bool captureErrors, out string? error);
+                          IReadOnlyDictionary<string, string> environment, bool captureErrors,
+                          out LaunchError? error);
 
     bool OpenInShell(string pathOrUrl);
 
