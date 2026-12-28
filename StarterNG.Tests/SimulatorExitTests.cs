@@ -58,6 +58,7 @@ public class SimulatorExitTests
 
         Assert.Null(process);
         Assert.Equal(2, error!.Code); // the file is not there, on Windows and on Linux alike
+        Assert.Equal(error.Message, $"{error}"); // as the log has it
     }
 
     [Fact]
