@@ -301,7 +301,7 @@
     <String key="No">Ne</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nepodařilo se spustit simulátor</String>
-    <String key="AppControlBlocked">Systém Windows zablokoval simulátor. Obvykle to dělá funkce Smart App Control, která zastavuje programy, které nezná. Nemá výjimky pro jednotlivé programy: aby se simulátor spustil, je třeba ji vypnout v aplikaci Zabezpečení Windows, v části pro řízení aplikací a prohlížečů. Sníží se tím ochrana celého počítače a bez nejnovějších aktualizací Windows může opětovné zapnutí vyžadovat přeinstalaci systému. Na firemním počítači může blokování pocházet od správce.</String>
+    <String key="AppControlBlocked">Systém Windows zablokoval simulátor. Obvykle to dělá funkce Smart App Control, která zastavuje programy, které nezná. Nemá výjimky pro jednotlivé programy: aby se simulátor spustil, je třeba ji vypnout v aplikaci Zabezpečení Windows, v části pro řízení aplikací a prohlížečů. Bez nejnovějších aktualizací Windows může opětovné zapnutí vyžadovat přeinstalaci systému. Na firemním počítači může blokování pocházet od správce.</String>
     <String key="AppControlGuide">Návod Microsoftu</String>
     <String key="ExeNotFound">Spustitelný soubor simulátoru nebyl nalezen.</String>
     <String key="ExeNotExecutable">Soubor není označen jako spustitelný (chmod +x).</String>
