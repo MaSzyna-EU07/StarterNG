@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using Avalonia.Threading;
 using StarterNG.Application;
 using StarterNG.Application.Abstractions;
 using StarterNG.Tests.Fakes;
@@ -24,6 +25,10 @@ public class AppControlNoticeTests
     /// <summary>Shows a notice, clicks one of its buttons, and gives its text and the pages opened.</summary>
     private static (string? Text, IReadOnlyList<string> Opened) Answer(Func<Window, IProcessLauncher, Task> show, int clicked)
     {
+        // What follows the dialog runs here, in Settle(): left to xunit's threads it could outlast the test,
+        // and the tests after it then ran on a thread that is not Avalonia's.
+        var context = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new AvaloniaSynchronizationContext());
         var shell = new Shell();
         var owner = new Window();
         owner.Show();
@@ -46,6 +51,7 @@ public class AppControlNoticeTests
         finally
         {
             owner.Close();
+            SynchronizationContext.SetSynchronizationContext(context);
         }
     }
 
