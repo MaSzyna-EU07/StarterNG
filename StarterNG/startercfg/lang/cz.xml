@@ -303,7 +303,7 @@
     <String key="No">Ne</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nepodařilo se spustit simulátor</String>
-    <String key="AppControlBlocked">Systém Windows zablokoval simulátor, nejspíše funkcí Smart App Control. Chcete-li jej spustit, vypněte ji v aplikaci Zabezpečení Windows.</String>
+    <String key="AppControlBlocked">Systém Windows zablokoval simulátor, nejspíše Inteligentním řízením aplikací. Postup vypnutí:&#10;&#10;1. Z nabídky Start otevřete „Zabezpečení Windows“.&#10;2. Vyberte „Řízení aplikací a prohlížečů“.&#10;3. Klikněte na „Nastavení Inteligentního řízení aplikací“.&#10;4. Vypněte ho, potvrďte a spusťte simulátor znovu.</String>
     <String key="AppControlGuide">Návod Microsoftu</String>
     <String key="ExeNotFound">Spustitelný soubor simulátoru nebyl nalezen.</String>
     <String key="ExeNotExecutable">Soubor není označen jako spustitelný (chmod +x).</String>
