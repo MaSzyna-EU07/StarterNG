@@ -301,6 +301,8 @@
     <String key="No">No</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Could not start the simulator</String>
+    <String key="AppControlBlocked">Windows blocked the simulator. This is usually Smart App Control, which stops programs it does not know. It has no exceptions for single programs: for the simulator to start, it has to be turned off in Windows Security, under App &amp; browser control. That lowers the protection of the whole computer, and without the latest Windows updates it may not be possible to turn it back on without reinstalling the system. On a company computer the block may come from its administrator.</String>
+    <String key="AppControlGuide">Microsoft's instructions</String>
     <String key="ExeNotFound">The simulator executable was not found.</String>
     <String key="ExeNotExecutable">The file is not marked as executable (chmod +x).</String>
     <String key="ExeNotAProgram">This is not a program: there is no binary or script inside.</String>

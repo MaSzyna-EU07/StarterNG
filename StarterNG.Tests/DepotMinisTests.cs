@@ -200,9 +200,9 @@ public sealed class DepotMinisTests : IDisposable
 
         public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                      IReadOnlyDictionary<string, string> environment, bool captureErrors,
-                                     out string? error)
+                                     out LaunchError? error)
         {
-            error = Refuses;
+            error = Refuses is null ? null : new LaunchError(Refuses);
             if (Refuses is not null)
                 return null;
             Arguments = arguments;

@@ -39,6 +39,27 @@ public class SimulatorExitTests
         Assert.Equal(described, new SimulatorExit(code, Session, []).DescribeCode());
     }
 
+    [Theory]
+    [InlineData(0xC0E90002, true)]
+    [InlineData(0xC0E90007, false)]
+    [InlineData(0xC0000005, false)]
+    public void A_library_application_control_refused_is_told_by_the_exit_code(uint code, bool blocked)
+    {
+        Assert.Equal(blocked, AppControl.BlockedLibrary(unchecked((int)code)));
+    }
+
+    [Fact]
+    public void A_program_that_cannot_start_leaves_the_error_code_of_the_system()
+    {
+        var launcher = new SystemProcessLauncher(new TestInstallation().Log);
+
+        var process = launcher.Start(Path.Combine(Path.GetTempPath(), "starterng-no-such-program"), [], null,
+                                     new Dictionary<string, string>(), captureErrors: false, out var error);
+
+        Assert.Null(process);
+        Assert.Equal(2, error!.Code); // the file is not there, on Windows and on Linux alike
+    }
+
     [Fact]
     public void Colour_codes_and_blank_lines_are_dropped_from_the_errors()
     {
@@ -89,7 +110,7 @@ public class SimulatorExitTests
             : ("/bin/sh", new[] { "-c", "echo boom >&2; exit 3" });
 
         var process = launcher.Start(shell, script, null, new Dictionary<string, string>(), captureErrors: true,
-                                     out string? error);
+                                     out var error);
         Assert.Null(error);
         await process!.WaitForExitAsync();
 
