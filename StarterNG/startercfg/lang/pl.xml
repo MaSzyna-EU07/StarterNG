@@ -301,7 +301,7 @@
     <String key="No">Nie</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nie udało się uruchomić symulatora</String>
-    <String key="AppControlBlocked">System Windows zablokował symulator, najpewniej przez Inteligentną kontrolę aplikacji. Aby go uruchomić, wyłącz ją w Zabezpieczeniach Windows.</String>
+    <String key="AppControlBlocked">System Windows zablokował symulator, najpewniej przez Inteligentną kontrolę aplikacji. Aby ją wyłączyć:&#10;&#10;1. Otwórz z menu Start „Zabezpieczenia Windows”.&#10;2. Wybierz „Kontrola aplikacji i przeglądarki”.&#10;3. Kliknij „Ustawienia funkcji Inteligentna kontrola aplikacji”.&#10;4. Wyłącz ją, potwierdź i uruchom symulator ponownie.</String>
     <String key="AppControlGuide">Instrukcja Microsoftu</String>
     <String key="ExeNotFound">Nie znaleziono pliku wykonywalnego symulatora.</String>
     <String key="ExeNotExecutable">Plik nie ma prawa wykonywania (chmod +x).</String>

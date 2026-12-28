@@ -301,7 +301,7 @@
     <String key="No">Нет</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Не удалось запустить симулятор</String>
-    <String key="AppControlBlocked">Windows заблокировала симулятор, скорее всего, из-за Smart App Control. Чтобы запустить его, отключите эту функцию в приложении «Безопасность Windows».</String>
+    <String key="AppControlBlocked">Windows заблокировала симулятор, скорее всего, из-за интеллектуального управления приложениями. Чтобы отключить его:&#10;&#10;1. Откройте из меню «Пуск» приложение «Безопасность Windows».&#10;2. Выберите «Управление приложениями и браузером».&#10;3. Откройте параметры службы «Интеллектуальное управление приложениями».&#10;4. Отключите её, подтвердите и запустите симулятор снова.</String>
     <String key="AppControlGuide">Инструкция Microsoft</String>
     <String key="ExeNotFound">Исполняемый файл симулятора не найден.</String>
     <String key="ExeNotExecutable">Файл не помечен как исполняемый (chmod +x).</String>
