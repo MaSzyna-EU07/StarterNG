@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -19,7 +20,7 @@ public sealed class SystemProcessLauncher : IProcessLauncher
 
     public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                  IReadOnlyDictionary<string, string> environment, bool captureErrors,
-                                 out string? error)
+                                 out LaunchError? error)
     {
         var info = new ProcessStartInfo
         {
@@ -42,7 +43,7 @@ public sealed class SystemProcessLauncher : IProcessLauncher
 
             if (!process.Start())
             {
-                error = executablePath;
+                error = new LaunchError(executablePath);
                 _log.Log($"start {executablePath}: process not created");
                 return null;
             }
@@ -56,7 +57,7 @@ public sealed class SystemProcessLauncher : IProcessLauncher
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = new LaunchError(ex.Message, ex is Win32Exception system ? system.NativeErrorCode : 0);
             _log.Log($"start {executablePath}", ex);
             return null;
         }

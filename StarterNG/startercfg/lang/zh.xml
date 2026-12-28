@@ -301,6 +301,8 @@
     <String key="No">否</String>
     <String key="Ok">确定</String>
     <String key="ExeLaunchFailed">无法启动模拟器</String>
+    <String key="AppControlBlocked">Windows 阻止了模拟器，很可能是智能应用控制所为。关闭方法：&#10;&#10;1. 从“开始”菜单打开“Windows 安全中心”。&#10;2. 选择“应用和浏览器控制”。&#10;3. 点击“智能应用控制”的设置。&#10;4. 将其关闭并确认，然后重新启动模拟器。</String>
+    <String key="AppControlGuide">微软的说明</String>
     <String key="ExeNotFound">未找到模拟器可执行文件。</String>
     <String key="ExeNotExecutable">该文件未标记为可执行（chmod +x）。</String>
     <String key="ExeNotAProgram">这不是程序：内部没有二进制文件或脚本。</String>
