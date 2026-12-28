@@ -303,7 +303,7 @@
     <String key="No">Nie</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nie udało się uruchomić symulatora</String>
-    <String key="AppControlBlocked">System Windows zablokował symulator. Zwykle robi to Inteligentna kontrola aplikacji (Smart App Control), która zatrzymuje nieznane jej programy. Nie ma w niej wyjątków dla pojedynczych programów: żeby symulator się uruchomił, trzeba ją wyłączyć w Zabezpieczeniach Windows, w części „Kontrola aplikacji i przeglądarki”. Obniża to ochronę całego komputera, a bez najnowszych aktualizacji Windows ponowne włączenie może wymagać reinstalacji systemu. Na komputerze firmowym blokada może pochodzić od administratora.</String>
+    <String key="AppControlBlocked">System Windows zablokował symulator. Zwykle robi to Inteligentna kontrola aplikacji (Smart App Control), która zatrzymuje nieznane jej programy. Nie ma w niej wyjątków dla pojedynczych programów: żeby symulator się uruchomił, trzeba ją wyłączyć w Zabezpieczeniach Windows, w części „Kontrola aplikacji i przeglądarki”. Bez najnowszych aktualizacji Windows ponowne włączenie może wymagać reinstalacji systemu. Na komputerze firmowym blokada może pochodzić od administratora.</String>
     <String key="AppControlGuide">Instrukcja Microsoftu</String>
     <String key="ExeNotFound">Nie znaleziono pliku wykonywalnego symulatora.</String>
     <String key="ExeNotExecutable">Plik nie ma prawa wykonywania (chmod +x).</String>
