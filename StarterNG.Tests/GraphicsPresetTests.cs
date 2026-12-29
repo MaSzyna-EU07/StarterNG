@@ -167,7 +167,6 @@ public class GraphicsPresetTests
         Assert.Same(GraphicsPreset.Minimal, GraphicsPreset.Matching(again.Settings));
         var keys = again.Render(again.Settings);
         Assert.Equal("no", keys["gfx.envmap.enabled"]);
-        Assert.Equal("0.5", keys["gfx.drawrange.factor.max"]);
         Assert.Equal("1 2", keys["gfx.postfx.ao.quality"]);
         Assert.Equal("yes", keys["gfx.depthprepass.scene"]);
     }

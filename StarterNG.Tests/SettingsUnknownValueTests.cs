@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using StarterNG.Application;
 using StarterNG.Controls;
+using StarterNG.Domain.Settings;
 using StarterNG.Tests.Fakes;
 
 namespace StarterNG.Tests;
@@ -347,6 +348,44 @@ public class SettingsUnknownValueTests
             Assert.Contains("fieldofview 60\n", text);
             Assert.Contains("blackbox yes\n", text);
             Assert.Contains($"starter.settings.revision {StarterNG.Domain.Settings.SimulatorSettings.CurrentRevision}\n", text);
+        });
+    }
+
+    // What only the developer tab shows goes back to the starter's values, as on leaving the advanced mode; the keys
+    // of a level are the standard mode's, though they have a row in that tab too.
+    [Fact]
+    public void A_level_stays_whole_where_the_developer_tab_goes_back_to_its_values()
+    {
+        foreach (var level in GraphicsPreset.All)
+        {
+            var store = new TestInstallation().SettingsStore;
+            store.Load();
+            level.ApplyTo(store.Settings);
+            var keys = store.Render(store.Settings);
+            string ini = string.Concat(GraphicsPreset.AllKeys.Where(keys.ContainsKey).Select(key => $"{key} {keys[key]}\n"));
+
+            WithPage(Standard + ini, (page, services, _) =>
+            {
+                Assert.Same(level, GraphicsPreset.Matching(services.Settings));
+
+                page.MoveToStandardOnce();
+
+                Assert.Same(level, GraphicsPreset.Matching(services.Settings));
+            });
+        }
+    }
+
+    [Fact]
+    public void The_row_of_each_part_of_the_picture_names_the_keys_of_its_part()
+    {
+        WithPage(Standard, (page, _, _) =>
+        {
+            var rows = Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<SettingRow>()
+                .Where(row => row.Content is ComboBox { Tag: GraphicsGroup })
+                .ToDictionary(row => (GraphicsGroup)((ComboBox)row.Content!).Tag!, row => row.ConfigKey!.Split(", "));
+
+            Assert.Equal(GraphicsGroup.All.Count, rows.Count);
+            Assert.All(GraphicsGroup.All, group => Assert.Equal(group.Keys.OrderBy(k => k), rows[group].OrderBy(k => k)));
         });
     }
 

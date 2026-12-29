@@ -21,7 +21,7 @@ public static class Steps
         { 1 / 300.0, 1 / 60.0, 1 / 30.0, 0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60 };
 
     /// <summary>gfx.drawrange.factor.max: how far the regulator may stretch the draw range.</summary>
-    public static readonly double[] DrawRangeFactors = { 0.5, 1, 1.5, 2, 2.5, 3 };
+    public static readonly double[] DrawRangeFactors = { 1, 1.5, 2, 2.5, 3 };
 
     /// <summary>anisotropicfiltering: 16 is the most any card offers.</summary>
     public static readonly double[] Anisotropy = { 1, 2, 4, 8, 16 };
