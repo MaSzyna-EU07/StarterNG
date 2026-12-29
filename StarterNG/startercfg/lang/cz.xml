@@ -910,6 +910,7 @@
     <String key="IniChangesNone">Uložení v eu07.ini nic nezmění.</String>
     <String key="IniChangesKeyboard">Změněné klávesy se uloží do eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Kvalita grafiky</String>
+    <String key="PresetMinimal">Minimální</String>
     <String key="PresetLow">Nízká</String>
     <String key="PresetMedium">Střední</String>
     <String key="PresetHigh">Vysoká</String>

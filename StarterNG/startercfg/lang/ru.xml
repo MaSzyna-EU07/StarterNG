@@ -910,6 +910,7 @@
     <String key="IniChangesNone">Сохранение ничего не изменит в eu07.ini.</String>
     <String key="IniChangesKeyboard">Изменённые клавиши будут записаны в eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Качество графики</String>
+    <String key="PresetMinimal">Минимальное</String>
     <String key="PresetLow">Низкое</String>
     <String key="PresetMedium">Среднее</String>
     <String key="PresetHigh">Высокое</String>

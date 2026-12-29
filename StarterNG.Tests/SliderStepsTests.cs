@@ -49,6 +49,6 @@ public class SliderStepsTests
         Assert.Equal(1.5, steps.Value);
 
         steps.Value = -5;
-        Assert.Equal(1, steps.Value);
+        Assert.Equal(0.5, steps.Value);
     }
 }

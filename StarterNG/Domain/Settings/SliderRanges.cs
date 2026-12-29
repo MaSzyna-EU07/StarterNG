@@ -22,8 +22,8 @@ public static class SliderRanges
     /// </summary>
     public static readonly double[] ReflectionUpdates = { 1 / 300.0, 1 / 60.0, 0.2, 1, 3, 10, 25, 60 };
 
-    /// <summary>gfx.drawrange.factor.max: normal, high and very high.</summary>
-    public static readonly double[] DrawRangeFactors = { 1, 2, 3 };
+    /// <summary>gfx.drawrange.factor.max: half for the weakest cards, normal, high and very high.</summary>
+    public static readonly double[] DrawRangeFactors = { 0.5, 1, 2, 3 };
 
     /// <summary>fpslimit: none, or up to 240, where the fastest usual monitors run.</summary>
     public static readonly double[] FrameRateLimits =

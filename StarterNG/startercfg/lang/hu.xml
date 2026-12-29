@@ -908,6 +908,7 @@
     <String key="IniChangesNone">A mentés semmit sem változtat az eu07.ini-ben.</String>
     <String key="IniChangesKeyboard">A módosított billentyűk az eu07_input-keyboard.ini-be kerülnek.</String>
     <String key="GfxColPresets">Grafikai minőség</String>
+    <String key="PresetMinimal">Minimális</String>
     <String key="PresetLow">Alacsony</String>
     <String key="PresetMedium">Közepes</String>
     <String key="PresetHigh">Magas</String>

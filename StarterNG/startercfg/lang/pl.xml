@@ -951,6 +951,7 @@
     <String key="IniChangesNone">Zapis niczego w eu07.ini nie zmieni.</String>
     <String key="IniChangesKeyboard">Zmienione klawisze trafią do eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Jakość grafiki</String>
+    <String key="PresetMinimal">Minimalna</String>
     <String key="PresetLow">Niska</String>
     <String key="PresetMedium">Średnia</String>
     <String key="PresetHigh">Wysoka</String>
@@ -1057,7 +1058,7 @@
     <String key="GroupTexturesDesc">Ostrość tekstur, filtrowanie pod kątem i rzeźba powierzchni. Kosztuje głównie pamięć karty.</String>
     <String key="GroupShadowsDesc">Cienie od słońca, od lamp i reflektorów, cienie kontaktowe.</String>
     <String key="GroupReflectionsDesc">Odbicia otoczenia, na ekranie i w kabinie.</String>
-    <String key="GroupLightingDesc">Okluzja otoczenia, mgła wolumetryczna i chmury.</String>
+    <String key="GroupLightingDesc">Światło powierzchni, okluzja otoczenia, mgła i chmury.</String>
     <String key="GroupDrawRangeDesc">Jak daleko może być rysowana sceneria, gładkość łuków toru i trawa.</String>
     <String key="GroupParticlesDesc">Cząsteczki dymu, krople deszczu i płatki śniegu.</String>
     <String key="Ini.gfx.vulkan.device">Karta dla Vulkana</String>
@@ -1073,6 +1074,11 @@
     <String key="Ini.gfx.vulkan.framesinflight">Klatki w locie</String>
     <String key="Ini.gfx.shaders.binaries">Zapisane binaria shaderów</String>
     <String key="Ini.gfx.shaders.binaries.Desc">Szybszy start.</String>
+    <String key="Ini.gfx.shading">Światło powierzchni</String>
+    <String key="Ini.gfx.shading.Desc">Uproszczone: liczone krótszym sposobem, dla słabych kart. Bez odbić sceny, cieni kontaktowych, cieni lamp i sondy światła w kabinie.</String>
+    <String key="Ini.gfx.format.color">Format obrazu (OpenGL)</String>
+    <String key="Ini.gfx.shadow.smallcasters">Najmniejsze obiekty z cieniem</String>
+    <String key="Ini.gfx.shadow.smallcasters.Desc">Obiekty mniejsze niż tyle na mapie cieni nie rzucają cienia. Wyłączone: rzuca każdy.</String>
     <String key="Ini.gfx.lights.shadows">Cienie lamp</String>
     <String key="Ini.gfx.contactshadows">Cienie kontaktowe</String>
     <String key="Ini.treegenx.wind">Drzewa kołyszą się na wietrze</String>
@@ -1082,6 +1088,7 @@
     <String key="Ini.gfx.raytracing">Odbicia ray tracing</String>
     <String key="Ini.gfx.raytracing.Desc">Vulkan, na karcie z obsługą ray query.</String>
     <String key="Ini.gfx.cabprobe">Sonda światła kabiny</String>
+    <String key="Ini.gfx.envmap.ggx">Miękkie odbicia na szorstkich powierzchniach</String>
     <String key="Ini.gfx.water.realistic">Realistyczna woda</String>
     <String key="Ini.gfx.retina">Rozdzielczość Retina</String>
     <String key="Ini.gfx.retina.Desc">Gra jest rysowana w każdym pikselu ekranu Retina. Wyłączona: w rozmiarze ekranu w punktach, czyli w ćwierci pikseli, które macOS powiększa na ekran. Dużo szybciej, nieco mniej ostro.</String>
@@ -1096,6 +1103,11 @@
     <String key="Ini.treegenx.detail">Drzewa 3D z bliska dokładniej</String>
     <String key="Ini.treegenx.detail.Desc">Z bliska liście drzew 3D mają kształt swojego gatunku (dąb, klon, lipa), kora ma swoją rzeźbę, a duże konary kołyszą się na wietrze każdy osobno. Drzewa są tworzone od nowa raz, do osobnego folderu, który zajmuje o około jedną trzecią więcej miejsca na dysku.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
+    <String key="Ini.gfx.postfx.ao.quality">Jakość okluzji otoczenia</String>
+    <String key="Ini.gfx.postfx.ao.quality.Desc">Dwie liczby: kierunki (1–8) i kroki w każdym (1–16).</String>
+    <String key="Ini.gfx.postfx.ao.lighting">Okluzja tylko w świetle otoczenia</String>
+    <String key="Ini.gfx.skyvisibility">Ciemne tunele, mosty i przekopy</String>
+    <String key="Ini.gfx.fog">Mgła</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>
     <String key="Ini.gfx.postfx.bloom">Poświata (bloom)</String>
@@ -1122,6 +1134,8 @@
     <String key="Ini.gfx.gpucull.Desc">Szybciej przy wielu obiektach w kadrze. Symulator sam tego nie włącza; starter tak.</String>
     <String key="Ini.gfx.gpucull.occlusion">Odrzucanie zasłoniętych obiektów</String>
     <String key="Ini.gfx.depthprepass">Wstępny przebieg głębi</String>
+    <String key="Ini.gfx.depthprepass.scene">Wstępny przebieg głębi całej sceny</String>
+    <String key="Ini.gfx.depthprepass.scene.Desc">Światło zasłoniętych powierzchni nie jest liczone. Symulator sam tego nie włącza; starter tak.</String>
     <String key="Ini.performance.multithreading">Wielowątkowość</String>
     <String key="Ini.physics.sleepheld">Usypiaj zahamowane pojazdy</String>
     <String key="Ini.physics.sleepheld.Desc">Fizyka stojącego, zahamowanego pojazdu czeka, aż coś go ruszy.</String>
@@ -1144,6 +1158,10 @@
     <String key="Choice.ultra">Ultra</String>
     <String key="Choice.ssao">SSAO</String>
     <String key="Choice.gtao">GTAO</String>
+    <String key="Choice.gfx.shading.simple">Uproszczone</String>
+    <String key="Choice.gfx.shading.full">Pełne</String>
+    <String key="Choice.gfx.fog.analytic">Prosta</String>
+    <String key="Choice.gfx.fog.volumetric">Wolumetryczna</String>
     <String key="Choice.off">Wyłączone</String>
     <String key="Choice.on">Włączone</String>
     <String key="Choice.boost">Boost</String>

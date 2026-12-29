@@ -1132,6 +1132,7 @@
     <String key="IniChangesNone">保存不会对 eu07.ini 做任何更改。</String>
     <String key="IniChangesKeyboard">更改过的按键绑定会写入 eu07_input-keyboard.ini。</String>
     <String key="GfxColPresets">图形质量</String>
+    <String key="PresetMinimal">最低</String>
     <String key="PresetLow">低</String>
     <String key="PresetMedium">中</String>
     <String key="PresetHigh">高</String>
