@@ -65,6 +65,7 @@ public class GraphicsPresetTests
         Climbs(p => p.ShadowMap);
         Climbs(p => p.ShadowRange);
         Climbs(p => p.ShadowRank);
+        Climbs(p => p.EnvMap ? 1 : 0);
         Climbs(p => p.ReflectionsFidelity);
         Climbs(p => p.ReflectionsRate);
         Climbs(p => p.SplineFidelity);
@@ -78,6 +79,8 @@ public class GraphicsPresetTests
             {
                 SimulatorKeyKind.Choice => key.ChoiceIndex(p.Keys[name]),
                 SimulatorKeyKind.Toggle => SimulatorKey.ParseToggle(p.Keys[name]) ? 1 : 0,
+                // The size objects cast a shadow from: the smaller, the better.
+                _ when name == "gfx.shadow.smallcasters" => -key.ParseNumber(p.Keys[name]),
                 _ => key.ParseNumber(p.Keys[name])
             });
         }
@@ -132,12 +135,40 @@ public class GraphicsPresetTests
     }
 
     [Fact]
-    public void Low_draws_no_screen_space_effects()
+    public void Minimal_and_low_draw_no_screen_space_effects()
     {
-        Assert.Equal(AntiAliasingMode.Off, GraphicsPreset.Low.AntiAliasing);
-        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.ssr"]);
-        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.postfx.ao"]);
-        Assert.Equal("no", GraphicsPreset.Low.Keys["gfx.contactshadows"]);
+        foreach (var preset in new[] { GraphicsPreset.Minimal, GraphicsPreset.Low })
+        {
+            Assert.Equal(AntiAliasingMode.Off, preset.AntiAliasing);
+            Assert.Equal("no", preset.Keys["gfx.ssr"]);
+            Assert.Equal("no", preset.Keys["gfx.postfx.ao"]);
+            Assert.Equal("no", preset.Keys["gfx.contactshadows"]);
+        }
+    }
+
+    [Fact]
+    public void Only_minimal_works_the_light_out_the_short_way()
+    {
+        Assert.Equal(new[] { GraphicsPreset.Minimal }, GraphicsPreset.All.Where(preset => preset.Keys["gfx.shading"] == "simple"));
+    }
+
+    [Fact]
+    public void Minimal_is_written_and_read_back_as_it_is()
+    {
+        var installation = new TestInstallation();
+        var store = installation.SettingsStore;
+        store.Load();
+        GraphicsPreset.Minimal.ApplyTo(store.Settings);
+        store.Save();
+
+        var again = new TestInstallation(installation.Files).SettingsStore;
+        again.Load();
+
+        Assert.Same(GraphicsPreset.Minimal, GraphicsPreset.Matching(again.Settings));
+        var keys = again.Render(again.Settings);
+        Assert.Equal("no", keys["gfx.envmap.enabled"]);
+        Assert.Equal("1 2", keys["gfx.postfx.ao.quality"]);
+        Assert.Equal("yes", keys["gfx.depthprepass.scene"]);
     }
 
     [Fact]
@@ -329,7 +360,7 @@ public class GraphicsPresetTests
         Assert.Equal(GraphicsPreset.Low.ShadowMap, moved.ShadowMapResolution);
         Assert.Equal(GraphicsPreset.Low.ShadowRange, moved.ShadowProjectionRange);
         Assert.Equal(GraphicsPreset.Low.ShadowRank, moved.ShadowRankCutoff);
-        Assert.Equal("low", moved.Extra["gfx.lights.shadows"]);
+        Assert.Equal("no", moved.Extra["gfx.lights.shadows"]);
         Assert.Equal(settings.MaxTextureSize, moved.MaxTextureSize);
         Assert.Equal(settings.Extra["gfx.ssr"], moved.Extra["gfx.ssr"]);
         Assert.Equal(settings.AntiAliasing, moved.AntiAliasing);
