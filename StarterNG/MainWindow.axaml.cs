@@ -113,6 +113,7 @@ public partial class MainWindow : Window
         AddHandler(KeyDownEvent, OnTabWithNothingFocused, RoutingStrategies.Tunnel);
 
         AppServices.Current.State.Changed += UpdateStartButton;
+        DepotView.MinisMade += ScenariosView.RefreshConsistView;
         Views.Settings.AdvancedModeChanged += UpdateStartButton;
         // Settings an older starter left are brought into the standard mode, once.
         SettingsView.MoveToStandardOnce();
@@ -746,6 +747,10 @@ public partial class MainWindow : Window
                 await ShowExeProblem(result.Problem, result.ExecutablePath);
                 return;
 
+            case SimulationStartOutcome.BlockedByAppControl:
+                await AppControlNotice.ShowAsync(this, AppServices.Current.Processes, result.ExecutablePath, result.Detail);
+                return;
+
             case SimulationStartOutcome.LaunchFailed:
                 await MessageBox.Show(this, $"{result.ExecutablePath}\n\n{result.Detail}",
                                       App.Loc["ExeLaunchFailed"], MessageBoxButtons.Ok);
@@ -821,6 +826,9 @@ public partial class MainWindow : Window
 
         var exit = new SimulatorExit(code, runTime, simulator.ErrorTail);
         if (!exit.Failed)
+            return;
+
+        if (await AppControlNotice.ShowForLibraryAsync(this, AppServices.Current.Processes, executable, exit))
             return;
 
         bool throughStarter = string.Equals(Path.GetFileName(executable),

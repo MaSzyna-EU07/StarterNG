@@ -244,6 +244,47 @@ public class StartSimulationTests
     }
 
     [Fact]
+    public void The_thumbnails_of_a_consist_are_drawn_from_a_file_with_its_vehicles()
+    {
+        AppState state = null!;
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build), s => state = s);
+
+        var result = start.ExecuteMinis(state.CurrentTrainset, overwrite: false);
+
+        Assert.Equal(SimulationStartOutcome.Started, result.Outcome);
+        Assert.Equal(new[] { "-generate-vehicle-minis", "-consist" }, launcher.Arguments!.Take(2));
+        Assert.Equal(3, launcher.Arguments!.Count);
+        Assert.Contains("dynamic PKP/EP07 ep07 ep07", installation.Files.ReadAllText(launcher.Arguments[2]));
+    }
+
+    [Fact]
+    public void A_consist_that_cannot_be_written_starts_nothing()
+    {
+        AppState state = null!;
+        string path = Path.GetFullPath(TestInstallation.At("starter", "minis.scn"));
+        var (start, launcher, _) = Rig(files => files.WithExecutable(Build).DenyWriting(path), s => state = s);
+
+        var result = start.ExecuteMinis(state.CurrentTrainset, overwrite: false);
+
+        Assert.Equal(SimulationStartOutcome.ExportFailed, result.Outcome);
+        Assert.Equal(path, result.ExecutablePath);
+        Assert.Null(launcher.Arguments);
+    }
+
+    [Fact]
+    public void The_thumbnails_of_every_vehicle_can_be_drawn_anew()
+    {
+        var (start, launcher, installation) = Rig(files => files.WithExecutable(Build));
+        // the starter doesn't close while they are drawn, so what went wrong is kept
+        installation.SettingsStore.Settings.AutoCloseStarter = true;
+
+        start.ExecuteMinis(null, overwrite: true);
+
+        Assert.Equal(new[] { "-generate-vehicle-minis", "-force" }, launcher.Arguments);
+        Assert.True(launcher.CapturedErrors);
+    }
+
+    [Fact]
     public void A_file_that_cannot_be_run_is_not()
     {
         var (start, launcher, _) = Rig(files => files.WithFile(Build, "\u007fELF"));
@@ -380,6 +421,23 @@ public class StartSimulationTests
         Assert.Empty(launcher.Environment!);
     }
 
+    [Theory]
+    [InlineData(4551, SimulationStartOutcome.BlockedByAppControl)]
+    [InlineData(4559, SimulationStartOutcome.BlockedByAppControl)]
+    [InlineData(4556, SimulationStartOutcome.LaunchFailed)] // called malicious: no word of turning the protection off
+    [InlineData(5, SimulationStartOutcome.LaunchFailed)]
+    public void A_simulator_windows_application_control_refused_is_told_apart(int code, SimulationStartOutcome outcome)
+    {
+        var (start, launcher, _) = Rig(files => files.WithExecutable(Build));
+        launcher.Fails = true;
+        launcher.FailureCode = code;
+
+        var result = start.Execute(freeFly: true, saveSettings: false);
+
+        Assert.Equal(outcome, result.Outcome);
+        Assert.Equal("not started", result.Detail);
+    }
+
     private static (StartSimulation Start, RecordingLauncher Launcher, TestInstallation Installation) Rig(
         Action<InMemoryFileSystem> addSimulator, Action<AppState>? arrange = null, string sceneryFile = "td.scn",
         string sceneryClock = "10:30")
@@ -429,15 +487,26 @@ public class StartSimulationTests
 
         public IReadOnlyDictionary<string, string>? Environment { get; private set; }
 
+        /// <summary>The process can't be started (Wine missing, blocked by an antivirus).</summary>
+        public bool Fails { get; set; }
+
+        /// <summary>The error code of the system when it <see cref="Fails"/>.</summary>
+        public int FailureCode { get; set; }
+
         public IProcessHandle? Start(string executablePath, IReadOnlyList<string> arguments, string? workingDirectory,
                                      IReadOnlyDictionary<string, string> environment, bool captureErrors,
-                                     out string? error)
+                                     out LaunchError? error)
         {
             Environment = environment;
             Executable = executablePath;
             CapturedErrors = captureErrors;
             Arguments = arguments;
             WorkingDirectory = workingDirectory;
+            if (Fails)
+            {
+                error = new LaunchError("not started", FailureCode);
+                return null;
+            }
             error = null;
             return new RunningProcess();
         }

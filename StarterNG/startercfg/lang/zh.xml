@@ -301,6 +301,8 @@
     <String key="No">否</String>
     <String key="Ok">确定</String>
     <String key="ExeLaunchFailed">无法启动模拟器</String>
+    <String key="AppControlBlocked">Windows 阻止了模拟器，很可能是智能应用控制所为。关闭方法：&#10;&#10;1. 从“开始”菜单打开“Windows 安全中心”。&#10;2. 选择“应用和浏览器控制”。&#10;3. 点击“智能应用控制”的设置。&#10;4. 将其关闭并确认，然后重新启动模拟器。</String>
+    <String key="AppControlGuide">微软的说明</String>
     <String key="ExeNotFound">未找到模拟器可执行文件。</String>
     <String key="ExeNotExecutable">该文件未标记为可执行（chmod +x）。</String>
     <String key="ExeNotAProgram">这不是程序：内部没有二进制文件或脚本。</String>
@@ -512,6 +514,44 @@
     <String key="RenderScreens">渲染车载计算机屏幕</String>
     <String key="RenderScreensDesc">启用由 Python 脚本驱动的驾驶室屏幕。</String>
     <String key="RenderScreensThread">在单独线程中渲染屏幕</String>
+    <String key="CabScreensOpen">在其他显示器上显示驾驶室屏幕…</String>
+    <String key="CabScreensDesc">在单独的窗口中显示驾驶室屏幕，适用于第二台显示器或带显示屏的操纵台。</String>
+    <String key="CabScreensTitle">在其他显示器上显示驾驶室屏幕</String>
+    <String key="CabScreensIntro">选择一个驾驶室屏幕并指定显示位置。设置按屏幕保存，因此在所有带有该屏幕的车辆中都有效。</String>
+    <String key="CabScreensOff">设置中已关闭驾驶室屏幕，因此不会显示任何内容。</String>
+    <String key="CabScreensShow">在单独的窗口中显示屏幕</String>
+    <String key="CabScreensList">屏幕</String>
+    <String key="CabScreensNoVehicle">请先在剧本中选择列车，以查看其驾驶室屏幕。</String>
+    <String key="CabScreensNone">该列车的车辆没有此类屏幕。</String>
+    <String key="CabScreensOthers">为其他车辆设置的</String>
+    <String key="CabScreensCabOnly">仅在驾驶室中</String>
+    <String key="CabScreensCount">窗口：{0}</String>
+    <String key="CabScreensPick">请在左侧选择屏幕。</String>
+    <String key="CabScreensTwice">驾驶室中有 {0} 个该屏幕：每个窗口会打开同样的次数。</String>
+    <String key="CabScreensNoWindow">该屏幕仅在驾驶室中显示。</String>
+    <String key="CabScreensAdd">在窗口中显示</String>
+    <String key="CabScreensAddNext">再添加一个窗口</String>
+    <String key="CabScreensRemove">移除</String>
+    <String key="CabScreensWindow">窗口 {0}</String>
+    <String key="CabScreensWhere">位置</String>
+    <String key="CabScreensFree">可移动的窗口</String>
+    <String key="CabScreensGameHere">游戏在此</String>
+    <String key="CabScreensCoversGame">游戏显示在这台显示器上：屏幕会遮住它。</String>
+    <String key="CabScreensNoMonitor">这台显示器当前未连接，因此窗口不会打开。</String>
+    <String key="CabScreensSize">大小</String>
+    <String key="CabScreensWhat">显示内容</String>
+    <String key="CabScreensWhole">整个屏幕</String>
+    <String key="CabScreensLeftHalf">左半部分</String>
+    <String key="CabScreensRightHalf">右半部分</String>
+    <String key="CabScreensTopHalf">上半部分</String>
+    <String key="CabScreensBottomHalf">下半部分</String>
+    <String key="CabScreensOwnPart">自定义区域</String>
+    <String key="CabScreensDraw">用鼠标标出要显示的屏幕区域。</String>
+    <String key="CabScreensLeft">距左侧</String>
+    <String key="CabScreensTop">距顶部</String>
+    <String key="CabScreensWidth">宽度</String>
+    <String key="CabScreensHeight">高度</String>
+    <String key="CabScreensIdentify">显示显示器编号</String>
 
     <String key="Physics">物理</String>
 
@@ -1097,6 +1137,7 @@
     <String key="IniChangesNone">保存不会对 eu07.ini 做任何更改。</String>
     <String key="IniChangesKeyboard">更改过的按键绑定会写入 eu07_input-keyboard.ini。</String>
     <String key="GfxColPresets">图形质量</String>
+    <String key="PresetMinimal">最低</String>
     <String key="PresetLow">低</String>
     <String key="PresetMedium">中</String>
     <String key="PresetHigh">高</String>
@@ -1201,6 +1242,8 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">渲染器</String>
     <String key="IniSectionPerformance">性能</String>
+    <String key="IniSectionQuality">画面质量</String>
+    <String key="IniSectionLogs">日志和诊断</String>
     <String key="AdvancedModeWarning">高级模式面向开发者和测试人员。它会打开“开发者”选项卡，其中包含模拟器的全部设置：渲染器（用 OpenGL 代替 Vulkan）、画面细节、各项优化开关、日志和诊断。修改其中许多设置后，模拟器可能无法启动、变慢或不稳定，或者画面变差。它还允许更改编组的乘务人员、AI 编组和装饰物，因此场景可能无法按作者的设计运行。&#10;&#10;这些设置引起的问题不是模拟器的错误：报告错误之前，请关闭高级模式，这会把“开发者”选项卡中的所有内容恢复为启动器自带的值。&#10;&#10;请仔细阅读。开启按钮将在 20 秒后可用。</String>
     <String key="AdvancedModeOffConfirm">关闭高级模式会把“开发者”选项卡中的所有内容恢复为启动器自带的值（Vulkan，所有优化开启），并保存本页的设置。画质保持“图形”选项卡中显示的样子。要关闭吗？</String>
     <String key="SimulatorSection">模拟器</String>
@@ -1228,5 +1271,12 @@
     <String key="Choice.physics.trackbuckling.off">关闭</String>
     <String key="Choice.physics.trackbuckling.scenery">来自场景</String>
     <String key="Choice.physics.trackbuckling.auto">也包括高温</String>
+    <String key="MinisGenerate">生成车辆缩略图</String>
+    <String key="MinisConsistMissing">此编组：仅缺失的缩略图</String>
+    <String key="MinisConsistAll">此编组：重新生成全部缩略图</String>
+    <String key="MinisEveryMissing">所有车辆：仅缺失的缩略图</String>
+    <String key="MinisEveryAll">所有车辆：重新生成全部缩略图</String>
+    <String key="MinisEveryAllConfirm">要替换 textures/mini 中的所有缩略图（包括手绘的）吗？此操作无法撤销，并且需要较长时间。</String>
+    <String key="MinisFailed">模拟器未能生成全部缩略图。旧版模拟器不支持此功能。</String>
     <String key="Ini.physics.weather">车辆物理中的天气</String>
 </Language>

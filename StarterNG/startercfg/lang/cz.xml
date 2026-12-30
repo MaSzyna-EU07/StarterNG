@@ -301,6 +301,8 @@
     <String key="No">Ne</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nepodařilo se spustit simulátor</String>
+    <String key="AppControlBlocked">Systém Windows zablokoval simulátor, nejspíše Inteligentním řízením aplikací. Postup vypnutí:&#10;&#10;1. Z nabídky Start otevřete „Zabezpečení Windows“.&#10;2. Vyberte „Řízení aplikací a prohlížečů“.&#10;3. Klikněte na „Nastavení Inteligentního řízení aplikací“.&#10;4. Vypněte ho, potvrďte a spusťte simulátor znovu.</String>
+    <String key="AppControlGuide">Návod Microsoftu</String>
     <String key="ExeNotFound">Spustitelný soubor simulátoru nebyl nalezen.</String>
     <String key="ExeNotExecutable">Soubor není označen jako spustitelný (chmod +x).</String>
     <String key="ExeNotAProgram">Toto není program: uvnitř není spustitelný soubor ani skript.</String>
@@ -499,6 +501,44 @@
     <String key="FieldOfViewDesc">Svislý zorný úhel kamery ve stupních (10–75).</String>
     <String key="RenderScreens">Vykreslovat palubní displeje</String>
     <String key="RenderScreensThread">Vykreslovat displeje v samostatném vlákně</String>
+    <String key="CabScreensOpen">Obrazovky kabiny na jiných monitorech…</String>
+    <String key="CabScreensDesc">Zobrazí obrazovky z kabiny ve vlastních oknech: na druhém monitoru nebo na pultu s displeji.</String>
+    <String key="CabScreensTitle">Obrazovky kabiny na jiných monitorech</String>
+    <String key="CabScreensIntro">Vyberte obrazovku kabiny a určete, kde se má zobrazit. Nastavení se pamatuje pro obrazovku, takže platí v každém vozidle, které ji má.</String>
+    <String key="CabScreensOff">Obrazovky v kabinách jsou v nastavení vypnuté, nic se tedy nezobrazí.</String>
+    <String key="CabScreensShow">Zobrazovat obrazovky ve vlastních oknech</String>
+    <String key="CabScreensList">Obrazovky</String>
+    <String key="CabScreensNoVehicle">Vyberte soupravu ve scénářích, abyste viděli obrazovky její kabiny.</String>
+    <String key="CabScreensNone">Vozidla této soupravy takové obrazovky nemají.</String>
+    <String key="CabScreensOthers">Nastavené pro jiná vozidla</String>
+    <String key="CabScreensCabOnly">jen v kabině</String>
+    <String key="CabScreensCount">okna: {0}</String>
+    <String key="CabScreensPick">Vyberte obrazovku vlevo.</String>
+    <String key="CabScreensTwice">Kabina má tuto obrazovku {0}×: každé okno se otevře tolikrát.</String>
+    <String key="CabScreensNoWindow">Tato obrazovka je vidět jen v kabině.</String>
+    <String key="CabScreensAdd">Zobrazit v okně</String>
+    <String key="CabScreensAddNext">Přidat další okno</String>
+    <String key="CabScreensRemove">Odebrat</String>
+    <String key="CabScreensWindow">Okno {0}</String>
+    <String key="CabScreensWhere">Kde</String>
+    <String key="CabScreensFree">V okně, které lze přesouvat</String>
+    <String key="CabScreensGameHere">zde je hra</String>
+    <String key="CabScreensCoversGame">Na tomto monitoru je hra: obrazovka ji zakryje.</String>
+    <String key="CabScreensNoMonitor">Tento monitor teď není připojen, okno se tedy neotevře.</String>
+    <String key="CabScreensSize">Velikost</String>
+    <String key="CabScreensWhat">Co zobrazit</String>
+    <String key="CabScreensWhole">Celá obrazovka</String>
+    <String key="CabScreensLeftHalf">Levá polovina</String>
+    <String key="CabScreensRightHalf">Pravá polovina</String>
+    <String key="CabScreensTopHalf">Horní polovina</String>
+    <String key="CabScreensBottomHalf">Dolní polovina</String>
+    <String key="CabScreensOwnPart">Vlastní výřez</String>
+    <String key="CabScreensDraw">Označte myší část obrazovky, která má být vidět.</String>
+    <String key="CabScreensLeft">Zleva</String>
+    <String key="CabScreensTop">Shora</String>
+    <String key="CabScreensWidth">Šířka</String>
+    <String key="CabScreensHeight">Výška</String>
+    <String key="CabScreensIdentify">Zobrazit čísla monitorů</String>
 
     <String key="Physics">Fyzika</String>
 
@@ -875,6 +915,7 @@
     <String key="IniChangesNone">Uložení v eu07.ini nic nezmění.</String>
     <String key="IniChangesKeyboard">Změněné klávesy se uloží do eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Kvalita grafiky</String>
+    <String key="PresetMinimal">Minimální</String>
     <String key="PresetLow">Nízká</String>
     <String key="PresetMedium">Střední</String>
     <String key="PresetHigh">Vysoká</String>
@@ -975,6 +1016,8 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
     <String key="IniSectionPerformance">Výkon</String>
+    <String key="IniSectionQuality">Kvalita obrazu</String>
+    <String key="IniSectionLogs">Logy a diagnostika</String>
     <String key="SimulatorSection">Simulátor</String>
     <String key="RayTracing">Ray tracing (odrazy)</String>
     <String key="RayTracingOff">Vypnuto</String>
@@ -1001,5 +1044,12 @@
     <String key="Choice.physics.trackbuckling.off">Vypnuto</String>
     <String key="Choice.physics.trackbuckling.scenery">Ze scenérie</String>
     <String key="Choice.physics.trackbuckling.auto">I z horka</String>
+    <String key="MinisGenerate">Vytvořit miniatury vozidel</String>
+    <String key="MinisConsistMissing">Tato souprava: jen chybějící miniatury</String>
+    <String key="MinisConsistAll">Tato souprava: všechny miniatury znovu</String>
+    <String key="MinisEveryMissing">Všechna vozidla: jen chybějící miniatury</String>
+    <String key="MinisEveryAll">Všechna vozidla: všechny miniatury znovu</String>
+    <String key="MinisEveryAllConfirm">Nahradit všechny miniatury v textures/mini, i ty kreslené ručně? Nelze to vrátit zpět a chvíli to potrvá.</String>
+    <String key="MinisFailed">Simulátor nevytvořil všechny miniatury. Starší verze simulátoru to neumějí.</String>
     <String key="Ini.physics.weather">Počasí ve fyzice vozidel</String>
 </Language>

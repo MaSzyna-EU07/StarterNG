@@ -5,8 +5,8 @@ using System.Linq;
 namespace StarterNG.Domain.Settings;
 
 /// <summary>
-/// A level of detail set in one go, as games offer them: what weighs on the graphics card, from Low for a weak or
-/// old card to Very high for a strong one. High is about the simulator's own values, the start of a player with no
+/// A level of detail set in one go, as games offer them: what weighs on the graphics card, from Minimal for the
+/// graphics of a processor and Low for a weak or old card to Very high for a strong one. High is about the simulator's own values, the start of a player with no
 /// settings of their own; Very high is the most worth having, not everything at its top - ray tracing, MSAA x8 and
 /// the largest shadow maps cost far more than they show, and stay for the developer tab. The screen (resolution,
 /// render scale, field of view), the frame pacing and the effects that are a matter of taste - motion blur,
@@ -26,6 +26,7 @@ public sealed record GraphicsPreset(
     int ShadowMap,
     int ShadowRange,
     int ShadowRank,
+    bool EnvMap,
     int ReflectionsFidelity,
     double ReflectionsRate,
     int SplineFidelity,
@@ -43,24 +44,47 @@ public sealed record GraphicsPreset(
     private static Dictionary<string, string> Values(params (string Key, string Value)[] values) =>
         values.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// For the weakest cards, the graphics of a laptop's processor above all: the light of the surfaces worked out the
+    /// short way, no clouds, no reflections of the surroundings and no effects.
+    /// </summary>
+    public static readonly GraphicsPreset Minimal = new(
+        "PresetMinimal", TextureSize: 1024, CabTextureSize: 1024, Anisotropy: 2, ExtraEffects: false,
+        AntiAliasing: AntiAliasingMode.Off, ShadowMap: 1024, ShadowRange: 75, ShadowRank: 1,
+        EnvMap: false, ReflectionsFidelity: 0, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 1,
+        DrawRangeFactor: 1, SmokeFidelity: 1,
+        Values(("gfx.shading", "simple"), ("gfx.format.color", "r11f_g11f_b10f"), ("gfx.shadow.smallcasters", "4"),
+               ("gfx.lights.shadows", "no"), ("gfx.contactshadows", "no"), ("gfx.ssr", "no"), ("gfx.cabprobe", "no"),
+               ("gfx.envmap.ggx", "no"), ("gfx.postfx.ao", "no"), ("gfx.postfx.ao.quality", "1 2"),
+               ("gfx.postfx.ao.lighting", "no"), ("gfx.skyvisibility", "low"), ("gfx.fog", "analytic"),
+               ("gfx.fog.quality", "low"), ("gfx.clouds", "no"),
+               ("gfx.grass", "yes"), ("gfx.grass.distance", "20"), ("gfx.grass.fadedistance", "30"),
+               ("gfx.grass.density", "0.25"), ("gfx.precipitation.particles", "8192")));
+
     /// <summary>For a weak or old card, or a laptop on its own graphics: the shadows short, no screen-space effects.</summary>
     public static readonly GraphicsPreset Low = new(
         "PresetLow", TextureSize: 1024, CabTextureSize: 1024, Anisotropy: 4, ExtraEffects: false,
-        AntiAliasing: AntiAliasingMode.Off, ShadowMap: 1024, ShadowRange: 125, ShadowRank: 1,
-        ReflectionsFidelity: 0, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 1, DrawRangeFactor: 1,
-        SmokeFidelity: 1,
-        Values(("gfx.lights.shadows", "low"), ("gfx.contactshadows", "no"), ("gfx.ssr", "no"), ("gfx.cabprobe", "low"),
-               ("gfx.postfx.ao", "no"), ("gfx.fog.quality", "low"), ("gfx.clouds", "low"),
+        AntiAliasing: AntiAliasingMode.Off, ShadowMap: 1024, ShadowRange: 100, ShadowRank: 1,
+        EnvMap: true, ReflectionsFidelity: 0, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 1,
+        DrawRangeFactor: 1, SmokeFidelity: 1,
+        Values(("gfx.shading", "full"), ("gfx.format.color", "r11f_g11f_b10f"), ("gfx.shadow.smallcasters", "2"),
+               ("gfx.lights.shadows", "no"), ("gfx.contactshadows", "no"), ("gfx.ssr", "no"), ("gfx.cabprobe", "no"),
+               ("gfx.envmap.ggx", "no"), ("gfx.postfx.ao", "no"), ("gfx.postfx.ao.quality", "1 2"),
+               ("gfx.postfx.ao.lighting", "no"), ("gfx.skyvisibility", "low"), ("gfx.fog", "analytic"),
+               ("gfx.fog.quality", "low"), ("gfx.clouds", "low"),
                ("gfx.grass", "yes"), ("gfx.grass.distance", "40"), ("gfx.grass.fadedistance", "50"),
                ("gfx.grass.density", "0.5"), ("gfx.precipitation.particles", "16384")));
 
     public static readonly GraphicsPreset Medium = new(
         "PresetMedium", TextureSize: 2048, CabTextureSize: 2048, Anisotropy: 8, ExtraEffects: true,
-        AntiAliasing: AntiAliasingMode.Msaa2, ShadowMap: 2048, ShadowRange: 175, ShadowRank: 2,
-        ReflectionsFidelity: 1, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 2, DrawRangeFactor: 2,
-        SmokeFidelity: 1,
-        Values(("gfx.lights.shadows", "low"), ("gfx.contactshadows", "no"), ("gfx.ssr", "low"), ("gfx.cabprobe", "low"),
-               ("gfx.postfx.ao", "ssao"), ("gfx.fog.quality", "medium"), ("gfx.clouds", "low"),
+        AntiAliasing: AntiAliasingMode.Msaa2, ShadowMap: 2048, ShadowRange: 150, ShadowRank: 2,
+        EnvMap: true, ReflectionsFidelity: 1, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 2,
+        DrawRangeFactor: 2, SmokeFidelity: 1,
+        Values(("gfx.shading", "full"), ("gfx.format.color", "rgb16f"), ("gfx.shadow.smallcasters", "1"),
+               ("gfx.lights.shadows", "low"), ("gfx.contactshadows", "no"), ("gfx.ssr", "no"), ("gfx.cabprobe", "low"),
+               ("gfx.envmap.ggx", "yes"), ("gfx.postfx.ao", "gtao"), ("gfx.postfx.ao.quality", "1 2"),
+               ("gfx.postfx.ao.lighting", "no"), ("gfx.skyvisibility", "low"), ("gfx.fog", "volumetric"),
+               ("gfx.fog.quality", "low"), ("gfx.clouds", "low"),
                ("gfx.grass", "yes"), ("gfx.grass.distance", "60"), ("gfx.grass.fadedistance", "70"),
                ("gfx.grass.density", "1"), ("gfx.precipitation.particles", "32768")));
 
@@ -68,9 +92,12 @@ public sealed record GraphicsPreset(
     public static readonly GraphicsPreset High = new(
         "PresetHigh", TextureSize: 4096, CabTextureSize: 4096, Anisotropy: 8, ExtraEffects: true,
         AntiAliasing: AntiAliasingMode.Msaa4, ShadowMap: 2048, ShadowRange: 250, ShadowRank: 3,
-        ReflectionsFidelity: 2, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 2, DrawRangeFactor: 3,
+        EnvMap: true, ReflectionsFidelity: 2, ReflectionsRate: ReflectionsSeldom, SplineFidelity: 2, DrawRangeFactor: 3,
         SmokeFidelity: 2,
-        Values(("gfx.lights.shadows", "medium"), ("gfx.contactshadows", "no"), ("gfx.ssr", "medium"),
+        Values(("gfx.shading", "full"), ("gfx.format.color", "rgb16f"), ("gfx.shadow.smallcasters", "0"),
+               ("gfx.envmap.ggx", "yes"), ("gfx.postfx.ao.quality", "3 4"), ("gfx.postfx.ao.lighting", "yes"),
+               ("gfx.skyvisibility", "medium"), ("gfx.fog", "volumetric"),
+               ("gfx.lights.shadows", "medium"), ("gfx.contactshadows", "no"), ("gfx.ssr", "medium"),
                ("gfx.cabprobe", "medium"), ("gfx.postfx.ao", "gtao"), ("gfx.fog.quality", "medium"),
                ("gfx.clouds", "medium"), ("gfx.grass", "yes"), ("gfx.grass.distance", "60"),
                ("gfx.grass.fadedistance", "70"), ("gfx.grass.density", "1"), ("gfx.precipitation.particles", "65536")));
@@ -82,14 +109,17 @@ public sealed record GraphicsPreset(
     public static readonly GraphicsPreset VeryHigh = new(
         "PresetVeryHigh", TextureSize: 8192, CabTextureSize: 4096, Anisotropy: 16, ExtraEffects: true,
         AntiAliasing: AntiAliasingMode.Msaa4, ShadowMap: 4096, ShadowRange: 300, ShadowRank: 3,
-        ReflectionsFidelity: 2, ReflectionsRate: 1, SplineFidelity: 3, DrawRangeFactor: 3,
+        EnvMap: true, ReflectionsFidelity: 2, ReflectionsRate: 1, SplineFidelity: 3, DrawRangeFactor: 3,
         SmokeFidelity: 3,
-        Values(("gfx.lights.shadows", "high"), ("gfx.contactshadows", "low"), ("gfx.ssr", "high"),
+        Values(("gfx.shading", "full"), ("gfx.format.color", "rgb16f"), ("gfx.shadow.smallcasters", "0"),
+               ("gfx.envmap.ggx", "yes"), ("gfx.postfx.ao.quality", "3 4"), ("gfx.postfx.ao.lighting", "yes"),
+               ("gfx.skyvisibility", "medium"), ("gfx.fog", "volumetric"),
+               ("gfx.lights.shadows", "high"), ("gfx.contactshadows", "low"), ("gfx.ssr", "high"),
                ("gfx.cabprobe", "high"), ("gfx.postfx.ao", "gtao"), ("gfx.fog.quality", "high"),
                ("gfx.clouds", "high"), ("gfx.grass", "yes"), ("gfx.grass.distance", "100"),
                ("gfx.grass.fadedistance", "120"), ("gfx.grass.density", "1.25"), ("gfx.precipitation.particles", "65536")));
 
-    public static readonly IReadOnlyList<GraphicsPreset> All = new[] { Low, Medium, High, VeryHigh };
+    public static readonly IReadOnlyList<GraphicsPreset> All = new[] { Minimal, Low, Medium, High, VeryHigh };
 
     public void ApplyTo(SimulatorSettings s)
     {
@@ -102,7 +132,7 @@ public sealed record GraphicsPreset(
         s.ShadowMapResolution = ShadowMap;
         s.ShadowProjectionRange = ShadowRange;
         s.ShadowRankCutoff = ShadowRank;
-        s.EnvMap = true;
+        s.EnvMap = EnvMap;
         s.ReflectionsFidelity = ReflectionsFidelity;
         s.ReflectionsFramerate = ReflectionsRate;
         s.SplineFidelity = SplineFidelity;
@@ -118,7 +148,7 @@ public sealed record GraphicsPreset(
         Near(s.TextureFiltering, Anisotropy) && s.ExtraEffects == ExtraEffects && s.AntiAliasing == AntiAliasing &&
         s.RenderShadows && s.ShadowMapResolution == ShadowMap &&
         s.ShadowProjectionRange == ShadowRange && s.ShadowRankCutoff == ShadowRank &&
-        s.EnvMap && s.ReflectionsFidelity == ReflectionsFidelity &&
+        s.EnvMap == EnvMap && s.ReflectionsFidelity == ReflectionsFidelity &&
         Near(s.ReflectionsFramerate, ReflectionsRate) &&
         s.SplineFidelity == SplineFidelity && Near(s.DrawRangeFactor, DrawRangeFactor) &&
         s.SmokeFidelity == SmokeFidelity &&
@@ -163,17 +193,20 @@ public sealed record GraphicsGroup(string NameKey, IReadOnlyList<string> Keys)
 
     public static readonly GraphicsGroup Shadows = new("GroupShadows", new[]
     {
-        "gfx.shadowmap.enabled", "shadowtune", "gfx.shadow.rank.cutoff", "gfx.lights.shadows", "gfx.contactshadows"
+        "gfx.shadowmap.enabled", "shadowtune", "gfx.shadow.rank.cutoff", "gfx.shadow.smallcasters", "gfx.lights.shadows",
+        "gfx.contactshadows"
     });
 
     public static readonly GraphicsGroup Reflections = new("GroupReflections", new[]
     {
-        "gfx.envmap.enabled", "gfx.reflections.fidelity", "gfx.reflections.framerate", "gfx.ssr", "gfx.cabprobe"
+        "gfx.envmap.enabled", "gfx.envmap.ggx", "gfx.reflections.fidelity", "gfx.reflections.framerate", "gfx.ssr",
+        "gfx.cabprobe"
     });
 
     public static readonly GraphicsGroup Lighting = new("GroupLighting", new[]
     {
-        "gfx.postfx.ao", "gfx.fog.quality", "gfx.clouds"
+        "gfx.shading", "gfx.format.color", "gfx.postfx.ao", "gfx.postfx.ao.quality", "gfx.postfx.ao.lighting",
+        "gfx.skyvisibility", "gfx.fog", "gfx.fog.quality", "gfx.clouds"
     });
 
     public static readonly GraphicsGroup DrawRange = new("GroupDrawRange", new[]

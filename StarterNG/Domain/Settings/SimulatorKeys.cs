@@ -157,8 +157,8 @@ public static class SimulatorKeys
         new(key, SimulatorKeyKind.Number, value.ToString(CultureInfo.InvariantCulture), category, section,
             min, max, step, unit, zeroIsOff, repeat);
 
-    private static SimulatorKey Text(string key, string category, string section) =>
-        new(key, SimulatorKeyKind.Text, string.Empty, category, section);
+    private static SimulatorKey Text(string key, string category, string section, string value = "") =>
+        new(key, SimulatorKeyKind.Text, value, category, section);
 
     private static SimulatorKey Choice(string key, string value, string section, IReadOnlyList<string>? choices = null,
                                        string category = Advanced) =>
@@ -192,6 +192,10 @@ public static class SimulatorKeys
         Toggle("gfx.shaders.binaries", true, Advanced, RendererSection),
 
         // The parts of the picture of the OpenGL 4.6 and Vulkan renderers the levels set, one by one.
+        Choice("gfx.shading", "full", QualitySection, new[] { "simple", "full" }),
+        // OpenGL only.
+        Choice("gfx.format.color", "rgb16f", QualitySection, new[] { "rgb8", "r11f_g11f_b10f", "rgb16f", "rgb32f" }),
+        Number("gfx.shadow.smallcasters", 0, Advanced, QualitySection, 0, 16, 1, " px", zeroIsOff: true),
         Choice("gfx.lights.shadows", "medium", QualitySection),
         Choice("gfx.contactshadows", "no", QualitySection),
         Toggle("treegenx.wind", true, Graphics, QualitySection),
@@ -200,6 +204,7 @@ public static class SimulatorKeys
         Toggle("gfx.raytracing", false, Advanced, QualitySection),
         Number("gfx.raytracing.range", 500, Advanced, QualitySection, 10, 5000, 10, " m"),
         Choice("gfx.cabprobe", "medium", QualitySection),
+        Toggle("gfx.envmap.ggx", true, Advanced, QualitySection),
         Toggle("gfx.water.realistic", false, Advanced, QualitySection),
         Toggle("treegenx.classic", false, Graphics, QualitySection),
         Toggle("treegenx.shadowlod", false, Advanced, QualitySection),
@@ -208,6 +213,11 @@ public static class SimulatorKeys
         Toggle("treegenx.detail", false, Graphics, QualitySection),
         Toggle("gfx.retina", true, Graphics, QualitySection),
         Choice("gfx.postfx.ao", "gtao", QualitySection, new[] { "no", "ssao", "gtao" }),
+        // Directions and steps in each.
+        Text("gfx.postfx.ao.quality", Advanced, QualitySection, "3 4"),
+        Toggle("gfx.postfx.ao.lighting", true, Advanced, QualitySection),
+        Choice("gfx.skyvisibility", "medium", QualitySection),
+        Choice("gfx.fog", "volumetric", QualitySection, new[] { "analytic", "volumetric" }),
         Choice("gfx.fog.quality", "medium", QualitySection, new[] { "low", "medium", "high", "ultra" }),
         Choice("gfx.clouds", "medium", QualitySection, new[] { "no", "low", "medium", "high", "ultra" }),
         Toggle("gfx.postfx.bloom", true, Advanced, QualitySection),
@@ -243,6 +253,7 @@ public static class SimulatorKeys
         Toggle("gfx.gpucull", true, Advanced, PerformanceSection, writes: true),
         Toggle("gfx.gpucull.occlusion", true, Advanced, PerformanceSection),
         Toggle("gfx.depthprepass", true, Advanced, PerformanceSection),
+        Toggle("gfx.depthprepass.scene", true, Advanced, PerformanceSection, writes: true),
         Toggle("gfx.textures.streaming", true, Advanced, PerformanceSection, writes: true),
         Number("gfx.textures.releasedistance", 0, Advanced, PerformanceSection, 0, 10, 0.5, "×", zeroIsOff: true),
         Toggle("sound.asyncload", true, Advanced, PerformanceSection, writes: true),

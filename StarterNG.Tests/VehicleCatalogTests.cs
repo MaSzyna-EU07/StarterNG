@@ -101,6 +101,10 @@ public class VehicleCatalogTests
     /// <summary>Thumbnail index that knows about exactly one name.</summary>
     private sealed class MiniStub : StarterNG.Application.Abstractions.IMiniTextureIndex
     {
+        public int Version => 0;
+
+        public void Refresh() { }
+
         private readonly string? _known;
 
         public MiniStub(string? known = null) => _known = known;

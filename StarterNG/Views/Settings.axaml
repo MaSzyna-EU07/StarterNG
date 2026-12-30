@@ -272,12 +272,12 @@
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupShadowsRow" Label="{Binding [GroupShadows], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [GroupShadowsDesc], Source={x:Static starterNg:App.Loc}}"
-                                                    ConfigKey="gfx.shadowmap.enabled, shadowtune, gfx.shadow.rank.cutoff, gfx.lights.shadows, gfx.contactshadows">
+                                                    ConfigKey="gfx.shadowmap.enabled, shadowtune, gfx.shadow.rank.cutoff, gfx.shadow.smallcasters, gfx.lights.shadows, gfx.contactshadows">
                                         <ComboBox x:Name="GroupShadowsCb" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupReflectionsRow" Label="{Binding [GroupReflections], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [GroupReflectionsDesc], Source={x:Static starterNg:App.Loc}}"
-                                                    ConfigKey="gfx.envmap.enabled, gfx.reflections.fidelity, gfx.reflections.framerate, gfx.ssr, gfx.cabprobe">
+                                                    ConfigKey="gfx.envmap.enabled, gfx.envmap.ggx, gfx.reflections.fidelity, gfx.reflections.framerate, gfx.ssr, gfx.cabprobe">
                                         <ComboBox x:Name="GroupReflectionsCb" />
                                     </ctl:SettingRow>
                                     <!-- Its own choice: no level turns it on, a level of it is how far the rays reach. -->
@@ -288,7 +288,7 @@
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupLightingRow" Label="{Binding [GroupLighting], Source={x:Static starterNg:App.Loc}}"
                                                     Description="{Binding [GroupLightingDesc], Source={x:Static starterNg:App.Loc}}"
-                                                    ConfigKey="gfx.postfx.ao, gfx.fog.quality, gfx.clouds">
+                                                    ConfigKey="gfx.shading, gfx.format.color, gfx.postfx.ao, gfx.postfx.ao.quality, gfx.postfx.ao.lighting, gfx.skyvisibility, gfx.fog, gfx.fog.quality, gfx.clouds">
                                         <ComboBox x:Name="GroupLightingCb" />
                                     </ctl:SettingRow>
                                     <ctl:SettingRow x:Name="GroupDrawRangeRow" Label="{Binding [GroupDrawRange], Source={x:Static starterNg:App.Loc}}"
@@ -328,6 +328,11 @@
                                     <ctl:KeySlot Key="treegenx.detail" />
                                     <ctl:SettingRow ConfigKey="python.enabled" Description="{Binding [RenderScreensDesc], Source={x:Static starterNg:App.Loc}}">
                                         <CheckBox x:Name="RenderScreensCb" Content="{Binding [RenderScreens], Source={x:Static starterNg:App.Loc}}" />
+                                    </ctl:SettingRow>
+                                    <ctl:SettingRow Description="{Binding [CabScreensDesc], Source={x:Static starterNg:App.Loc}}">
+                                        <Button x:Name="CabScreensButton" Classes="Flat" Click="CabScreensButton_OnClick"
+                                                IsEnabled="{Binding #RenderScreensCb.IsChecked}"
+                                                Content="{Binding [CabScreensOpen], Source={x:Static starterNg:App.Loc}}" />
                                     </ctl:SettingRow>
                                 </StackPanel>
                             </ctl:SettingsSection>

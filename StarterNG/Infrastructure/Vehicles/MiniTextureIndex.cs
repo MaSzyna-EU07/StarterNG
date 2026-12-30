@@ -38,6 +38,17 @@ public sealed class MiniTextureIndex : IMiniTextureIndex
     public string? FallbackPath =>
         Index().TryGetValue(FallbackName, out string? path) ? path : null;
 
+    public int Version { get; private set; }
+
+    public void Refresh()
+    {
+        lock (_gate)
+        {
+            _index = null;
+            Version++;
+        }
+    }
+
     private Dictionary<string, string> Index()
     {
         lock (_gate)

@@ -8,6 +8,7 @@ using StarterNG.Domain;
 using StarterNG.Domain.Settings;
 using StarterNG.Domain.Vehicles;
 using StarterNG.Infrastructure;
+using StarterNG.Infrastructure.Adapters;
 using StarterNG.Infrastructure.Settings;
 
 namespace StarterNG.Application;
@@ -22,7 +23,10 @@ public enum SimulationStartOutcome
 
     ExecutableProblem,
 
-    LaunchFailed
+    LaunchFailed,
+
+    /// <summary>Windows refused the simulator: Smart App Control or a policy of the company (<see cref="AppControl"/>).</summary>
+    BlockedByAppControl
 }
 
 public readonly record struct SimulationStartResult(
@@ -168,7 +172,37 @@ public sealed class StartSimulation
     /// <summary>The simulator's wizard of a new scenery, whichever one is selected.</summary>
     public SimulationStartResult ExecuteNewSceneryEditor() => Launch(new[] { "-edit" });
 
-    private SimulationStartResult Launch(IReadOnlyList<string> arguments)
+    /// <summary>
+    /// Has the simulator draw thumbnails (textures/mini) and end: of the vehicles of
+    /// <paramref name="consist"/>, or of every vehicle installed when it is null.
+    /// </summary>
+    /// <param name="overwrite">Those there already are drawn anew too, not only the missing ones.</param>
+    public SimulationStartResult ExecuteMinis(Trainset? consist, bool overwrite)
+    {
+        var arguments = new List<string> { "-generate-vehicle-minis" };
+        if (consist is not null)
+        {
+            string path = Path.GetFullPath(Path.Combine(_paths.StarterConfig, "minis.scn"));
+            try
+            {
+                _files.CreateDirectory(_paths.StarterConfig);
+                _files.WriteAllText(path, ConsistText.Serialize(consist), LegacyText.CodePage1250);
+            }
+            catch (Exception ex)
+            {
+                _log.Log($"writing {path}", ex);
+                return new SimulationStartResult(SimulationStartOutcome.ExportFailed, Detail: ex.Message,
+                                                 ExecutablePath: path);
+            }
+            arguments.Add("-consist");
+            arguments.Add(path);
+        }
+        if (overwrite)
+            arguments.Add("-force");
+        return Launch(arguments, keepErrors: true);
+    }
+
+    private SimulationStartResult Launch(IReadOnlyList<string> arguments, bool keepErrors = false)
     {
         string executable = Path.GetFullPath(_settings.ResolveExecutable(out var problem));
 
@@ -186,12 +220,14 @@ public sealed class StartSimulation
             _wineConfig.Ensure();
         // Its error stream is kept for a report on a crash - unless the starter closes
         // now, leaving nobody to read it or to report.
-        bool watched = !_settings.Settings.AutoCloseStarter;
+        bool watched = keepErrors || !_settings.Settings.AutoCloseStarter;
         var process = _processes.Start(program, programArguments, _paths.Root, GraphicsCard(), watched,
-                                       out string? error);
+                                       out LaunchError? error);
         if (process is null)
-            return new SimulationStartResult(SimulationStartOutcome.LaunchFailed, ExecutablePath: executable,
-                                             Detail: error);
+            return new SimulationStartResult(AppControl.Blocked(error)
+                                                 ? SimulationStartOutcome.BlockedByAppControl
+                                                 : SimulationStartOutcome.LaunchFailed,
+                                             ExecutablePath: executable, Detail: error?.Message);
 
         return new SimulationStartResult(SimulationStartOutcome.Started, process, executable);
     }

@@ -720,31 +720,7 @@ public partial class Scenarios : UserControl
     private static readonly Avalonia.Media.IBrush SelectedVehicleBrush =
         new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#41C400"));
 
-    private readonly Dictionary<string, Bitmap?> _miniCache = new();
-
-    private Bitmap? LoadMini(string? name, int height)
-    {
-        string key = $"{name}@{height}";
-        if (_miniCache.TryGetValue(key, out var cached))
-            return cached;
-
-        Bitmap? bmp = null;
-        string? path = AppServices.Current.MiniTextures.PathFor(name);
-        if (path != null)
-        {
-            try
-            {
-                using var fs = File.OpenRead(path);
-                bmp = Bitmap.DecodeToHeight(fs, height);
-            }
-            catch (Exception ex)
-            {
-                StarterNG.Infrastructure.Diagnostics.Log($"Mini {path}", ex);
-            }
-        }
-        _miniCache[key] = bmp;
-        return bmp;
-    }
+    private readonly MiniTextures _minis = new();
 
     private void OpenSceneryDir_OnClick(object? sender, RoutedEventArgs e)
     {
@@ -1094,7 +1070,7 @@ public partial class Scenarios : UserControl
                 miniName = train.SkinFile;
             int thumbH = AppServices.Current.Settings.LargeThumbnails ? 64 : 32;
 
-            var bmp = LoadMini(miniName, thumbH);
+            var bmp = _minis.Get(miniName, thumbH);
             // Fill, not Uniform: at a scale such as 125 % layout rounds the slot up to whole pixels,
             // and a mini keeping its own width inside it left a line of the background between two vehicles.
             Control visual = bmp is not null

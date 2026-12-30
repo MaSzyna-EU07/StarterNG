@@ -301,6 +301,8 @@
     <String key="No">Nie</String>
     <String key="Ok">OK</String>
     <String key="ExeLaunchFailed">Nie udało się uruchomić symulatora</String>
+    <String key="AppControlBlocked">System Windows zablokował symulator, najpewniej przez Inteligentną kontrolę aplikacji. Aby ją wyłączyć:&#10;&#10;1. Otwórz z menu Start „Zabezpieczenia Windows”.&#10;2. Wybierz „Kontrola aplikacji i przeglądarki”.&#10;3. Kliknij „Ustawienia funkcji Inteligentna kontrola aplikacji”.&#10;4. Wyłącz ją, potwierdź i uruchom symulator ponownie.</String>
+    <String key="AppControlGuide">Instrukcja Microsoftu</String>
     <String key="ExeNotFound">Nie znaleziono pliku wykonywalnego symulatora.</String>
     <String key="ExeNotExecutable">Plik nie ma prawa wykonywania (chmod +x).</String>
     <String key="ExeNotAProgram">To nie jest program: w środku nie ma pliku wykonywalnego ani skryptu.</String>
@@ -514,6 +516,44 @@
     <String key="RenderScreens">Ekrany włączone</String>
     <String key="RenderScreensDesc">Ekrany i wyświetlacze w kabinach.</String>
     <String key="RenderScreensThread">Ekrany w osobnym wątku</String>
+    <String key="CabScreensOpen">Ekrany kabiny na innych monitorach…</String>
+    <String key="CabScreensDesc">Pokazuje ekrany z kabiny w osobnych oknach: na drugim monitorze albo na pulpicie z wyświetlaczami.</String>
+    <String key="CabScreensTitle">Ekrany kabiny na innych monitorach</String>
+    <String key="CabScreensIntro">Wybierz ekran z kabiny i wskaż, gdzie ma się pokazać. Ustawienie jest pamiętane dla ekranu, więc działa w każdym pojeździe, który go ma.</String>
+    <String key="CabScreensOff">Ekrany w kabinach są wyłączone w ustawieniach, więc nic się nie pokaże.</String>
+    <String key="CabScreensShow">Pokazuj ekrany w osobnych oknach</String>
+    <String key="CabScreensList">Ekrany</String>
+    <String key="CabScreensNoVehicle">Wybierz skład w scenariuszach, żeby zobaczyć ekrany jego kabiny.</String>
+    <String key="CabScreensNone">Pojazdy tego składu nie mają takich ekranów.</String>
+    <String key="CabScreensOthers">Ustawione dla innych pojazdów</String>
+    <String key="CabScreensCabOnly">tylko w kabinie</String>
+    <String key="CabScreensCount">okna: {0}</String>
+    <String key="CabScreensPick">Wybierz ekran po lewej.</String>
+    <String key="CabScreensTwice">Kabina ma ten ekran {0} razy: każde okno otworzy się tyle samo razy.</String>
+    <String key="CabScreensNoWindow">Ten ekran widać tylko w kabinie.</String>
+    <String key="CabScreensAdd">Pokaż w oknie</String>
+    <String key="CabScreensAddNext">Dodaj kolejne okno</String>
+    <String key="CabScreensRemove">Usuń</String>
+    <String key="CabScreensWindow">Okno {0}</String>
+    <String key="CabScreensWhere">Gdzie</String>
+    <String key="CabScreensFree">W oknie, które można przesuwać</String>
+    <String key="CabScreensGameHere">tu jest gra</String>
+    <String key="CabScreensCoversGame">Na tym monitorze jest gra: ekran ją zasłoni.</String>
+    <String key="CabScreensNoMonitor">Ten monitor nie jest teraz podłączony, więc okno się nie otworzy.</String>
+    <String key="CabScreensSize">Rozmiar</String>
+    <String key="CabScreensWhat">Co pokazać</String>
+    <String key="CabScreensWhole">Cały ekran</String>
+    <String key="CabScreensLeftHalf">Lewa połowa</String>
+    <String key="CabScreensRightHalf">Prawa połowa</String>
+    <String key="CabScreensTopHalf">Górna połowa</String>
+    <String key="CabScreensBottomHalf">Dolna połowa</String>
+    <String key="CabScreensOwnPart">Własny wycinek</String>
+    <String key="CabScreensDraw">Zaznacz myszą część ekranu, która ma być widoczna.</String>
+    <String key="CabScreensLeft">Od lewej</String>
+    <String key="CabScreensTop">Od góry</String>
+    <String key="CabScreensWidth">Szerokość</String>
+    <String key="CabScreensHeight">Wysokość</String>
+    <String key="CabScreensIdentify">Pokaż numery monitorów</String>
 
     <String key="Physics">Fizyka</String>
 
@@ -916,6 +956,7 @@
     <String key="IniChangesNone">Zapis niczego w eu07.ini nie zmieni.</String>
     <String key="IniChangesKeyboard">Zmienione klawisze trafią do eu07_input-keyboard.ini.</String>
     <String key="GfxColPresets">Jakość grafiki</String>
+    <String key="PresetMinimal">Minimalna</String>
     <String key="PresetLow">Niska</String>
     <String key="PresetMedium">Średnia</String>
     <String key="PresetHigh">Wysoka</String>
@@ -1017,10 +1058,12 @@
     <String key="REOpenGL">OpenGL 4.6</String>
     <String key="IniSectionRenderer">Renderer</String>
     <String key="IniSectionPerformance">Wydajność</String>
+    <String key="IniSectionQuality">Jakość obrazu</String>
+    <String key="IniSectionLogs">Logi i diagnostyka</String>
     <String key="GroupTexturesDesc">Ostrość tekstur, filtrowanie pod kątem i rzeźba powierzchni. Kosztuje głównie pamięć karty.</String>
     <String key="GroupShadowsDesc">Cienie od słońca, od lamp i reflektorów, cienie kontaktowe.</String>
     <String key="GroupReflectionsDesc">Odbicia otoczenia, na ekranie i w kabinie.</String>
-    <String key="GroupLightingDesc">Okluzja otoczenia, mgła wolumetryczna i chmury.</String>
+    <String key="GroupLightingDesc">Światło powierzchni, okluzja otoczenia, mgła i chmury.</String>
     <String key="GroupDrawRangeDesc">Jak daleko może być rysowana sceneria, gładkość łuków toru i trawa.</String>
     <String key="GroupParticlesDesc">Cząsteczki dymu, krople deszczu i płatki śniegu.</String>
     <String key="Ini.gfx.vulkan.device">Karta dla Vulkana</String>
@@ -1036,6 +1079,11 @@
     <String key="Ini.gfx.vulkan.framesinflight">Klatki w locie</String>
     <String key="Ini.gfx.shaders.binaries">Zapisane binaria shaderów</String>
     <String key="Ini.gfx.shaders.binaries.Desc">Szybszy start.</String>
+    <String key="Ini.gfx.shading">Światło powierzchni</String>
+    <String key="Ini.gfx.shading.Desc">Uproszczone: liczone krótszym sposobem, dla słabych kart. Bez odbić sceny, cieni kontaktowych, cieni lamp i sondy światła w kabinie.</String>
+    <String key="Ini.gfx.format.color">Format obrazu (OpenGL)</String>
+    <String key="Ini.gfx.shadow.smallcasters">Najmniejsze obiekty z cieniem</String>
+    <String key="Ini.gfx.shadow.smallcasters.Desc">Obiekty mniejsze niż tyle na mapie cieni nie rzucają cienia. Wyłączone: rzuca każdy.</String>
     <String key="Ini.gfx.lights.shadows">Cienie lamp</String>
     <String key="Ini.gfx.contactshadows">Cienie kontaktowe</String>
     <String key="Ini.treegenx.wind">Drzewa kołyszą się na wietrze</String>
@@ -1045,6 +1093,7 @@
     <String key="Ini.gfx.raytracing">Odbicia ray tracing</String>
     <String key="Ini.gfx.raytracing.Desc">Vulkan, na karcie z obsługą ray query.</String>
     <String key="Ini.gfx.cabprobe">Sonda światła kabiny</String>
+    <String key="Ini.gfx.envmap.ggx">Miękkie odbicia na szorstkich powierzchniach</String>
     <String key="Ini.gfx.water.realistic">Realistyczna woda</String>
     <String key="Ini.gfx.retina">Rozdzielczość Retina</String>
     <String key="Ini.gfx.retina.Desc">Gra jest rysowana w każdym pikselu ekranu Retina. Wyłączona: w rozmiarze ekranu w punktach, czyli w ćwierci pikseli, które macOS powiększa na ekran. Dużo szybciej, nieco mniej ostro.</String>
@@ -1059,6 +1108,11 @@
     <String key="Ini.treegenx.detail">Drzewa 3D z bliska dokładniej</String>
     <String key="Ini.treegenx.detail.Desc">Z bliska liście drzew 3D mają kształt swojego gatunku (dąb, klon, lipa), kora ma swoją rzeźbę, a duże konary kołyszą się na wietrze każdy osobno. Drzewa są tworzone od nowa raz, do osobnego folderu, który zajmuje o około jedną trzecią więcej miejsca na dysku.</String>
     <String key="Ini.gfx.postfx.ao">Okluzja otoczenia</String>
+    <String key="Ini.gfx.postfx.ao.quality">Jakość okluzji otoczenia</String>
+    <String key="Ini.gfx.postfx.ao.quality.Desc">Dwie liczby: kierunki (1–8) i kroki w każdym (1–16).</String>
+    <String key="Ini.gfx.postfx.ao.lighting">Okluzja tylko w świetle otoczenia</String>
+    <String key="Ini.gfx.skyvisibility">Ciemne tunele, mosty i przekopy</String>
+    <String key="Ini.gfx.fog">Mgła</String>
     <String key="Ini.gfx.fog.quality">Jakość mgły</String>
     <String key="Ini.gfx.clouds">Chmury</String>
     <String key="Ini.gfx.postfx.bloom">Poświata (bloom)</String>
@@ -1085,6 +1139,8 @@
     <String key="Ini.gfx.gpucull.Desc">Szybciej przy wielu obiektach w kadrze. Symulator sam tego nie włącza; starter tak.</String>
     <String key="Ini.gfx.gpucull.occlusion">Odrzucanie zasłoniętych obiektów</String>
     <String key="Ini.gfx.depthprepass">Wstępny przebieg głębi</String>
+    <String key="Ini.gfx.depthprepass.scene">Wstępny przebieg głębi całej sceny</String>
+    <String key="Ini.gfx.depthprepass.scene.Desc">Światło zasłoniętych powierzchni nie jest liczone. Symulator sam tego nie włącza; starter tak.</String>
     <String key="Ini.performance.multithreading">Wielowątkowość</String>
     <String key="Ini.physics.sleepheld">Usypiaj zahamowane pojazdy</String>
     <String key="Ini.physics.sleepheld.Desc">Fizyka stojącego, zahamowanego pojazdu czeka, aż coś go ruszy.</String>
@@ -1107,6 +1163,10 @@
     <String key="Choice.ultra">Ultra</String>
     <String key="Choice.ssao">SSAO</String>
     <String key="Choice.gtao">GTAO</String>
+    <String key="Choice.gfx.shading.simple">Uproszczone</String>
+    <String key="Choice.gfx.shading.full">Pełne</String>
+    <String key="Choice.gfx.fog.analytic">Prosta</String>
+    <String key="Choice.gfx.fog.volumetric">Wolumetryczna</String>
     <String key="Choice.off">Wyłączone</String>
     <String key="Choice.on">Włączone</String>
     <String key="Choice.boost">Boost</String>
@@ -1150,6 +1210,13 @@
     <String key="Ini.controlcoupling.enginecheck">Bez sterowania wielokrotnego elektrycznych ze spalinowymi</String>
     <String key="Ini.ai.brakesetting.cw1">AI nastawia hamulce według Cw-1</String>
     <String key="Ini.physics.trackcheck">Podejrzana geometria torów do logu</String>
+    <String key="MinisGenerate">Generuj miniatury pojazdów</String>
+    <String key="MinisConsistMissing">Miniatury tego składu: tylko brakujące</String>
+    <String key="MinisConsistAll">Miniatury tego składu: wszystkie od nowa</String>
+    <String key="MinisEveryMissing">Wszystkie pojazdy: tylko brakujące miniatury</String>
+    <String key="MinisEveryAll">Wszystkie pojazdy: wszystkie miniatury od nowa</String>
+    <String key="MinisEveryAllConfirm">Zastąpić wszystkie miniatury w textures/mini, także te narysowane ręcznie? Tego nie da się cofnąć, a generowanie potrwa dłuższą chwilę.</String>
+    <String key="MinisFailed">Symulator nie wygenerował wszystkich miniatur. Starsze wersje symulatora tego nie potrafią.</String>
 
     <!-- Weather in the physics of vehicles: the keys of weather-schema.txt, which the simulator writes next to itself.
          A key this list lacks is labelled by that file, in English. -->

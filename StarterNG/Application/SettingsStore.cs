@@ -293,6 +293,74 @@ public sealed class SettingsStore
         }
     }
 
+    /// <summary>The key by which the simulator shows the <see cref="ScreenWindow"/>s at all.</summary>
+    public const string ScreenWindowsKey = "python.displaywindows";
+
+    /// <summary>The python.viewport lines as the file has them now, edited elsewhere or not.</summary>
+    public IReadOnlyList<string> ScreenWindowLines()
+    {
+        try
+        {
+            return AsOnDisk().GetAll(ScreenWindow.Key);
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"re-reading {_savePath}", ex);
+            return _config.GetAll(ScreenWindow.Key);
+        }
+    }
+
+    /// <summary>
+    /// Writes the windows of the cab screens and whether they show, and nothing else: the other settings, changed on
+    /// their page or not, wait for their own save. False when the file could not be written; the log says why.
+    /// </summary>
+    public bool SaveScreenWindows(IReadOnlyList<string> lines, bool shown)
+    {
+        if (string.IsNullOrEmpty(_savePath))
+            _savePath = _paths.UserConfigPath();
+        if (LoadFailed)
+        {
+            _log.Log($"{_savePath} not saved: the settings could not be read, what is held is defaults");
+            return false;
+        }
+
+        string word = SimulatorKey.FormatToggle(shown);
+        try
+        {
+            var onDisk = AsOnDisk();
+            // Changed elsewhere, the file is still to be read in: its age stays what it was.
+            bool newer = !ReferenceEquals(onDisk, _config);
+            var written = ConfigFile.Parse(onDisk.ToText());
+            Put(written);
+
+            if (Path.GetDirectoryName(_savePath) is { Length: > 0 } directory)
+                _files.CreateDirectory(directory);
+            _files.WriteAllBytesAtomic(_savePath, _encoding.GetBytes(written.ToText()));
+
+            Put(_config);
+            if (!newer)
+                TouchConfigAge();
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"saving {_savePath}", ex);
+            return false;
+        }
+
+        Settings.Extra[ScreenWindowsKey] = word;
+        _synced = new Dictionary<string, string>(_synced, StringComparer.OrdinalIgnoreCase) { [ScreenWindowsKey] = word };
+        return true;
+
+        void Put(ConfigFile config)
+        {
+            config.SetAll(ScreenWindow.Key, lines);
+            config.Set(ScreenWindowsKey, word);
+        }
+    }
+
+    private ConfigFile AsOnDisk() =>
+        IsConfigNewerOnDisk() ? ConfigFile.Parse(_files.ReadAllText(_savePath, _encoding)) : _config;
+
     /// <summary>The lines of a key set again above the one the simulator reads go, and the log says which.</summary>
     private void RemoveDuplicates(ConfigFile config, string path)
     {
