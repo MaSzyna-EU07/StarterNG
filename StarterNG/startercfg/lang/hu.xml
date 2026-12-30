@@ -809,6 +809,11 @@
     <String key="IniSectionAudio">Hangmotor</String>
     <String key="IniSectionPhysics">További szimulációs beállítások</String>
     <String key="IniSectionConsole">Konzol</String>
+    <String key="IniSectionWeather.main">Időjárás a járművek fizikájában</String>
+    <String key="IniSectionWeather.adhesion">Időjárás: a sín tapadása</String>
+    <String key="IniSectionWeather.brakes">Időjárás: fékek</String>
+    <String key="IniSectionWeather.wind">Időjárás: szél</String>
+    <String key="IniSectionWeather.wires">Időjárás: felsővezeték és áramszedők</String>
     <String key="ReplaceVehicle">Csere</String>
     <String key="TipReplaceVehicle">A szerelvény járművének cseréje erre (dupla kattintás)</String>
     <String key="ReplaceWithBrowser">Csere a böngészőben kiválasztottra</String>
@@ -1044,4 +1049,5 @@
     <String key="MinisEveryAll">Minden jármű: minden bélyegkép újra</String>
     <String key="MinisEveryAllConfirm">Lecseréli a textures/mini összes bélyegképét, a kézzel rajzoltakat is? Ez nem vonható vissza, és eltart egy ideig.</String>
     <String key="MinisFailed">A szimulátor nem készítette el az összes bélyegképet. A régebbi változatok erre nem képesek.</String>
+    <String key="Ini.physics.weather">Időjárás a járművek fizikájában</String>
 </Language>

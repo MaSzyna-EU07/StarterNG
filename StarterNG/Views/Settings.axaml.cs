@@ -150,6 +150,11 @@ public partial class Settings : UserControl, ISettingsCapture
         MotionBlurCb.IsCheckedChanged += (_, _) => UpdateDependentRows();
         ReflectionsCubeMapCb.IsCheckedChanged += (_, _) => UpdateDependentRows();
         AntiAliasingCb.SelectionChanged += (_, _) => UpdateDependentRows();
+        _keyRows.Moved += key =>
+        {
+            if (key.Key == WeatherSchema.KeyRoot)
+                UpdateDependentRows();
+        };
 
         AppServices.Current.SettingsStore.RegisterCapture(this);
 
@@ -965,7 +970,7 @@ public partial class Settings : UserControl, ISettingsCapture
     }
 
     /// <summary>Puts the section's rows at the simulator's own values, as edits waiting for Save.</summary>
-    private void ResetSection(SettingsSection section)
+    public void ResetSection(SettingsSection section)
     {
         ShowDefaults(ResettableKeys(section));
         Announcer.Say(this, ScreenReaderNames.PickerText(ScreenReaderNames.TextOf(section.Header), App.Loc["DefaultsRestored"]));
@@ -1006,13 +1011,17 @@ public partial class Settings : UserControl, ISettingsCapture
 
     /// <summary>
     /// Rows that only matter while another is on: the shutter with motion blur, the reflections with their cube
-    /// map, and what only Vulkan reads with Vulkan.
+    /// map, what only Vulkan reads with Vulkan, and the parameters of the weather with its main switch.
     /// </summary>
     private void UpdateDependentRows()
     {
         if (_keyRows.RowOf("gfx.postfx.motionblur.shutter") is { } shutter)
             shutter.IsEnabled = IsChecked(MotionBlurCb);
         ReflectionRows.IsEnabled = IsChecked(ReflectionsCubeMapCb);
+        if (_keyRows.ValueOf(WeatherSchema.KeyRoot) is { } weather)
+            foreach (var key in SimulatorKeys.All.Where(key => key.IsDescribed && key.Key != WeatherSchema.KeyRoot))
+                if (_keyRows.RowOf(key.Key) is { } row)
+                    row.IsEnabled = SimulatorKey.ParseToggle(weather);
         bool vulkan = SelectedBackend() == GraphicsBackend.Vulkan;
         RayTracingRow.IsEnabled = vulkan;
         foreach (string key in VulkanOnlyKeys)
@@ -1578,16 +1587,23 @@ public partial class Settings : UserControl, ISettingsCapture
                                        MessageBoxButtons.YesNo))
                 return;
 
-            // Leaving the mode leaves nothing of it behind: what only it shows goes back to the
-            // starter's own values, and the page is saved with them.
-            ShowDefaults(DeveloperKeys());
-            settings.AdvancedSettings = false;
-            Save();
+            LeaveAdvancedMode();
         }
 
         AdvancedModeChanged?.Invoke();
         UpdateAdvancedModeButton();
         ApplyFilter();
+    }
+
+    /// <summary>
+    /// Leaving the mode leaves nothing of it behind: what only it shows goes back to the starter's own values (the
+    /// keys the simulator describes leave the file), and the page is saved with them.
+    /// </summary>
+    public void LeaveAdvancedMode()
+    {
+        ShowDefaults(DeveloperKeys());
+        AppServices.Current.Settings.AdvancedSettings = false;
+        Save();
     }
 
     /// <summary>
@@ -1614,6 +1630,10 @@ public partial class Settings : UserControl, ISettingsCapture
             if (firstTime)
                 moved.UnionWith(FileValues().Keys);
             moved.ExceptWith(SettingsStore.KeptOnMoveToStandard);
+            // What the simulator describes of itself the player set in the file or here, and no older starter did:
+            // the weather turned on stays as it is.
+            var described = SimulatorKeys.All.Where(key => key.IsDescribed).Select(key => key.Key).ToList();
+            moved.ExceptWith(described);
             _clamping = firstTime;
             try
             {
@@ -1625,7 +1645,7 @@ public partial class Settings : UserControl, ISettingsCapture
             }
             // A value moved into its slider is saved as moved, not left as the file had it.
             if (firstTime)
-                ForgetShown(SliderKeys());
+                ForgetShown(SliderKeys().Except(described, StringComparer.OrdinalIgnoreCase));
             settings.AdvancedSettings = false;
         }
 
